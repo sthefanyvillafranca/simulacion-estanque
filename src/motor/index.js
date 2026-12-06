@@ -6,6 +6,7 @@ export { definirEspecie } from './especie.js';
 export { RANA_COMUN } from '../especies/rana-comun.js';
 export { CULEBRA_VIPERINA } from '../especies/culebra-viperina.js';
 export { llegadaDeDepredadores, pasoCulebra } from './depredador.js';
+export { llegadaDeForasteros } from './inmigracion.js';
 export { MIN_DIA, MESES, INICIO, fecha, esDeDia, calor, diasDelMes, textoFecha } from './calendario.js';
 export { LLUVIA_MM, TEMPERATURA, temperaturaDe, llueve, climaDelDia, radioSegunNivel } from './clima.js';
 export { ANCHO, ALTO, balanceDeAgua, gastarEnergia, calcularPesos, peligroCerca, aSalvo, decidir, rendimiento, buscar, deambular, masCercana, nuevaRana, edad } from './rana.js';

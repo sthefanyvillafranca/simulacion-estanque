@@ -13,9 +13,10 @@ export const PARAMS_LUGAR = [
   ['insectosPorPlanta', 0.1, 'Insectos que caben en una mata, por unidad de radio', 'supuesto', ''],
   ['insectosPorAgua', 0.02, 'Insectos que caben sobre un estanque, por unidad de radio', 'supuesto', ''],
   ['llegaInsecto', 180, 'Minutos que tarda en llegar un insecto nuevo a una mata', 'supuesto', ''],
+  ['forasterosPorAnio', 0.63, 'Ranas que llegan de otros estanques en un año, de media', 'estudio', 'derivado: la rana común apareció en 7 de 15 charcas nuevas en su primer año (Andalucía); si las llegadas son al azar, 1 − e^−0,63 ≈ 7/15. Que este lugar tenga vecinos como esas charcas es un supuesto'],
 ];
 
 // Los mismos números, accesibles por nombre: L.secaPorDia, L.llegaInsecto…
 export const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], p[1]]));
 
-export const VERSION_MODELO = '0.6.0';
+export const VERSION_MODELO = '0.7.0';

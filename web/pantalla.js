@@ -10,8 +10,8 @@ const cv=$('world'),ctx=cv.getContext('2d');
 let col={},speed=1,acc=0,last=0,elegida=null,arrastre=null,escala=1,cuadro=0;
 // vel: la velocidad a la que corre el tiempo en este instante (baja sola en los momentos importantes)
 let vel=1,auto=true,ahora=0,lenta={hasta:0,texto:''},efectos=[];
-const IMPORTANTES=new Set(['puesta','eclosion','nacimiento','muerte','ida','letargo','agua','perdida','culebra','fallo','adulto','invierno']);
-const MARCA={puesta:'○',nacimiento:'●',muerte:'×',agua:'≈',letargo:'z',ida:'→',culebra:'∿',perdida:'·',adulto:'▲',invierno:'✱'};
+const IMPORTANTES=new Set(['puesta','eclosion','nacimiento','muerte','ida','letargo','agua','perdida','culebra','fallo','adulto','invierno','llegada']);
+const MARCA={puesta:'○',nacimiento:'●',muerte:'×',agua:'≈',letargo:'z',ida:'→',culebra:'∿',perdida:'·',adulto:'▲',invierno:'✱',llegada:'←'};
 const INICIO_MES=[0,31,59,90,120,151,181,212,243,273,304,334];
 const colDia={},NOCHE={paper:'#222a3d',ground:'#151b2c','water':'#1c3c58',ink:'#ebe8dc','ink-2':'#9aa3b5',hair:'#2f3850',soft:'#2a334a',glow:'#ffbe2e'};
 function colores(){const s=getComputedStyle(document.documentElement);for(const k in NOCHE)colDia[k]=s.getPropertyValue('--'+k).trim()}
@@ -102,7 +102,7 @@ function lado(){
   if(speed>=24)$('k-hora').textContent=estacion+grados+' · los días pasan deprisa';else $('k-hora').textContent=String(f.hora).padStart(2,'0')+':00 · '+(llueve(M)?'llueve · no pierden agua':esDeDia(f)?'de día · pierden más agua':'de noche · pierden menos agua')+' · '+(calor(f)>1?'verano':calor(f)<0.6?'invierno':f.mes<5?'primavera':'otoño')+grados;
   const lista=M.ranas.slice(0,4);
   $('frogs').innerHTML=lista.map(r=>{const p=Math.round(r.perdida*100),ed=edad(M,r),tx=ed<1?Math.max(1,Math.round(ed*12))+' meses':Math.floor(ed)+' años',pe=r.pesos,bar=(n,v)=>'<span>'+n+'</span><div><i style="width:'+Math.min(100,v/3*100).toFixed(0)+'%"></i></div><span>'+v.toFixed(1).replace('.',',')+'</span>';
-    return '<button class="f'+(r===elegida?' sel':'')+'" data-id="'+r.id+'"><h3><span>'+r.nombre+' '+(r.sexo==='h'?'♀':'♂')+'</span><small>'+tx+' · '+(r.madura?'adult'+(r.sexo==='h'?'a':'o'):'cría, '+Math.round(Math.min(1,ed/EP.madurez)*100)+' % crecida')+' · '+(r.arraigo>1?'caser':'viajer')+(r.sexo==='h'?'a':'o')+'</small></h3>'+
+    return '<button class="f'+(r===elegida?' sel':'')+'" data-id="'+r.id+'"><h3><span>'+r.nombre+' '+(r.sexo==='h'?'♀':'♂')+'</span><small>'+tx+' · '+(r.madura?'adult'+(r.sexo==='h'?'a':'o'):'cría, '+Math.round(Math.min(1,ed/EP.madurez)*100)+' % crecida')+' · '+(r.arraigo>1?'caser':'viajer')+(r.sexo==='h'?'a':'o')+(r.forastera?' · de fuera':'')+'</small></h3>'+
       '<p>'+(r.estado==='muerta'?'Ha muerto.':r.estado==='invernando'?'Hibernando, hasta que vuelva el calor.':r.estado==='aletargada'?'Aletargada, esperando agua.':(r.hace.startsWith('está')?'Está en el agua, tranquil'+(r.sexo==='h'?'a':'o')+'.':r.hace.startsWith('escondida')?'Escondida en el fango, esperando a que pase el peligro.':'Quiere: '+r.hace+'.'))+'</p>'+
       '<div class="sed"><i style="width:'+Math.min(100,p/45*100).toFixed(0)+'%"></i><u style="left:'+(EP.torpe/0.45*100).toFixed(0)+'%"></u><u style="left:'+(EP.letal/0.45*100).toFixed(0)+'%"></u></div>'+
       '<div class="sedtxt"><span>agua perdida: '+p+' %</span><span>'+Math.round(EP.torpe*100)+' % torpe · '+Math.round(EP.letal*100)+' % muere</span></div>'+

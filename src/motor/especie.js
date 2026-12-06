@@ -22,6 +22,8 @@ const CLAVES = {
     // ciclo de vida
     'puestaDesde', 'puestaHasta', 'probPuesta', 'perdidaMaxPuesta', 'huevos', 'eclosion', 'larva',
     'madurez', 'vejez', 'criasMin', 'criasMax', 'radioPorAdulto',
+    // llegar de otro estanque
+    'probHembraForastera', 'edadForasteraMin', 'edadForasteraMax', 'perdidaAlLlegar', 'energiaAlLlegar',
   ],
   culebra: [
     'mesDesde', 'mesHasta', 'probLlegada', 'estancia',

@@ -4,6 +4,7 @@ import { RANA_COMUN } from '../especies/rana-comun.js';
 import { CULEBRA_VIPERINA } from '../especies/culebra-viperina.js';
 import { registrarDestino, morir } from './destino.js';
 import { llegadaDeDepredadores, pasoCulebra } from './depredador.js';
+import { llegadaDeForasteros } from './inmigracion.js';
 import { crearAzar } from './azar.js';
 import { MIN_DIA, INICIO, fecha, textoFecha } from './calendario.js';
 import { climaDelDia, radioSegunNivel, temperaturaDe } from './clima.js';
@@ -30,7 +31,8 @@ export function conectar(m) {
 }
 
 // Crea el escenario de partida: un estanque, una pareja adulta y, si se pide, refugios.
-export function crearMundo(semilla, { refugio = true, clima = true, depredadores = true, especie = RANA_COMUN } = {}) {
+// inmigracion: si llegan ranas de otros estanques. Sin ella, el lugar es una isla.
+export function crearMundo(semilla, { refugio = true, clima = true, depredadores = true, inmigracion = true, especie = RANA_COMUN } = {}) {
   const m = {
     semilla, especie, azar: crearAzar(semilla), t: 0, sig: 1,
     cosas: [], ranas: [], puestas: [], insectos: [],
@@ -41,10 +43,11 @@ export function crearMundo(semilla, { refugio = true, clima = true, depredadores
     diasDeLluvia: [],  // qué días ha llovido
     destinos: [],      // qué fue de cada rana que ya no está: murió o se fue
     clima,             // con clima: llueve, hay estaciones y el estanque sube y baja
+    inmigracion,       // si llegan ranas de otros estanques
     lluviaDesde: -1, lluviaHasta: -1, lluviaTotal: 0,
     temperatura: 20,   // sin clima, siempre templado
     inviernoAnunciado: '',
-    hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0 },
+    hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0, f: 0 },
   };
   conectar(m);
   const estanque = poner(m, 'agua', 330, 300, 96);
@@ -111,6 +114,7 @@ function cadaDia(m, f) {
     if (m.temperatura < L.tempInsectos) m.insectos = [];      // con frío no hay insectos
   }
   llegadaDeDepredadores(m, f);
+  llegadaDeForasteros(m, f);
   const vivas = m.ranas.filter(r => r.estado !== 'muerta');
 
   // puesta: en época, con una hembra y un macho adultos, hidratados y en el mismo estanque

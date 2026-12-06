@@ -168,7 +168,7 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
       <div class="worldbox"><canvas id="world" aria-label="El lugar: agua, rocas y plantas que puedes arrastrar, y las ranas moviéndose solas"></canvas></div>
       <p class="hint">Arrastra el agua, las rocas o las plantas. Pulsa la × de una para quitarla. Las líneas amarillas son lo que tira de cada rana: cuanto más gruesa, más fuerte. Los puntos con alas son insectos. Si aparece una culebra, las ranas huyen al agua y se entierran en el fango.</p>
       <div class="anio" aria-label="El año en curso, mes a mes">
-        <div class="aniotop"><span class="lab" id="anio-n">Año 1</span><span class="lab">○ puesta · ● nacen · ▲ ya es adulta · × muere · z letargo · → se va · ≈ estanque · ∿ culebra · ✱ invierno · rayitas: lluvia</span></div>
+        <div class="aniotop"><span class="lab" id="anio-n">Año 1</span><span class="lab">○ puesta · ● nacen · ▲ ya es adulta · × muere · z letargo · → se va · ← llega de fuera · ≈ estanque · ∿ culebra · ✱ invierno · rayitas: lluvia</span></div>
         <div class="meses"><span>ene</span><span>feb</span><span>mar</span><span>abr</span><span>may</span><span>jun</span><span>jul</span><span>ago</span><span>sep</span><span>oct</span><span>nov</span><span>dic</span></div>
         <div class="pista"><i class="cria" title="Época de puesta: de abril a julio"></i><div id="marcas"></div><u id="hoy"></u></div>
       </div>
@@ -190,11 +190,11 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
         <tr><th>Apartado</th><th>En este modelo</th></tr>
         <tr><td>1 · Propósito</td><td>Ver qué hace una rana cuando cambia el agua de su lugar, y si una pareja llega a criar.</td></tr>
         <tr><td>2 · Entidades y variables</td><td>Rana: posición, velocidad, sexo, edad, agua perdida, energía, estado (activa, aletargada, muerta). Culebra: llega, ronda, caza y se marcha. Lugar: un estanque y charcas temporales de poco fondo (cada una con su nivel), rocas, plantas. Insectos: viven en las plantas y sobre el agua. Puesta: huevos o renacuajos dentro de un estanque. Un paso = 1 minuto simulado.</td></tr>
-        <tr><td>3 · Qué ocurre en cada paso</td><td>Cada rana: pierde o recupera agua → gasta energía → recalcula sus pesos → suma las fuerzas → se mueve y, si puede, come. Una vez al día: temperatura, lluvia, nivel de cada charca, puestas, eclosiones, metamorfosis y maduración.</td></tr>
-        <tr><td>4 · Conceptos de diseño</td><td><b>Emerge</b> (no está programado): si una rana se aletarga, se va o muere. <b>Percibe</b>: dónde hay agua y refugio, y si es de día. <b>Azar</b>: el paseo, el día de la puesta y cuántas crías sobreviven.</td></tr>
+        <tr><td>3 · Qué ocurre en cada paso</td><td>Cada rana: pierde o recupera agua → gasta energía → recalcula sus pesos → suma las fuerzas → se mueve y, si puede, come. Una vez al día: temperatura, lluvia, nivel de cada charca, llegadas de otros estanques, puestas, eclosiones, metamorfosis y maduración.</td></tr>
+        <tr><td>4 · Conceptos de diseño</td><td><b>Emerge</b> (no está programado): si una rana se aletarga, se va o muere. <b>Percibe</b>: dónde hay agua y refugio, y si es de día. <b>Azar</b>: el paseo, el día de la puesta, cuántas crías sobreviven y cuándo llega una rana de otro estanque.</td></tr>
         <tr><td>5 · Estado inicial</td><td>1 de abril del año 1, 08:00. Adán y Eva, adultos de 3 años, en un estanque. Unas rocas y unas plantas.</td></tr>
         <tr><td>6 · Datos de entrada</td><td>La lluvia y la temperatura medias de cada mes en Madrid (Retiro, 1981–2010).</td></tr>
-        <tr><td>7 · Submodelos</td><td>Balance de agua, energía y caza, pesos y movimiento, lluvia y estanque, y ciclo de vida. Sus números están abajo.</td></tr>
+        <tr><td>7 · Submodelos</td><td>Balance de agua, energía y caza, pesos y movimiento, lluvia y estanque, ciclo de vida y llegadas de otros estanques. Sus números están abajo.</td></tr>
       </table></div>
       <p class="especie" id="especie"></p>
       <div class="tablebox"><table id="t-param"></table></div>
@@ -220,6 +220,7 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
         <li>Conducta al deshidratarse (buscar sombra o madriguera, postura que conserva agua, aletargarse): <a href="https://academic.oup.com/conphys/article/13/1/coaf038/8164477">Wu et al., 2025, <i>Conservation Physiology</i></a> y <a href="https://ecoevorxiv.org/repository/object/8990/download/16804">preprint de 2024</a>.</li>
         <li>Caída del rendimiento tras perder un 20–30 % de la masa: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11406161/">estudio con tres ranas tropicales</a>. No es la misma especie.</li>
         <li>Tolerancia a la deshidratación según el hábitat: Thorson y Svihla, 1943, <i>Ecology</i> 24: 374–381 (citado por fuentes secundarias; no he visto el original).</li>
+        <li>Llegar de otros estanques: las ranas verdes cambian de charca a menudo; en Suiza, el 12 % de los adultos en un año, en cualquier época, y menos cuanto más lejos está la otra charca (<a href="https://www.zora.uzh.ch/entities/publication/844f59c6-3fa4-46a1-b97c-50f9ff6b8661">Holenweg Peter, 2001</a>). La rana común se mueve entre charcas cercanas, a veces a cientos de metros (<a href="https://link.springer.com/article/10.1007/s10980-022-01520-x">Reyes-Moya, Sánchez-Montes y Martínez-Solano, 2022</a>), y en Andalucía apareció en 7 de 15 charcas nuevas en su primer año (<a href="https://www.andaluciabirdsociety.org/abs-conservation-projects/sources-for-life/restoring-water-points-creating-sources-for-life-2e-part-conclusions/">proyecto «Fuentes de vida»</a>). En los anfibios no hay una regla general sobre si se dispersan más las hembras o los machos (<a href="https://orbi.uliege.be/bitstream/2268/244844/1/Q_Rev_Biol_2020_Author_Version.pdf">Cayuela et al., 2020</a>). Estas fuentes las he leído por su resumen.</li>
         <li>Movimiento: Reynolds, 1999, tal como lo explica <a href="https://natureofcode.com/autonomous-agents/"><i>The Nature of Code</i>, capítulo 5</a>. Protocolo ODD: <a href="https://www.jasss.org/23/2/7.html">Grimm et al., 2020</a>.</li>
       </ul>
     </div>

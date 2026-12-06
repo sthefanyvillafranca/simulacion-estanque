@@ -55,6 +55,13 @@ export const RANA_COMUN = definirEspecie({
       ['pesoHuir', 5, 'Cuánto le tira huir cuando tiene cerca a un depredador', 'supuesto', ''],
       ['minutosEscondida', 90, 'Minutos que pasa enterrada en el fango después de huir', 'supuesto', ''],
     ] },
+    { titulo: 'Llegar de otro estanque', parametros: [
+      ['probHembraForastera', 0.5, 'Probabilidad de que una rana que llega de fuera sea hembra', 'supuesto', 'en los anfibios no hay una regla general: según la especie se dispersan más las hembras, más los machos o igual; para esta especie no hay dato'],
+      ['edadForasteraMin', 0.5, 'Edad mínima de una rana que llega de fuera, en años', 'supuesto', 'se dispersan juveniles y adultos (estudio); qué edades llegan más es un supuesto'],
+      ['edadForasteraMax', 4, 'Edad máxima de una rana que llega de fuera, en años', 'supuesto', ''],
+      ['perdidaAlLlegar', 0.1, 'Agua que ha perdido por el camino al llegar', 'supuesto', 'viajar por tierra seca la deshidrata'],
+      ['energiaAlLlegar', 0.5, 'Energía con la que llega', 'supuesto', ''],
+    ] },
     { titulo: 'El movimiento', parametros: [
       ['velocidad', 1.7, 'Velocidad máxima, en unidades por minuto', 'supuesto', 'la escala en metros no está definida'],
       ['agilidad', 0.09, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', ''],

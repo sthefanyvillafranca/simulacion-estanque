@@ -14,7 +14,7 @@ export function exportarMundo(m) {
     formato: FORMATO_GUARDADO, version: VERSION_MODELO,
     semilla: m.semilla, azar: m.azar.estado(), t: m.t, sig: m.sig,
     especie: m.especie.id, especiesDepredadoras: m.especiesDepredadoras.map(e => e.id),
-    clima: m.clima, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal,
+    clima: m.clima, inmigracion: m.inmigracion, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal,
     temperatura: m.temperatura, inviernoAnunciado: m.inviernoAnunciado,
     sinAguaDesde: m.sinAguaDesde, sinComidaDesde: m.sinComidaDesde,
     hechos: { ...m.hechos }, nombres: { ...m.nombres },
@@ -38,10 +38,11 @@ export function importarMundo(datos) {
   const m = {
     semilla: datos.semilla, azar, t: datos.t, sig: datos.sig,
     especie: ESPECIES[datos.especie], especiesDepredadoras: datos.especiesDepredadoras.map(id => ESPECIES[id]),
-    clima: datos.clima, lluviaDesde: datos.lluviaDesde, lluviaHasta: datos.lluviaHasta, lluviaTotal: datos.lluviaTotal,
+    // un guardado de antes de la inmigración la recibe al abrirse: el lugar deja de ser una isla
+    clima: datos.clima, inmigracion: datos.inmigracion ?? true, lluviaDesde: datos.lluviaDesde, lluviaHasta: datos.lluviaHasta, lluviaTotal: datos.lluviaTotal,
     temperatura: datos.temperatura, inviernoAnunciado: datos.inviernoAnunciado,
     sinAguaDesde: datos.sinAguaDesde, sinComidaDesde: datos.sinComidaDesde,
-    hechos: { ...datos.hechos }, nombres: { ...datos.nombres },
+    hechos: { ...datos.hechos }, nombres: { f: 0, ...datos.nombres },
     cosas,
     ranas: datos.ranas.map(r => ({ ...r, especie: ESPECIES[r.especie], peligro: null })),
     insectos: datos.insectos.filter(i => cosaPorId.has(i.casa)).map(i => ({ ...i, casa: cosaPorId.get(i.casa) })),

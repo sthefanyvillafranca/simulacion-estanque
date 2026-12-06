@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const leer = ruta => readFileSync(new URL('../' + ruta, import.meta.url), 'utf8');
 // El orden importa: cada archivo solo usa lo que definen los anteriores.
-const MODULOS = ['motor/azar', 'motor/lugar', 'motor/calendario', 'motor/clima', 'motor/especie', 'especies/rana-comun', 'especies/culebra-viperina', 'motor/rana', 'motor/destino', 'motor/depredador', 'motor/mundo', 'especies/todas', 'motor/guardado'];
+const MODULOS = ['motor/azar', 'motor/lugar', 'motor/calendario', 'motor/clima', 'motor/especie', 'especies/rana-comun', 'especies/culebra-viperina', 'motor/rana', 'motor/destino', 'motor/depredador', 'motor/inmigracion', 'motor/mundo', 'especies/todas', 'motor/guardado'];
 
 const sinModulos = codigo => codigo
   .replace(/^import .*;\n/gm, '')     // en una sola página no hay nada que importar

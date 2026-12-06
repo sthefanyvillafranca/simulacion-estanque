@@ -168,7 +168,7 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
       <div class="worldbox"><canvas id="world" aria-label="El lugar: agua, rocas y plantas que puedes arrastrar, y las ranas moviéndose solas"></canvas></div>
       <p class="hint">Arrastra el agua, las rocas o las plantas. Pulsa la × de una para quitarla. Las líneas amarillas son lo que tira de cada rana: cuanto más gruesa, más fuerte. Los puntos con alas son insectos. Si aparece una culebra, las ranas huyen al agua y se entierran en el fango.</p>
       <div class="anio" aria-label="El año en curso, mes a mes">
-        <div class="aniotop"><span class="lab" id="anio-n">Año 1</span><span class="lab">○ puesta · ● nacen · ▲ ya es adulta · × muere · z letargo · → se va · ≈ estanque · ∿ culebra · ✱ invierno · rayitas: lluvia</span></div>
+        <div class="aniotop"><span class="lab" id="anio-n">Año 1</span><span class="lab">○ puesta · ● nacen · ▲ ya es adulta · × muere · z letargo · → se va · ← llega de fuera · ≈ estanque · ∿ culebra · ✱ invierno · rayitas: lluvia</span></div>
         <div class="meses"><span>ene</span><span>feb</span><span>mar</span><span>abr</span><span>may</span><span>jun</span><span>jul</span><span>ago</span><span>sep</span><span>oct</span><span>nov</span><span>dic</span></div>
         <div class="pista"><i class="cria" title="Época de puesta: de abril a julio"></i><div id="marcas"></div><u id="hoy"></u></div>
       </div>
@@ -190,11 +190,11 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
         <tr><th>Apartado</th><th>En este modelo</th></tr>
         <tr><td>1 · Propósito</td><td>Ver qué hace una rana cuando cambia el agua de su lugar, y si una pareja llega a criar.</td></tr>
         <tr><td>2 · Entidades y variables</td><td>Rana: posición, velocidad, sexo, edad, agua perdida, energía, estado (activa, aletargada, muerta). Culebra: llega, ronda, caza y se marcha. Lugar: un estanque y charcas temporales de poco fondo (cada una con su nivel), rocas, plantas. Insectos: viven en las plantas y sobre el agua. Puesta: huevos o renacuajos dentro de un estanque. Un paso = 1 minuto simulado.</td></tr>
-        <tr><td>3 · Qué ocurre en cada paso</td><td>Cada rana: pierde o recupera agua → gasta energía → recalcula sus pesos → suma las fuerzas → se mueve y, si puede, come. Una vez al día: temperatura, lluvia, nivel de cada charca, puestas, eclosiones, metamorfosis y maduración.</td></tr>
-        <tr><td>4 · Conceptos de diseño</td><td><b>Emerge</b> (no está programado): si una rana se aletarga, se va o muere. <b>Percibe</b>: dónde hay agua y refugio, y si es de día. <b>Azar</b>: el paseo, el día de la puesta y cuántas crías sobreviven.</td></tr>
+        <tr><td>3 · Qué ocurre en cada paso</td><td>Cada rana: pierde o recupera agua → gasta energía → recalcula sus pesos → suma las fuerzas → se mueve y, si puede, come. Una vez al día: temperatura, lluvia, nivel de cada charca, llegadas de otros estanques, puestas, eclosiones, metamorfosis y maduración.</td></tr>
+        <tr><td>4 · Conceptos de diseño</td><td><b>Emerge</b> (no está programado): si una rana se aletarga, se va o muere. <b>Percibe</b>: dónde hay agua y refugio, y si es de día. <b>Azar</b>: el paseo, el día de la puesta, cuántas crías sobreviven y cuándo llega una rana de otro estanque.</td></tr>
         <tr><td>5 · Estado inicial</td><td>1 de abril del año 1, 08:00. Adán y Eva, adultos de 3 años, en un estanque. Unas rocas y unas plantas.</td></tr>
         <tr><td>6 · Datos de entrada</td><td>La lluvia y la temperatura medias de cada mes en Madrid (Retiro, 1981–2010).</td></tr>
-        <tr><td>7 · Submodelos</td><td>Balance de agua, energía y caza, pesos y movimiento, lluvia y estanque, y ciclo de vida. Sus números están abajo.</td></tr>
+        <tr><td>7 · Submodelos</td><td>Balance de agua, energía y caza, pesos y movimiento, lluvia y estanque, ciclo de vida y llegadas de otros estanques. Sus números están abajo.</td></tr>
       </table></div>
       <p class="especie" id="especie"></p>
       <div class="tablebox"><table id="t-param"></table></div>
@@ -220,6 +220,7 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
         <li>Conducta al deshidratarse (buscar sombra o madriguera, postura que conserva agua, aletargarse): <a href="https://academic.oup.com/conphys/article/13/1/coaf038/8164477">Wu et al., 2025, <i>Conservation Physiology</i></a> y <a href="https://ecoevorxiv.org/repository/object/8990/download/16804">preprint de 2024</a>.</li>
         <li>Caída del rendimiento tras perder un 20–30 % de la masa: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11406161/">estudio con tres ranas tropicales</a>. No es la misma especie.</li>
         <li>Tolerancia a la deshidratación según el hábitat: Thorson y Svihla, 1943, <i>Ecology</i> 24: 374–381 (citado por fuentes secundarias; no he visto el original).</li>
+        <li>Llegar de otros estanques: las ranas verdes cambian de charca a menudo; en Suiza, el 12 % de los adultos en un año, en cualquier época, y menos cuanto más lejos está la otra charca (<a href="https://www.zora.uzh.ch/entities/publication/844f59c6-3fa4-46a1-b97c-50f9ff6b8661">Holenweg Peter, 2001</a>). La rana común se mueve entre charcas cercanas, a veces a cientos de metros (<a href="https://link.springer.com/article/10.1007/s10980-022-01520-x">Reyes-Moya, Sánchez-Montes y Martínez-Solano, 2022</a>), y en Andalucía apareció en 7 de 15 charcas nuevas en su primer año (<a href="https://www.andaluciabirdsociety.org/abs-conservation-projects/sources-for-life/restoring-water-points-creating-sources-for-life-2e-part-conclusions/">proyecto «Fuentes de vida»</a>). En los anfibios no hay una regla general sobre si se dispersan más las hembras o los machos (<a href="https://orbi.uliege.be/bitstream/2268/244844/1/Q_Rev_Biol_2020_Author_Version.pdf">Cayuela et al., 2020</a>). Estas fuentes las he leído por su resumen.</li>
         <li>Movimiento: Reynolds, 1999, tal como lo explica <a href="https://natureofcode.com/autonomous-agents/"><i>The Nature of Code</i>, capítulo 5</a>. Protocolo ODD: <a href="https://www.jasss.org/23/2/7.html">Grimm et al., 2020</a>.</li>
       </ul>
     </div>
@@ -261,12 +262,13 @@ const PARAMS_LUGAR = [
   ['insectosPorPlanta', 0.1, 'Insectos que caben en una mata, por unidad de radio', 'supuesto', ''],
   ['insectosPorAgua', 0.02, 'Insectos que caben sobre un estanque, por unidad de radio', 'supuesto', ''],
   ['llegaInsecto', 180, 'Minutos que tarda en llegar un insecto nuevo a una mata', 'supuesto', ''],
+  ['forasterosPorAnio', 0.63, 'Ranas que llegan de otros estanques en un año, de media', 'estudio', 'derivado: la rana común apareció en 7 de 15 charcas nuevas en su primer año (Andalucía); si las llegadas son al azar, 1 − e^−0,63 ≈ 7/15. Que este lugar tenga vecinos como esas charcas es un supuesto'],
 ];
 
 // Los mismos números, accesibles por nombre: L.secaPorDia, L.llegaInsecto…
 const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], p[1]]));
 
-const VERSION_MODELO = '0.6.0';
+const VERSION_MODELO = '0.7.0';
 
 // ---- motor/calendario.js ----
 // El tiempo del modelo. Un paso (tic) = 1 minuto simulado.
@@ -382,6 +384,8 @@ const CLAVES = {
     // ciclo de vida
     'puestaDesde', 'puestaHasta', 'probPuesta', 'perdidaMaxPuesta', 'huevos', 'eclosion', 'larva',
     'madurez', 'vejez', 'criasMin', 'criasMax', 'radioPorAdulto',
+    // llegar de otro estanque
+    'probHembraForastera', 'edadForasteraMin', 'edadForasteraMax', 'perdidaAlLlegar', 'energiaAlLlegar',
   ],
   culebra: [
     'mesDesde', 'mesHasta', 'probLlegada', 'estancia',
@@ -456,6 +460,13 @@ const RANA_COMUN = definirEspecie({
       ['distanciaHuida', 80, 'Distancia a la que huye de un depredador', 'supuesto', 'no huye en cuanto lo ve, espera a tenerlo cerca (estudio); la distancia es un supuesto'],
       ['pesoHuir', 5, 'Cuánto le tira huir cuando tiene cerca a un depredador', 'supuesto', ''],
       ['minutosEscondida', 90, 'Minutos que pasa enterrada en el fango después de huir', 'supuesto', ''],
+    ] },
+    { titulo: 'Llegar de otro estanque', parametros: [
+      ['probHembraForastera', 0.5, 'Probabilidad de que una rana que llega de fuera sea hembra', 'supuesto', 'en los anfibios no hay una regla general: según la especie se dispersan más las hembras, más los machos o igual; para esta especie no hay dato'],
+      ['edadForasteraMin', 0.5, 'Edad mínima de una rana que llega de fuera, en años', 'supuesto', 'se dispersan juveniles y adultos (estudio); qué edades llegan más es un supuesto'],
+      ['edadForasteraMax', 4, 'Edad máxima de una rana que llega de fuera, en años', 'supuesto', ''],
+      ['perdidaAlLlegar', 0.1, 'Agua que ha perdido por el camino al llegar', 'supuesto', 'viajar por tierra seca la deshidrata'],
+      ['energiaAlLlegar', 0.5, 'Energía con la que llega', 'supuesto', ''],
     ] },
     { titulo: 'El movimiento', parametros: [
       ['velocidad', 1.7, 'Velocidad máxima, en unidades por minuto', 'supuesto', 'la escala en metros no está definida'],
@@ -878,6 +889,59 @@ function pasoCulebra(m, c, f) {
   }
 }
 
+// ---- motor/inmigracion.js ----
+// La inmigración: ranas que llegan de otros estanques de los alrededores.
+// El lugar no es una isla: fuera del mapa hay más charcas, y de ellas viene gente.
+
+// Las que llegan de fuera se llaman como los ríos de los alrededores de Madrid.
+const NOMBRES_FORASTEROS = ['Jarama', 'Henares', 'Lozoya', 'Tajuña', 'Alberche', 'Guadarrama', 'Manzanares', 'Tiétar', 'Cofio', 'Perales'];
+
+// Cuántos días del año puede moverse una especie: los que no hiberna.
+// Las llegadas de un año se reparten entre esos días.
+const diasActivos = new Map();
+function diasActivosDelAnio(especie, clima) {
+  if (!clima) return 365;                       // sin clima siempre es primavera
+  if (!diasActivos.has(especie.id)) {
+    let n = 0;
+    for (let d = 0; d < 365; d++) if (temperaturaDe(fecha(d * MIN_DIA)) >= especie.p.tempActividad) n++;
+    diasActivos.set(especie.id, n);
+  }
+  return diasActivos.get(especie.id);
+}
+
+// Una vez al día, a medianoche: ¿llega alguna rana de otro estanque?
+function llegadaDeForasteros(m, f) {
+  if (!m.inmigracion) return;
+  const especie = m.especie, E = especie.p;
+  if (m.temperatura < E.tempActividad) return;                   // con frío nadie viaja: hibernan
+  const aguas = m.cosas.filter(e => e.tipo === 'agua');
+  if (!aguas.length) return;                                     // sin agua no hay nada que las atraiga
+  if (m.azar() >= L.forasterosPorAnio / diasActivosDelAnio(especie, m.clima)) return;
+
+  const sexo = m.azar() < E.probHembraForastera ? 'h' : 'm';
+  const anios = E.edadForasteraMin + m.azar() * (E.edadForasteraMax - E.edadForasteraMin);
+  const n = m.nombres.f++;
+  const nombre = NOMBRES_FORASTEROS[n % NOMBRES_FORASTEROS.length] + (n >= NOMBRES_FORASTEROS.length ? ' ' + (1 + Math.floor(n / NOMBRES_FORASTEROS.length)) : '');
+  const porLaIzquierda = m.azar() < 0.5;
+  const r = nuevaRana(m, especie, nombre, sexo, porLaIzquierda ? -20 : ANCHO + 20, 40 + m.azar() * (ALTO - 80), anios);
+  r.forastera = true;
+  r.perdida = E.perdidaAlLlegar;
+  r.energia = E.energiaAlLlegar;
+
+  // si el lugar ya está lleno, sigue su camino (el mismo cupo que para las crías)
+  const vivas = m.ranas.filter(x => x.estado !== 'muerta' && x !== r).length;
+  const cupo = aguas.reduce((s, e) => s + Math.round(e.r / E.radioPorAdulto), 0);
+  const o = sexo === 'h' ? 'a' : 'o';
+  const a = Math.floor(anios);
+  const quien = (sexo === 'h' ? 'una hembra' : 'un macho') + (a < 1 ? ' de menos de un año' : ' de ' + a + (a === 1 ? ' año' : ' años')) + (r.madura ? '' : ', todavía joven');
+  if (vivas >= cupo * 2) {
+    r.emigra = true;
+    m.anotar(nombre + ', ' + quien + ', llegó de otro estanque, pero aquí no cabe nadie más: sigue su camino.', 'llegada', porLaIzquierda ? 20 : ANCHO - 20, r.y);
+  } else {
+    m.anotar(nombre + ' llegó de otro estanque: ' + quien + '. Es foraster' + o + '.', 'llegada', porLaIzquierda ? 20 : ANCHO - 20, r.y);
+  }
+}
+
 // ---- motor/mundo.js ----
 // El mundo: las cosas del lugar, las ranas, las puestas y el paso del tiempo.
 
@@ -902,7 +966,8 @@ function conectar(m) {
 }
 
 // Crea el escenario de partida: un estanque, una pareja adulta y, si se pide, refugios.
-function crearMundo(semilla, { refugio = true, clima = true, depredadores = true, especie = RANA_COMUN } = {}) {
+// inmigracion: si llegan ranas de otros estanques. Sin ella, el lugar es una isla.
+function crearMundo(semilla, { refugio = true, clima = true, depredadores = true, inmigracion = true, especie = RANA_COMUN } = {}) {
   const m = {
     semilla, especie, azar: crearAzar(semilla), t: 0, sig: 1,
     cosas: [], ranas: [], puestas: [], insectos: [],
@@ -913,10 +978,11 @@ function crearMundo(semilla, { refugio = true, clima = true, depredadores = true
     diasDeLluvia: [],  // qué días ha llovido
     destinos: [],      // qué fue de cada rana que ya no está: murió o se fue
     clima,             // con clima: llueve, hay estaciones y el estanque sube y baja
+    inmigracion,       // si llegan ranas de otros estanques
     lluviaDesde: -1, lluviaHasta: -1, lluviaTotal: 0,
     temperatura: 20,   // sin clima, siempre templado
     inviernoAnunciado: '',
-    hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0 },
+    hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0, f: 0 },
   };
   conectar(m);
   const estanque = poner(m, 'agua', 330, 300, 96);
@@ -983,6 +1049,7 @@ function cadaDia(m, f) {
     if (m.temperatura < L.tempInsectos) m.insectos = [];      // con frío no hay insectos
   }
   llegadaDeDepredadores(m, f);
+  llegadaDeForasteros(m, f);
   const vivas = m.ranas.filter(r => r.estado !== 'muerta');
 
   // puesta: en época, con una hembra y un macho adultos, hidratados y en el mismo estanque
@@ -1137,7 +1204,7 @@ function exportarMundo(m) {
     formato: FORMATO_GUARDADO, version: VERSION_MODELO,
     semilla: m.semilla, azar: m.azar.estado(), t: m.t, sig: m.sig,
     especie: m.especie.id, especiesDepredadoras: m.especiesDepredadoras.map(e => e.id),
-    clima: m.clima, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal,
+    clima: m.clima, inmigracion: m.inmigracion, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal,
     temperatura: m.temperatura, inviernoAnunciado: m.inviernoAnunciado,
     sinAguaDesde: m.sinAguaDesde, sinComidaDesde: m.sinComidaDesde,
     hechos: { ...m.hechos }, nombres: { ...m.nombres },
@@ -1161,10 +1228,11 @@ function importarMundo(datos) {
   const m = {
     semilla: datos.semilla, azar, t: datos.t, sig: datos.sig,
     especie: ESPECIES[datos.especie], especiesDepredadoras: datos.especiesDepredadoras.map(id => ESPECIES[id]),
-    clima: datos.clima, lluviaDesde: datos.lluviaDesde, lluviaHasta: datos.lluviaHasta, lluviaTotal: datos.lluviaTotal,
+    // un guardado de antes de la inmigración la recibe al abrirse: el lugar deja de ser una isla
+    clima: datos.clima, inmigracion: datos.inmigracion ?? true, lluviaDesde: datos.lluviaDesde, lluviaHasta: datos.lluviaHasta, lluviaTotal: datos.lluviaTotal,
     temperatura: datos.temperatura, inviernoAnunciado: datos.inviernoAnunciado,
     sinAguaDesde: datos.sinAguaDesde, sinComidaDesde: datos.sinComidaDesde,
-    hechos: { ...datos.hechos }, nombres: { ...datos.nombres },
+    hechos: { ...datos.hechos }, nombres: { f: 0, ...datos.nombres },
     cosas,
     ranas: datos.ranas.map(r => ({ ...r, especie: ESPECIES[r.especie], peligro: null })),
     insectos: datos.insectos.filter(i => cosaPorId.has(i.casa)).map(i => ({ ...i, casa: cosaPorId.get(i.casa) })),
@@ -1188,8 +1256,8 @@ const cv=$('world'),ctx=cv.getContext('2d');
 let col={},speed=1,acc=0,last=0,elegida=null,arrastre=null,escala=1,cuadro=0;
 // vel: la velocidad a la que corre el tiempo en este instante (baja sola en los momentos importantes)
 let vel=1,auto=true,ahora=0,lenta={hasta:0,texto:''},efectos=[];
-const IMPORTANTES=new Set(['puesta','eclosion','nacimiento','muerte','ida','letargo','agua','perdida','culebra','fallo','adulto','invierno']);
-const MARCA={puesta:'○',nacimiento:'●',muerte:'×',agua:'≈',letargo:'z',ida:'→',culebra:'∿',perdida:'·',adulto:'▲',invierno:'✱'};
+const IMPORTANTES=new Set(['puesta','eclosion','nacimiento','muerte','ida','letargo','agua','perdida','culebra','fallo','adulto','invierno','llegada']);
+const MARCA={puesta:'○',nacimiento:'●',muerte:'×',agua:'≈',letargo:'z',ida:'→',culebra:'∿',perdida:'·',adulto:'▲',invierno:'✱',llegada:'←'};
 const INICIO_MES=[0,31,59,90,120,151,181,212,243,273,304,334];
 const colDia={},NOCHE={paper:'#222a3d',ground:'#151b2c','water':'#1c3c58',ink:'#ebe8dc','ink-2':'#9aa3b5',hair:'#2f3850',soft:'#2a334a',glow:'#ffbe2e'};
 function colores(){const s=getComputedStyle(document.documentElement);for(const k in NOCHE)colDia[k]=s.getPropertyValue('--'+k).trim()}
@@ -1280,7 +1348,7 @@ function lado(){
   if(speed>=24)$('k-hora').textContent=estacion+grados+' · los días pasan deprisa';else $('k-hora').textContent=String(f.hora).padStart(2,'0')+':00 · '+(llueve(M)?'llueve · no pierden agua':esDeDia(f)?'de día · pierden más agua':'de noche · pierden menos agua')+' · '+(calor(f)>1?'verano':calor(f)<0.6?'invierno':f.mes<5?'primavera':'otoño')+grados;
   const lista=M.ranas.slice(0,4);
   $('frogs').innerHTML=lista.map(r=>{const p=Math.round(r.perdida*100),ed=edad(M,r),tx=ed<1?Math.max(1,Math.round(ed*12))+' meses':Math.floor(ed)+' años',pe=r.pesos,bar=(n,v)=>'<span>'+n+'</span><div><i style="width:'+Math.min(100,v/3*100).toFixed(0)+'%"></i></div><span>'+v.toFixed(1).replace('.',',')+'</span>';
-    return '<button class="f'+(r===elegida?' sel':'')+'" data-id="'+r.id+'"><h3><span>'+r.nombre+' '+(r.sexo==='h'?'♀':'♂')+'</span><small>'+tx+' · '+(r.madura?'adult'+(r.sexo==='h'?'a':'o'):'cría, '+Math.round(Math.min(1,ed/EP.madurez)*100)+' % crecida')+' · '+(r.arraigo>1?'caser':'viajer')+(r.sexo==='h'?'a':'o')+'</small></h3>'+
+    return '<button class="f'+(r===elegida?' sel':'')+'" data-id="'+r.id+'"><h3><span>'+r.nombre+' '+(r.sexo==='h'?'♀':'♂')+'</span><small>'+tx+' · '+(r.madura?'adult'+(r.sexo==='h'?'a':'o'):'cría, '+Math.round(Math.min(1,ed/EP.madurez)*100)+' % crecida')+' · '+(r.arraigo>1?'caser':'viajer')+(r.sexo==='h'?'a':'o')+(r.forastera?' · de fuera':'')+'</small></h3>'+
       '<p>'+(r.estado==='muerta'?'Ha muerto.':r.estado==='invernando'?'Hibernando, hasta que vuelva el calor.':r.estado==='aletargada'?'Aletargada, esperando agua.':(r.hace.startsWith('está')?'Está en el agua, tranquil'+(r.sexo==='h'?'a':'o')+'.':r.hace.startsWith('escondida')?'Escondida en el fango, esperando a que pase el peligro.':'Quiere: '+r.hace+'.'))+'</p>'+
       '<div class="sed"><i style="width:'+Math.min(100,p/45*100).toFixed(0)+'%"></i><u style="left:'+(EP.torpe/0.45*100).toFixed(0)+'%"></u><u style="left:'+(EP.letal/0.45*100).toFixed(0)+'%"></u></div>'+
       '<div class="sedtxt"><span>agua perdida: '+p+' %</span><span>'+Math.round(EP.torpe*100)+' % torpe · '+Math.round(EP.letal*100)+' % muere</span></div>'+
