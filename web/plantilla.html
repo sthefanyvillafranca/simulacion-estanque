@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adán y Eva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Dos ranas, un estanque y un calendario. Tinta sobre papel; el amarillo es lo que tira de cada rana. */
+:root{
+  --paper:#efeee9;
+  --ground:#f6f3e6;
+  --water:#d5e1e4;
+  --ink:#1a1a18;
+  --ink-2:#6b6a64;
+  --hair:#c9c8c1;
+  --soft:#e3e2dc;
+  --glow:#e39b00;
+  --font-data:"Martian Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --font-text:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#1b1b19;--ground:#232320;--water:#22363d;--ink:#e8e6de;--ink-2:#9a988f;--hair:#3d3c38;--soft:#2c2c29;--glow:#ffb81f;color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#1b1b19;--ground:#232320;--water:#22363d;--ink:#e8e6de;--ink-2:#9a988f;--hair:#3d3c38;--soft:#2c2c29;--glow:#ffb81f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-text);font-size:16px;line-height:1.5}
+.app{max-width:1240px;margin:0 auto;padding:24px 18px 48px;display:grid;gap:18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-family:var(--font-data);font-weight:600;font-size:clamp(20px,3vw,26px);letter-spacing:-.02em;line-height:1.1;margin:0}
+.lead{margin:6px 0 0;font-size:17px;max-width:54ch}
+.lab{font:400 11px/1.3 var(--font-data);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.clock{display:grid;gap:2px;text-align:right}
+.clock b{font:600 clamp(18px,2.4vw,24px)/1.1 var(--font-data);font-variant-numeric:tabular-nums}
+@media (max-width:700px){.clock{text-align:left}}
+
+.guide{border-left:4px solid var(--glow);padding:2px 0 2px 14px;display:grid;gap:4px;min-height:64px;align-content:start}
+.guide p{margin:0}
+#g-do{font-size:clamp(18px,2.2vw,22px);font-weight:500;line-height:1.3;max-width:38em;text-wrap:balance}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.group{display:flex;flex-wrap:wrap}
+.group button+button{margin-left:-1px}
+button{font:400 12.5px/1 var(--font-data);color:var(--ink);background:var(--paper);border:1px solid var(--ink);padding:12px 13px;cursor:pointer;border-radius:0}
+button:hover{background:var(--soft)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(270px,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.worldbox{border:1px solid var(--ink);background:var(--ground);line-height:0}
+#world{display:block;width:100%;aspect-ratio:960/560;touch-action:none;cursor:grab}
+#world.drag{cursor:grabbing}
+.hint{margin:8px 0 0;color:var(--ink-2);font-size:14px}
+.check{display:flex;gap:8px;align-items:center;font:400 12.5px/1 var(--font-data);cursor:pointer}
+.check input{accent-color:var(--glow);margin:0;width:16px;height:16px}
+.momento{border:1px solid var(--ink);background:var(--glow);color:#1a1a18;padding:9px 12px;font-size:16px;font-weight:500;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.momento[hidden]{display:none}
+.momento b{font:600 11px/1 var(--font-data);letter-spacing:.08em;text-transform:uppercase}
+.anio{margin-top:12px;display:grid;gap:3px}
+.aniotop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.meses{display:grid;grid-template-columns:31fr 28fr 31fr 30fr 31fr 30fr 31fr 31fr 30fr 31fr 30fr 31fr;font:400 10px/1 var(--font-data);color:var(--ink-2)}
+.meses span{border-left:1px solid var(--hair);padding:2px 0 2px 3px}
+.pista{position:relative;height:34px;border:1px solid var(--ink)}
+.pista .cria{position:absolute;top:0;bottom:0;left:24.66%;width:33.42%;background:var(--soft)}
+.pista b{position:absolute;top:2px;transform:translateX(-50%);font:600 13px/1 var(--font-data);color:var(--ink)}
+.pista s{position:absolute;bottom:0;width:1px;height:8px;background:var(--ink-2)}
+.pista u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--glow);text-decoration:none}
+
+.side{display:grid;gap:10px;min-width:0}
+.frogs{display:grid;gap:10px}
+.f{border:1px solid var(--ink);padding:10px 12px;display:grid;gap:7px;cursor:pointer;background:var(--paper);text-align:left;font:inherit;color:inherit;width:100%}
+.f:hover{background:var(--paper)}
+.f[hidden]{display:none}
+.f.sel{box-shadow:inset 4px 0 0 var(--glow)}
+.f h3{margin:0;font:600 14px/1.2 var(--font-data);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.f h3 small{font:400 11px/1.2 var(--font-data);color:var(--ink-2)}
+.f p{margin:0;font-size:14.5px;line-height:1.35}
+.sed{position:relative;height:12px;border:1px solid var(--ink)}
+.sed i{display:block;height:100%;background:var(--ink)}
+.sed.ene i{background:var(--glow)}
+.sed u{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--glow)}
+.sedtxt{display:flex;justify-content:space-between;font:400 10.5px/1.3 var(--font-data);color:var(--ink-2)}
+.pesos{display:grid;grid-template-columns:auto minmax(0,1fr) 30px;gap:3px 8px;align-items:center;font:400 10.5px/1.2 var(--font-data);color:var(--ink-2)}
+.pesos div{height:6px;border:1px solid var(--hair)}
+.pesos div i{display:block;height:100%;background:var(--glow)}
+.diary{display:grid;gap:6px;font-size:14.5px;line-height:1.35}
+.diary p{margin:0;padding-left:10px;border-left:2px solid var(--hair);color:var(--ink-2)}
+.diary p:first-child{border-left-color:var(--ink);color:var(--ink)}
+.diary small{display:block;font:400 10.5px/1.3 var(--font-data);color:var(--ink-2)}
+
+details{border-top:1px solid var(--ink);padding-top:12px;min-width:0}
+summary{cursor:pointer;font:600 12.5px/1.3 var(--font-data);padding:2px 0}
+.fold{padding-top:14px;display:grid;gap:14px}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;font-size:14.5px;min-width:560px;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+th{font:400 11px/1.3 var(--font-data);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+th.grupo{color:var(--ink);font-weight:600;padding-top:18px;border-bottom:1px solid var(--ink)}
+.especie{border-left:4px solid var(--ink);padding:2px 0 2px 12px;max-width:74ch;font-size:15px}
+td:first-child{font-weight:500;min-width:170px}
+.tag{font:600 10.5px/1 var(--font-data);padding:3px 6px;border:1px solid var(--ink);white-space:nowrap}
+.tag.est{background:var(--ink);color:var(--paper)}
+.note{color:var(--ink-2);font-size:14.5px;margin:0;max-width:74ch}
+.note a,.fuentes a{color:var(--ink)}
+.codegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:800px){.codegrid{grid-template-columns:minmax(0,1fr)}}
+.codebox{overflow-x:auto;border:1px solid var(--hair);background:var(--soft)}
+pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pre}
+.fuentes{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;max-width:80ch}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div>
+      <h1>Adán y Eva</h1>
+      <p class="lead">Dos ranas, un estanque y un calendario. Tú cambias el lugar; ellas hacen lo que su cuerpo les pide: beber, comer y resguardarse.</p>
+    </div>
+    <div class="clock" aria-live="off">
+      <b id="k-fecha"></b>
+      <span class="lab" id="k-hora"></span>
+    </div>
+  </header>
+
+  <section class="guide" aria-live="polite">
+    <span class="lab">Prueba esto</span>
+    <p id="g-do"></p>
+  </section>
+
+  <section class="bar">
+    <div class="ctl">
+      <span class="lab">Tiempo</span>
+      <div class="group" role="group" aria-label="Cuánto tiempo simulado pasa por cada segundo real">
+        <button id="sp-0" data-speed="0" aria-pressed="false">pausa</button>
+        <button id="sp-1" data-speed="1" aria-pressed="true">1 s = 1 hora</button>
+        <button id="sp-2" data-speed="24" aria-pressed="false">1 s = 1 día</button>
+        <button id="sp-3" data-speed="168" aria-pressed="false">1 s = 1 semana</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lab">Poner</span>
+      <div class="group">
+        <button data-add="agua">+ agua</button>
+        <button data-add="rocas">+ rocas</button>
+        <button data-add="plantas">+ plantas</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lab">Mundo</span>
+      <div class="group">
+        <button id="b-guardar">guardar ahora</button>
+        <button id="b-nuevo">mundo nuevo</button>
+      </div>
+      <span class="lab" id="g-estado" role="status"></span>
+    </div>
+    <label class="check" for="c-auto"><input type="checkbox" id="c-auto" checked> ir despacio en los momentos importantes</label>
+  </section>
+
+  <section class="main">
+    <div>
+      <div class="momento" id="momento" role="status" hidden><b>Momento</b><span id="momento-txt"></span></div>
+      <div class="worldbox"><canvas id="world" aria-label="El lugar: agua, rocas y plantas que puedes arrastrar, y las ranas moviéndose solas"></canvas></div>
+      <p class="hint">Arrastra el agua, las rocas o las plantas. Pulsa la × de una para quitarla. Las líneas amarillas son lo que tira de cada rana: cuanto más gruesa, más fuerte. Los puntos con alas son insectos. Si aparece una culebra, las ranas huyen al agua y se entierran en el fango.</p>
+      <div class="anio" aria-label="El año en curso, mes a mes">
+        <div class="aniotop"><span class="lab" id="anio-n">Año 1</span><span class="lab">○ puesta · ● nacen · ▲ ya es adulta · × muere · z letargo · → se va · ≈ estanque · ∿ culebra · ✱ invierno · rayitas: lluvia</span></div>
+        <div class="meses"><span>ene</span><span>feb</span><span>mar</span><span>abr</span><span>may</span><span>jun</span><span>jul</span><span>ago</span><span>sep</span><span>oct</span><span>nov</span><span>dic</span></div>
+        <div class="pista"><i class="cria" title="Época de puesta: de abril a julio"></i><div id="marcas"></div><u id="hoy"></u></div>
+      </div>
+    </div>
+    <aside class="side">
+      <span class="lab">Las ranas</span>
+      <div class="frogs" id="frogs"></div>
+      <div class="f" id="culebra" hidden style="cursor:default;box-shadow:inset 4px 0 0 var(--ink)"><h3><span>Culebra viperina</span><small>depredador</small></h3><p id="culebra-txt"></p><p style="color:var(--ink-2);font-size:13.5px">Caza ranas que no estén escondidas. De noche descansa.</p></div>
+      <span class="lab" style="margin-top:10px">Diario</span>
+      <div class="diary" id="diary"></div>
+    </aside>
+  </section>
+
+  <details>
+    <summary>El modelo por escrito (protocolo ODD)</summary>
+    <div class="fold">
+      <p class="note">Así se describe un modelo de agentes para que otra persona pueda reconstruirlo. La última tabla dice de dónde sale cada número: <span class="tag est">estudio</span> viene de una fuente publicada; <span class="tag">supuesto</span> lo he puesto yo y habría que calibrarlo.</p>
+      <div class="tablebox"><table>
+        <tr><th>Apartado</th><th>En este modelo</th></tr>
+        <tr><td>1 · Propósito</td><td>Ver qué hace una rana cuando cambia el agua de su lugar, y si una pareja llega a criar.</td></tr>
+        <tr><td>2 · Entidades y variables</td><td>Rana: posición, velocidad, sexo, edad, agua perdida, energía, estado (activa, aletargada, muerta). Culebra: llega, ronda, caza y se marcha. Lugar: un estanque y charcas temporales de poco fondo (cada una con su nivel), rocas, plantas. Insectos: viven en las plantas y sobre el agua. Puesta: huevos o renacuajos dentro de un estanque. Un paso = 1 minuto simulado.</td></tr>
+        <tr><td>3 · Qué ocurre en cada paso</td><td>Cada rana: pierde o recupera agua → gasta energía → recalcula sus pesos → suma las fuerzas → se mueve y, si puede, come. Una vez al día: temperatura, lluvia, nivel de cada charca, puestas, eclosiones, metamorfosis y maduración.</td></tr>
+        <tr><td>4 · Conceptos de diseño</td><td><b>Emerge</b> (no está programado): si una rana se aletarga, se va o muere. <b>Percibe</b>: dónde hay agua y refugio, y si es de día. <b>Azar</b>: el paseo, el día de la puesta y cuántas crías sobreviven.</td></tr>
+        <tr><td>5 · Estado inicial</td><td>1 de abril del año 1, 08:00. Adán y Eva, adultos de 3 años, en un estanque. Unas rocas y unas plantas.</td></tr>
+        <tr><td>6 · Datos de entrada</td><td>La lluvia y la temperatura medias de cada mes en Madrid (Retiro, 1981–2010).</td></tr>
+        <tr><td>7 · Submodelos</td><td>Balance de agua, energía y caza, pesos y movimiento, lluvia y estanque, y ciclo de vida. Sus números están abajo.</td></tr>
+      </table></div>
+      <p class="especie" id="especie"></p>
+      <div class="tablebox"><table id="t-param"></table></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Ver el código de una rana</summary>
+    <div class="fold"><div class="codegrid" id="codigo"></div></div>
+  </details>
+
+  <details>
+    <summary>Fuentes</summary>
+    <div class="fold">
+      <ul class="fuentes">
+        <li>Rana común ibérica (<i>Pelophylax perezi</i>): <a href="https://miteco.gob.es/content/dam/miteco/es/parques-nacionales-oapn/red-seguimiento/pima-adapta/ficha_ranacomun_tcm30-61914.pdf">ficha del Ministerio para la Transición Ecológica</a>, <a href="https://monteriza.aranzadi.eus/wp-content/uploads/anfibios/060.pelophylax-perezi.pdf">guía de Aranzadi</a>, <a href="https://www.forestales.net/index.php/revistas/articulos/787/completo/06_apuntes_rana_comun.pdf">apuntes de la revista Forestales</a> y <a href="https://amphibiaweb.org/species/5124">AmphibiaWeb</a>. Las fuentes no coinciden en el número de huevos ni en la edad de madurez; aquí se usa un valor intermedio.</li>
+        <li>Qué comen: el 90 % de sus presas son insectos, sobre todo moscas, escarabajos y hormigas (<a href="https://museucienciesjournals.cat/other/mz/mz-volum-14-1990/la-alimentacion-de-la-rana-comun-rana-perezi-seoane-1885-en-el-sureste-de-la-peninsula-iberica.pdf">Hódar et al., 1990</a>; <a href="https://www.thebhs.org/publications/the-herpetological-journal/volume-20-number-4-october-2010/594-01-dietary-overview-of-i-pelophylax-perezi-i-from-monegros-rice-fields-northeast-spain">Burghelea et al., 2010</a>).</li>
+        <li>Aletargadas gastan entre el 20 y el 30 % de la energía habitual: <a href="https://www.publish.csiro.au/zo/ZO9930467">estudio con ranas australianas que estivan</a>. No es la misma especie.</li>
+        <li>Lluvia de cada mes en Madrid (Retiro, 1981–2010, 421 mm al año): <a href="https://servicio.mapa.gob.es/estadistica/pags/anuario/2020/TABLAS%20PDF/CAPITULO02/pdfc02_2.1.pdf">Anuario de Estadística del Ministerio de Agricultura</a>, con datos de AEMET.</li>
+        <li>El depredador: la culebra viperina (<i>Natrix maura</i>) come peces y anfibios, y las ranas verdes son su presa preferida (<a href="https://oaj.fupress.net/index.php/ah/article/download/1570/1570/1560">estudio en el delta del Ebro</a>).</li>
+        <li>La huida: las ranas molestadas escapan saltando al agua y enterrándose en el fango (<a href="https://miteco.gob.es/content/dam/miteco/es/parques-nacionales-oapn/red-seguimiento/pima-adapta/ficha_ranacomun_tcm30-61914.pdf">ficha del Ministerio</a>), y no huyen en cuanto ven al depredador, sino cuando lo tienen cerca (<a href="https://ideas.repec.org/a/oup/beheco/v17y2006i2p222-226.html">Martín, López y colaboradores, 2006</a>).</li>
+        <li>Invierno: la rana común pasa el invierno aletargada bajo el agua y sale cuando el agua alcanza los 10 °C (<a href="https://aemetblog.es/2026/03/21/la-rana-verde-comun-pelophylax-perezi-adelanta-el-despertar-de-su-letargo-invernal-en-el-sur-de-la-comunidad-de-madrid/">AEMET blog, 2026</a>). Temperatura media de cada mes en Madrid: <a href="https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos?l=3195">AEMET</a>; de enero a mayo está comprobado, de junio a diciembre queda pendiente de comprobar.</li>
+        <li>Conducta al deshidratarse (buscar sombra o madriguera, postura que conserva agua, aletargarse): <a href="https://academic.oup.com/conphys/article/13/1/coaf038/8164477">Wu et al., 2025, <i>Conservation Physiology</i></a> y <a href="https://ecoevorxiv.org/repository/object/8990/download/16804">preprint de 2024</a>.</li>
+        <li>Caída del rendimiento tras perder un 20–30 % de la masa: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11406161/">estudio con tres ranas tropicales</a>. No es la misma especie.</li>
+        <li>Tolerancia a la deshidratación según el hábitat: Thorson y Svihla, 1943, <i>Ecology</i> 24: 374–381 (citado por fuentes secundarias; no he visto el original).</li>
+        <li>Movimiento: Reynolds, 1999, tal como lo explica <a href="https://natureofcode.com/autonomous-agents/"><i>The Nature of Code</i>, capítulo 5</a>. Protocolo ODD: <a href="https://www.jasss.org/23/2/7.html">Grimm et al., 2020</a>.</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<script>
+/*__MOTOR__*/
+/*__PANTALLA__*/
+</script>
+</body>
+</html>

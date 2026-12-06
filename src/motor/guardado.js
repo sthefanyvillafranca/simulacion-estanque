@@ -1,0 +1,54 @@
+// Guardar y recuperar un mundo entero.
+// Un mundo guardado es solo datos (texto JSON): ni funciones ni referencias entre objetos.
+// Recuperado, sigue exactamente por donde iba: mismo azar, mismas ranas, mismo día.
+import { crearAzar } from './azar.js';
+import { VERSION_MODELO } from './lugar.js';
+import { ESPECIES } from '../especies/todas.js';
+import { conectar } from './mundo.js';
+
+// Sube este número cuando cambie la forma de los datos: un guardado antiguo ya no se podría leer bien.
+export const FORMATO_GUARDADO = 1;
+
+export function exportarMundo(m) {
+  return {
+    formato: FORMATO_GUARDADO, version: VERSION_MODELO,
+    semilla: m.semilla, azar: m.azar.estado(), t: m.t, sig: m.sig,
+    especie: m.especie.id, especiesDepredadoras: m.especiesDepredadoras.map(e => e.id),
+    clima: m.clima, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal,
+    temperatura: m.temperatura, inviernoAnunciado: m.inviernoAnunciado,
+    sinAguaDesde: m.sinAguaDesde, sinComidaDesde: m.sinComidaDesde,
+    hechos: { ...m.hechos }, nombres: { ...m.nombres },
+    cosas: m.cosas.map(e => ({ ...e })),
+    // de cada animal se guarda todo menos lo que se recalcula solo y lo que solo usa la pantalla
+    ranas: m.ranas.map(({ especie, peligro, dx, dy, ...resto }) => ({ ...resto, especie: especie.id })),
+    insectos: m.insectos.map(i => ({ ...i, casa: i.casa.id })),
+    puestas: m.puestas.map(p => ({ ...p, charca: p.charca.id, especie: p.especie.id })),
+    depredadores: m.depredadores.map(({ especie, objetivo, dx, dy, ...resto }) => ({ ...resto, especie: especie.id })),
+    diario: m.diario.slice(-150), destinos: m.destinos.slice(), diasDeLluvia: m.diasDeLluvia.slice(),
+  };
+}
+
+// Devuelve el mundo, o null si esos datos no se pueden leer con esta versión del programa.
+export function importarMundo(datos) {
+  if (!datos || datos.formato !== FORMATO_GUARDADO || !ESPECIES[datos.especie]) return null;
+  const cosas = datos.cosas.map(e => ({ ...e }));
+  const cosaPorId = new Map(cosas.map(e => [e.id, e]));
+  const azar = crearAzar(datos.semilla);
+  azar.restaurar(datos.azar);
+  const m = {
+    semilla: datos.semilla, azar, t: datos.t, sig: datos.sig,
+    especie: ESPECIES[datos.especie], especiesDepredadoras: datos.especiesDepredadoras.map(id => ESPECIES[id]),
+    clima: datos.clima, lluviaDesde: datos.lluviaDesde, lluviaHasta: datos.lluviaHasta, lluviaTotal: datos.lluviaTotal,
+    temperatura: datos.temperatura, inviernoAnunciado: datos.inviernoAnunciado,
+    sinAguaDesde: datos.sinAguaDesde, sinComidaDesde: datos.sinComidaDesde,
+    hechos: { ...datos.hechos }, nombres: { ...datos.nombres },
+    cosas,
+    ranas: datos.ranas.map(r => ({ ...r, especie: ESPECIES[r.especie], peligro: null })),
+    insectos: datos.insectos.filter(i => cosaPorId.has(i.casa)).map(i => ({ ...i, casa: cosaPorId.get(i.casa) })),
+    puestas: datos.puestas.filter(p => cosaPorId.has(p.charca)).map(p => ({ ...p, charca: cosaPorId.get(p.charca), especie: ESPECIES[p.especie] })),
+    depredadores: datos.depredadores.map(c => ({ ...c, especie: ESPECIES[c.especie], objetivo: null })),
+    diario: datos.diario.slice(), destinos: datos.destinos.slice(), diasDeLluvia: datos.diasDeLluvia.slice(),
+    momentos: [],
+  };
+  return conectar(m);
+}

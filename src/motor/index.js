@@ -1,0 +1,14 @@
+// Puerta de entrada al motor. No toca la pantalla ni el reloj real:
+// por eso se puede usar igual con pantalla que sin ella.
+export { crearAzar } from './azar.js';
+export { PARAMS_LUGAR, L, VERSION_MODELO } from './lugar.js';
+export { definirEspecie } from './especie.js';
+export { RANA_COMUN } from '../especies/rana-comun.js';
+export { CULEBRA_VIPERINA } from '../especies/culebra-viperina.js';
+export { llegadaDeDepredadores, pasoCulebra } from './depredador.js';
+export { MIN_DIA, MESES, INICIO, fecha, esDeDia, calor, diasDelMes, textoFecha } from './calendario.js';
+export { LLUVIA_MM, TEMPERATURA, temperaturaDe, llueve, climaDelDia, radioSegunNivel } from './clima.js';
+export { ANCHO, ALTO, balanceDeAgua, gastarEnergia, calcularPesos, peligroCerca, aSalvo, decidir, rendimiento, buscar, deambular, masCercana, nuevaRana, edad } from './rana.js';
+export { crearMundo, conectar, poner, quitar, tic, huella } from './mundo.js';
+export { ESPECIES } from '../especies/todas.js';
+export { FORMATO_GUARDADO, exportarMundo, importarMundo } from './guardado.js';

@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adán y Eva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Dos ranas, un estanque y un calendario. Tinta sobre papel; el amarillo es lo que tira de cada rana. */
+:root{
+  --paper:#efeee9;
+  --ground:#f6f3e6;
+  --water:#d5e1e4;
+  --ink:#1a1a18;
+  --ink-2:#6b6a64;
+  --hair:#c9c8c1;
+  --soft:#e3e2dc;
+  --glow:#e39b00;
+  --font-data:"Martian Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --font-text:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#1b1b19;--ground:#232320;--water:#22363d;--ink:#e8e6de;--ink-2:#9a988f;--hair:#3d3c38;--soft:#2c2c29;--glow:#ffb81f;color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#1b1b19;--ground:#232320;--water:#22363d;--ink:#e8e6de;--ink-2:#9a988f;--hair:#3d3c38;--soft:#2c2c29;--glow:#ffb81f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-text);font-size:16px;line-height:1.5}
+.app{max-width:1240px;margin:0 auto;padding:24px 18px 48px;display:grid;gap:18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-family:var(--font-data);font-weight:600;font-size:clamp(20px,3vw,26px);letter-spacing:-.02em;line-height:1.1;margin:0}
+.lead{margin:6px 0 0;font-size:17px;max-width:54ch}
+.lab{font:400 11px/1.3 var(--font-data);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.clock{display:grid;gap:2px;text-align:right}
+.clock b{font:600 clamp(18px,2.4vw,24px)/1.1 var(--font-data);font-variant-numeric:tabular-nums}
+@media (max-width:700px){.clock{text-align:left}}
+
+.guide{border-left:4px solid var(--glow);padding:2px 0 2px 14px;display:grid;gap:4px;min-height:64px;align-content:start}
+.guide p{margin:0}
+#g-do{font-size:clamp(18px,2.2vw,22px);font-weight:500;line-height:1.3;max-width:38em;text-wrap:balance}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.group{display:flex;flex-wrap:wrap}
+.group button+button{margin-left:-1px}
+button{font:400 12.5px/1 var(--font-data);color:var(--ink);background:var(--paper);border:1px solid var(--ink);padding:12px 13px;cursor:pointer;border-radius:0}
+button:hover{background:var(--soft)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(270px,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.worldbox{border:1px solid var(--ink);background:var(--ground);line-height:0}
+#world{display:block;width:100%;aspect-ratio:960/560;touch-action:none;cursor:grab}
+#world.drag{cursor:grabbing}
+.hint{margin:8px 0 0;color:var(--ink-2);font-size:14px}
+.check{display:flex;gap:8px;align-items:center;font:400 12.5px/1 var(--font-data);cursor:pointer}
+.check input{accent-color:var(--glow);margin:0;width:16px;height:16px}
+.momento{border:1px solid var(--ink);background:var(--glow);color:#1a1a18;padding:9px 12px;font-size:16px;font-weight:500;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.momento[hidden]{display:none}
+.momento b{font:600 11px/1 var(--font-data);letter-spacing:.08em;text-transform:uppercase}
+.anio{margin-top:12px;display:grid;gap:3px}
+.aniotop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.meses{display:grid;grid-template-columns:31fr 28fr 31fr 30fr 31fr 30fr 31fr 31fr 30fr 31fr 30fr 31fr;font:400 10px/1 var(--font-data);color:var(--ink-2)}
+.meses span{border-left:1px solid var(--hair);padding:2px 0 2px 3px}
+.pista{position:relative;height:34px;border:1px solid var(--ink)}
+.pista .cria{position:absolute;top:0;bottom:0;left:24.66%;width:33.42%;background:var(--soft)}
+.pista b{position:absolute;top:2px;transform:translateX(-50%);font:600 13px/1 var(--font-data);color:var(--ink)}
+.pista s{position:absolute;bottom:0;width:1px;height:8px;background:var(--ink-2)}
+.pista u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--glow);text-decoration:none}
+
+.side{display:grid;gap:10px;min-width:0}
+.frogs{display:grid;gap:10px}
+.f{border:1px solid var(--ink);padding:10px 12px;display:grid;gap:7px;cursor:pointer;background:var(--paper);text-align:left;font:inherit;color:inherit;width:100%}
+.f:hover{background:var(--paper)}
+.f[hidden]{display:none}
+.f.sel{box-shadow:inset 4px 0 0 var(--glow)}
+.f h3{margin:0;font:600 14px/1.2 var(--font-data);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.f h3 small{font:400 11px/1.2 var(--font-data);color:var(--ink-2)}
+.f p{margin:0;font-size:14.5px;line-height:1.35}
+.sed{position:relative;height:12px;border:1px solid var(--ink)}
+.sed i{display:block;height:100%;background:var(--ink)}
+.sed.ene i{background:var(--glow)}
+.sed u{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--glow)}
+.sedtxt{display:flex;justify-content:space-between;font:400 10.5px/1.3 var(--font-data);color:var(--ink-2)}
+.pesos{display:grid;grid-template-columns:auto minmax(0,1fr) 30px;gap:3px 8px;align-items:center;font:400 10.5px/1.2 var(--font-data);color:var(--ink-2)}
+.pesos div{height:6px;border:1px solid var(--hair)}
+.pesos div i{display:block;height:100%;background:var(--glow)}
+.diary{display:grid;gap:6px;font-size:14.5px;line-height:1.35}
+.diary p{margin:0;padding-left:10px;border-left:2px solid var(--hair);color:var(--ink-2)}
+.diary p:first-child{border-left-color:var(--ink);color:var(--ink)}
+.diary small{display:block;font:400 10.5px/1.3 var(--font-data);color:var(--ink-2)}
+
+details{border-top:1px solid var(--ink);padding-top:12px;min-width:0}
+summary{cursor:pointer;font:600 12.5px/1.3 var(--font-data);padding:2px 0}
+.fold{padding-top:14px;display:grid;gap:14px}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;font-size:14.5px;min-width:560px;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+th{font:400 11px/1.3 var(--font-data);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+th.grupo{color:var(--ink);font-weight:600;padding-top:18px;border-bottom:1px solid var(--ink)}
+.especie{border-left:4px solid var(--ink);padding:2px 0 2px 12px;max-width:74ch;font-size:15px}
+td:first-child{font-weight:500;min-width:170px}
+.tag{font:600 10.5px/1 var(--font-data);padding:3px 6px;border:1px solid var(--ink);white-space:nowrap}
+.tag.est{background:var(--ink);color:var(--paper)}
+.note{color:var(--ink-2);font-size:14.5px;margin:0;max-width:74ch}
+.note a,.fuentes a{color:var(--ink)}
+.codegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:800px){.codegrid{grid-template-columns:minmax(0,1fr)}}
+.codebox{overflow-x:auto;border:1px solid var(--hair);background:var(--soft)}
+pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pre}
+.fuentes{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;max-width:80ch}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div>
+      <h1>Adán y Eva</h1>
+      <p class="lead">Dos ranas, un estanque y un calendario. Tú cambias el lugar; ellas hacen lo que su cuerpo les pide: beber, comer y resguardarse.</p>
+    </div>
+    <div class="clock" aria-live="off">
+      <b id="k-fecha"></b>
+      <span class="lab" id="k-hora"></span>
+    </div>
+  </header>
+
+  <section class="guide" aria-live="polite">
+    <span class="lab">Prueba esto</span>
+    <p id="g-do"></p>
+  </section>
+
+  <section class="bar">
+    <div class="ctl">
+      <span class="lab">Tiempo</span>
+      <div class="group" role="group" aria-label="Cuánto tiempo simulado pasa por cada segundo real">
+        <button id="sp-0" data-speed="0" aria-pressed="false">pausa</button>
+        <button id="sp-1" data-speed="1" aria-pressed="true">1 s = 1 hora</button>
+        <button id="sp-2" data-speed="24" aria-pressed="false">1 s = 1 día</button>
+        <button id="sp-3" data-speed="168" aria-pressed="false">1 s = 1 semana</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lab">Poner</span>
+      <div class="group">
+        <button data-add="agua">+ agua</button>
+        <button data-add="rocas">+ rocas</button>
+        <button data-add="plantas">+ plantas</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lab">Mundo</span>
+      <div class="group">
+        <button id="b-guardar">guardar ahora</button>
+        <button id="b-nuevo">mundo nuevo</button>
+      </div>
+      <span class="lab" id="g-estado" role="status"></span>
+    </div>
+    <label class="check" for="c-auto"><input type="checkbox" id="c-auto" checked> ir despacio en los momentos importantes</label>
+  </section>
+
+  <section class="main">
+    <div>
+      <div class="momento" id="momento" role="status" hidden><b>Momento</b><span id="momento-txt"></span></div>
+      <div class="worldbox"><canvas id="world" aria-label="El lugar: agua, rocas y plantas que puedes arrastrar, y las ranas moviéndose solas"></canvas></div>
+      <p class="hint">Arrastra el agua, las rocas o las plantas. Pulsa la × de una para quitarla. Las líneas amarillas son lo que tira de cada rana: cuanto más gruesa, más fuerte. Los puntos con alas son insectos. Si aparece una culebra, las ranas huyen al agua y se entierran en el fango.</p>
+      <div class="anio" aria-label="El año en curso, mes a mes">
+        <div class="aniotop"><span class="lab" id="anio-n">Año 1</span><span class="lab">○ puesta · ● nacen · ▲ ya es adulta · × muere · z letargo · → se va · ≈ estanque · ∿ culebra · ✱ invierno · rayitas: lluvia</span></div>
+        <div class="meses"><span>ene</span><span>feb</span><span>mar</span><span>abr</span><span>may</span><span>jun</span><span>jul</span><span>ago</span><span>sep</span><span>oct</span><span>nov</span><span>dic</span></div>
+        <div class="pista"><i class="cria" title="Época de puesta: de abril a julio"></i><div id="marcas"></div><u id="hoy"></u></div>
+      </div>
+    </div>
+    <aside class="side">
+      <span class="lab">Las ranas</span>
+      <div class="frogs" id="frogs"></div>
+      <div class="f" id="culebra" hidden style="cursor:default;box-shadow:inset 4px 0 0 var(--ink)"><h3><span>Culebra viperina</span><small>depredador</small></h3><p id="culebra-txt"></p><p style="color:var(--ink-2);font-size:13.5px">Caza ranas que no estén escondidas. De noche descansa.</p></div>
+      <span class="lab" style="margin-top:10px">Diario</span>
+      <div class="diary" id="diary"></div>
+    </aside>
+  </section>
+
+  <details>
+    <summary>El modelo por escrito (protocolo ODD)</summary>
+    <div class="fold">
+      <p class="note">Así se describe un modelo de agentes para que otra persona pueda reconstruirlo. La última tabla dice de dónde sale cada número: <span class="tag est">estudio</span> viene de una fuente publicada; <span class="tag">supuesto</span> lo he puesto yo y habría que calibrarlo.</p>
+      <div class="tablebox"><table>
+        <tr><th>Apartado</th><th>En este modelo</th></tr>
+        <tr><td>1 · Propósito</td><td>Ver qué hace una rana cuando cambia el agua de su lugar, y si una pareja llega a criar.</td></tr>
+        <tr><td>2 · Entidades y variables</td><td>Rana: posición, velocidad, sexo, edad, agua perdida, energía, estado (activa, aletargada, muerta). Culebra: llega, ronda, caza y se marcha. Lugar: un estanque y charcas temporales de poco fondo (cada una con su nivel), rocas, plantas. Insectos: viven en las plantas y sobre el agua. Puesta: huevos o renacuajos dentro de un estanque. Un paso = 1 minuto simulado.</td></tr>
+        <tr><td>3 · Qué ocurre en cada paso</td><td>Cada rana: pierde o recupera agua → gasta energía → recalcula sus pesos → suma las fuerzas → se mueve y, si puede, come. Una vez al día: temperatura, lluvia, nivel de cada charca, puestas, eclosiones, metamorfosis y maduración.</td></tr>
+        <tr><td>4 · Conceptos de diseño</td><td><b>Emerge</b> (no está programado): si una rana se aletarga, se va o muere. <b>Percibe</b>: dónde hay agua y refugio, y si es de día. <b>Azar</b>: el paseo, el día de la puesta y cuántas crías sobreviven.</td></tr>
+        <tr><td>5 · Estado inicial</td><td>1 de abril del año 1, 08:00. Adán y Eva, adultos de 3 años, en un estanque. Unas rocas y unas plantas.</td></tr>
+        <tr><td>6 · Datos de entrada</td><td>La lluvia y la temperatura medias de cada mes en Madrid (Retiro, 1981–2010).</td></tr>
+        <tr><td>7 · Submodelos</td><td>Balance de agua, energía y caza, pesos y movimiento, lluvia y estanque, y ciclo de vida. Sus números están abajo.</td></tr>
+      </table></div>
+      <p class="especie" id="especie"></p>
+      <div class="tablebox"><table id="t-param"></table></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Ver el código de una rana</summary>
+    <div class="fold"><div class="codegrid" id="codigo"></div></div>
+  </details>
+
+  <details>
+    <summary>Fuentes</summary>
+    <div class="fold">
+      <ul class="fuentes">
+        <li>Rana común ibérica (<i>Pelophylax perezi</i>): <a href="https://miteco.gob.es/content/dam/miteco/es/parques-nacionales-oapn/red-seguimiento/pima-adapta/ficha_ranacomun_tcm30-61914.pdf">ficha del Ministerio para la Transición Ecológica</a>, <a href="https://monteriza.aranzadi.eus/wp-content/uploads/anfibios/060.pelophylax-perezi.pdf">guía de Aranzadi</a>, <a href="https://www.forestales.net/index.php/revistas/articulos/787/completo/06_apuntes_rana_comun.pdf">apuntes de la revista Forestales</a> y <a href="https://amphibiaweb.org/species/5124">AmphibiaWeb</a>. Las fuentes no coinciden en el número de huevos ni en la edad de madurez; aquí se usa un valor intermedio.</li>
+        <li>Qué comen: el 90 % de sus presas son insectos, sobre todo moscas, escarabajos y hormigas (<a href="https://museucienciesjournals.cat/other/mz/mz-volum-14-1990/la-alimentacion-de-la-rana-comun-rana-perezi-seoane-1885-en-el-sureste-de-la-peninsula-iberica.pdf">Hódar et al., 1990</a>; <a href="https://www.thebhs.org/publications/the-herpetological-journal/volume-20-number-4-october-2010/594-01-dietary-overview-of-i-pelophylax-perezi-i-from-monegros-rice-fields-northeast-spain">Burghelea et al., 2010</a>).</li>
+        <li>Aletargadas gastan entre el 20 y el 30 % de la energía habitual: <a href="https://www.publish.csiro.au/zo/ZO9930467">estudio con ranas australianas que estivan</a>. No es la misma especie.</li>
+        <li>Lluvia de cada mes en Madrid (Retiro, 1981–2010, 421 mm al año): <a href="https://servicio.mapa.gob.es/estadistica/pags/anuario/2020/TABLAS%20PDF/CAPITULO02/pdfc02_2.1.pdf">Anuario de Estadística del Ministerio de Agricultura</a>, con datos de AEMET.</li>
+        <li>El depredador: la culebra viperina (<i>Natrix maura</i>) come peces y anfibios, y las ranas verdes son su presa preferida (<a href="https://oaj.fupress.net/index.php/ah/article/download/1570/1570/1560">estudio en el delta del Ebro</a>).</li>
+        <li>La huida: las ranas molestadas escapan saltando al agua y enterrándose en el fango (<a href="https://miteco.gob.es/content/dam/miteco/es/parques-nacionales-oapn/red-seguimiento/pima-adapta/ficha_ranacomun_tcm30-61914.pdf">ficha del Ministerio</a>), y no huyen en cuanto ven al depredador, sino cuando lo tienen cerca (<a href="https://ideas.repec.org/a/oup/beheco/v17y2006i2p222-226.html">Martín, López y colaboradores, 2006</a>).</li>
+        <li>Invierno: la rana común pasa el invierno aletargada bajo el agua y sale cuando el agua alcanza los 10 °C (<a href="https://aemetblog.es/2026/03/21/la-rana-verde-comun-pelophylax-perezi-adelanta-el-despertar-de-su-letargo-invernal-en-el-sur-de-la-comunidad-de-madrid/">AEMET blog, 2026</a>). Temperatura media de cada mes en Madrid: <a href="https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos?l=3195">AEMET</a>; de enero a mayo está comprobado, de junio a diciembre queda pendiente de comprobar.</li>
+        <li>Conducta al deshidratarse (buscar sombra o madriguera, postura que conserva agua, aletargarse): <a href="https://academic.oup.com/conphys/article/13/1/coaf038/8164477">Wu et al., 2025, <i>Conservation Physiology</i></a> y <a href="https://ecoevorxiv.org/repository/object/8990/download/16804">preprint de 2024</a>.</li>
+        <li>Caída del rendimiento tras perder un 20–30 % de la masa: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11406161/">estudio con tres ranas tropicales</a>. No es la misma especie.</li>
+        <li>Tolerancia a la deshidratación según el hábitat: Thorson y Svihla, 1943, <i>Ecology</i> 24: 374–381 (citado por fuentes secundarias; no he visto el original).</li>
+        <li>Movimiento: Reynolds, 1999, tal como lo explica <a href="https://natureofcode.com/autonomous-agents/"><i>The Nature of Code</i>, capítulo 5</a>. Protocolo ODD: <a href="https://www.jasss.org/23/2/7.html">Grimm et al., 2020</a>.</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<script>
+// ---- motor/azar.js ----
+// Azar reproducible: la misma semilla produce siempre la misma secuencia.
+// Sin esto, un mundo no se podría repetir ni guardar.
+function crearAzar(semilla) {
+  let a = semilla;
+  function azar() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  // Para guardar una partida hay que poder apuntar por dónde iba la secuencia, y retomarla ahí.
+  azar.estado = () => a;
+  azar.restaurar = valor => { a = valor; };
+  return azar;
+}
+
+// ---- motor/lugar.js ----
+// Los números del lugar: el clima, el estanque y los insectos.
+// No dependen de la especie que viva en él.
+// "estudio": sale de una fuente publicada (ver docs/ODD.md). "supuesto": valor provisional.
+const PARAMS_LUGAR = [
+  ['mmPorDiaDeLluvia', 5.8, 'Lluvia media de un día lluvioso, en mm', 'estudio', 'enero en Madrid: 33 mm en 5,7 días; aplicarlo a todos los meses es un supuesto'],
+  ['lluviaHoras', 4, 'Horas que dura la lluvia un día lluvioso, de media', 'supuesto', ''],
+  ['llenaPorMm', 0.012, 'Cuánto llena el estanque cada mm de lluvia (1 = lleno)', 'supuesto', ''],
+  ['secaPorDia', 0.009, 'Cuánto baja el estanque cada día por evaporación', 'supuesto', 'se multiplica por el calor de la época'],
+  ['nivelSeco', 0.03, 'Nivel por debajo del cual el estanque se seca', 'supuesto', ''],
+  ['nivelVuelve', 0.15, 'Nivel con el que un lecho seco vuelve a ser estanque', 'supuesto', ''],
+  ['fondoTemporal', 0.35, 'Profundidad de una charca temporal respecto al estanque (1 = igual)', 'supuesto', 'cuanto menos fondo, antes se llena y antes se seca'],
+  ['tempInsectos', 10, 'Temperatura por debajo de la cual no hay insectos, en °C', 'supuesto', ''],
+  ['insectosPorPlanta', 0.1, 'Insectos que caben en una mata, por unidad de radio', 'supuesto', ''],
+  ['insectosPorAgua', 0.02, 'Insectos que caben sobre un estanque, por unidad de radio', 'supuesto', ''],
+  ['llegaInsecto', 180, 'Minutos que tarda en llegar un insecto nuevo a una mata', 'supuesto', ''],
+];
+
+// Los mismos números, accesibles por nombre: L.secaPorDia, L.llegaInsecto…
+const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], p[1]]));
+
+const VERSION_MODELO = '0.6.0';
+
+// ---- motor/calendario.js ----
+// El tiempo del modelo. Un paso (tic) = 1 minuto simulado.
+const MIN_DIA = 1440;
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS_MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+// El mundo empieza el 1 de abril del año 1 a las 08:00.
+const INICIO = (31 + 28 + 31) * MIN_DIA + 8 * 60;
+
+// Convierte "minutos desde el inicio" en una fecha con día, mes, año y hora.
+function fecha(t) {
+  const total = INICIO + t;
+  const diaAbs = Math.floor(total / MIN_DIA);
+  let d = diaAbs % 365;
+  let mes = 0;
+  while (d >= DIAS_MES[mes]) { d -= DIAS_MES[mes]; mes++; }
+  return { anio: Math.floor(diaAbs / 365) + 1, mes, dia: d + 1, hora: Math.floor((total % MIN_DIA) / 60), diaAbs };
+}
+
+const diasDelMes = mes => DIAS_MES[mes];
+
+const esDeDia = f => f.hora >= 7 && f.hora < 21;
+
+// Cuánto aprieta el calor según la época: verano · invierno · resto.
+const calor = f => (f.mes >= 5 && f.mes <= 8 ? 1.3 : f.mes === 11 || f.mes <= 1 ? 0.5 : 0.8);
+
+const textoFecha = f => f.dia + ' de ' + MESES[f.mes] + ' · año ' + f.anio;
+
+// ---- motor/clima.js ----
+// El tiempo atmosférico: llueve según el clima real de Madrid, y el estanque sube y baja.
+
+// Lluvia media de cada mes en Madrid (Retiro, 1981–2010), en mm. De enero a diciembre.
+const LLUVIA_MM = [33, 35, 25, 45, 51, 21, 12, 10, 22, 60, 58, 51];
+
+// Temperatura media de cada mes en Madrid (Retiro, 1981–2010), en °C. De enero a diciembre.
+// De enero a mayo está comprobado en AEMET; de junio a diciembre, pendiente de comprobar.
+const TEMPERATURA = [6.3, 7.9, 11.2, 12.9, 16.7, 22.2, 25.6, 25.1, 20.9, 15.1, 9.9, 6.9];
+
+// Temperatura de un día: se interpola entre la mitad de un mes y la del siguiente.
+function temperaturaDe(f) {
+  const mitad = diasDelMes(f.mes) / 2;
+  let antes, despues, parte;
+  if (f.dia - 1 < mitad) {
+    antes = (f.mes + 11) % 12; despues = f.mes;
+    parte = (f.dia - 1 + diasDelMes(antes) / 2) / (diasDelMes(antes) / 2 + mitad);
+  } else {
+    antes = f.mes; despues = (f.mes + 1) % 12;
+    parte = (f.dia - 1 - mitad) / (mitad + diasDelMes(despues) / 2);
+  }
+  return TEMPERATURA[antes] + (TEMPERATURA[despues] - TEMPERATURA[antes]) * parte;
+}
+
+const llueve = m => m.t >= m.lluviaDesde && m.t < m.lluviaHasta;
+
+// Radio visible de un estanque según lo lleno que está.
+const radioSegunNivel = e => e.r0 * (0.35 + 0.65 * Math.sqrt(Math.max(0, e.nivel)));
+
+// Una vez al día: el estanque pierde agua por evaporación y se decide si hoy llueve.
+function climaDelDia(m, f) {
+  // probabilidad de lluvia: días lluviosos esperados en el mes ÷ días del mes
+  const diasLluviosos = LLUVIA_MM[f.mes] / L.mmPorDiaDeLluvia;
+  let mm = 0;
+  if (m.azar() < diasLluviosos / diasDelMes(f.mes)) {
+    mm = -Math.log(1 - m.azar()) * L.mmPorDiaDeLluvia;      // unos días llueve poco y otros mucho
+    const empieza = Math.floor(m.azar() * 20 * 60);          // a qué minuto del día empieza
+    const dura = Math.floor((0.5 + m.azar()) * L.lluviaHoras * 60);
+    m.lluviaDesde = m.t + empieza;
+    m.lluviaHasta = m.lluviaDesde + dura;
+    m.lluviaTotal += mm;
+    m.diasDeLluvia.push(f.diaAbs);
+    if (m.diasDeLluvia.length > 400) m.diasDeLluvia.shift();
+  }
+
+  for (const e of m.cosas) {
+    if (e.tipo !== 'agua' && e.tipo !== 'lecho') continue;
+    // una charca poco profunda (fondo pequeño) se llena y se vacía mucho más deprisa
+    e.nivel = Math.min(1, e.nivel + (mm * L.llenaPorMm - L.secaPorDia * calor(f)) / e.fondo);
+    if (e.tipo === 'agua' && e.nivel <= L.nivelSeco) {
+      e.tipo = 'lecho'; e.nivel = 0;
+      m.insectos = m.insectos.filter(i => i.casa !== e);
+      m.anotar((e.fondo < 1 ? 'Una charca temporal se secó.' : 'El estanque se secó: lleva demasiado tiempo sin llover lo suficiente.'), e.fondo < 1 ? 'charca' : 'agua', e.x, e.y);
+    } else if (e.tipo === 'lecho') {
+      e.nivel = Math.max(0, e.nivel);
+      if (e.nivel > L.nivelVuelve) { e.tipo = 'agua'; m.anotar(e.fondo < 1 ? 'La lluvia llenó una charca temporal.' : 'La lluvia volvió a llenar el estanque.', e.fondo < 1 ? 'charca' : 'agua', e.x, e.y); }
+    }
+    e.r = radioSegunNivel(e);
+  }
+}
+
+// ---- motor/especie.js ----
+// Qué es una especie para el motor: una ficha con todos sus números.
+// El motor no sabe nada de ranas concretas; solo lee la ficha de cada animal.
+
+// Todo lo que una ficha tiene que traer, según cómo se comporta el animal.
+// Si falta algo, el programa se para y lo dice.
+const CLAVES = {
+  anfibio: [
+    // agua del cuerpo
+    'evapora', 'bebe', 'bebeLluvia', 'noche', 'bajoRoca', 'entrePlantas', 'letargo', 'umbralLetargo', 'torpe', 'letal',
+    // energía
+    'ayuno', 'letargoEnergia', 'bocado', 'lengua', 'energiaPuesta', 'costePuesta',
+    // conducta: cuánto pesa cada cosa
+    'pesoAguaBase', 'pesoAguaSed', 'pesoRefugioDia', 'pesoRefugioNoche', 'refugioSiHayAgua', 'pesoComer',
+    'irsePorDiaSinAgua', 'irsePorDiaSinComida', 'hambreParaIrse', 'pesoIrseTope', 'pesoPasear', 'pesoPasearLluvia',
+    'sedParaEntrar', 'arraigoMin', 'arraigoMax',
+    // invierno
+    'tempActividad', 'inviernoEnergia',
+    // miedo
+    'distanciaHuida', 'pesoHuir', 'minutosEscondida',
+    // movimiento
+    'velocidad', 'agilidad', 'saltoCiclo', 'saltoActivo', 'saltoImpulso',
+    // ciclo de vida
+    'puestaDesde', 'puestaHasta', 'probPuesta', 'perdidaMaxPuesta', 'huevos', 'eclosion', 'larva',
+    'madurez', 'vejez', 'criasMin', 'criasMax', 'radioPorAdulto',
+  ],
+  culebra: [
+    'mesDesde', 'mesHasta', 'probLlegada', 'estancia',
+    'vista', 'alcance', 'acierto', 'esperaAtaque', 'digestion',
+    'velocidad', 'agilidad',
+  ],
+};
+
+function definirEspecie(ficha) {
+  const claves = CLAVES[ficha.conducta];
+  if (!claves) throw new Error('La especie «' + ficha.id + '» no dice cómo se comporta (conducta: anfibio o culebra).');
+  const p = {};
+  for (const grupo of ficha.grupos) for (const fila of grupo.parametros) p[fila[0]] = fila[1];
+  const faltan = claves.filter(clave => typeof p[clave] !== 'number');
+  if (faltan.length) throw new Error('A la especie «' + ficha.id + '» le faltan estos números: ' + faltan.join(', '));
+  return Object.freeze({ ...ficha, p: Object.freeze(p) });
+}
+
+// ---- especies/rana-comun.js ----
+// Ficha de la rana común ibérica. Todo su carácter son estos números.
+// Cada fila: nombre, valor, qué es, origen ('estudio' o 'supuesto') y una nota.
+
+const RANA_COMUN = definirEspecie({
+  id: 'rana-comun',
+  conducta: 'anfibio',
+  nombreComun: 'Rana común ibérica',
+  nombreCientifico: 'Pelophylax perezi',
+  descripcion: 'Rana muy ligada al agua, de charcas, ríos y acequias de la península ibérica. Come sobre todo insectos. Cría en primavera y verano.',
+  grupos: [
+    { titulo: 'El agua del cuerpo', parametros: [
+      ['evapora', 0.00025, 'Agua que pierde por minuto, de día y al sol (parte de su masa)', 'supuesto', ''],
+      ['bebe', 0.004, 'Agua que recupera por minuto dentro del estanque', 'supuesto', ''],
+      ['bebeLluvia', 0.001, 'Agua que recupera por minuto bajo la lluvia', 'supuesto', ''],
+      ['noche', 0.3, 'De noche pierde esta fracción de lo que pierde de día', 'supuesto', ''],
+      ['bajoRoca', 0.25, 'Bajo las rocas pierde esta fracción', 'supuesto', ''],
+      ['entrePlantas', 0.5, 'Entre las plantas pierde esta fracción', 'supuesto', ''],
+      ['letargo', 0.04, 'Aletargada pierde esta fracción', 'supuesto', 'las ranas que estivan aguantan meses'],
+      ['umbralLetargo', 0.15, 'Pérdida a partir de la cual se aletarga si está a cubierto y no hay agua', 'supuesto', ''],
+      ['torpe', 0.25, 'A partir de esta pérdida se mueve peor', 'estudio', '20–30 % en tres especies tropicales'],
+      ['letal', 0.4, 'Con esta pérdida muere', 'supuesto', 'no hay un valor fiable para esta especie'],
+    ] },
+    { titulo: 'La energía', parametros: [
+      ['ayuno', 90, 'Días que aguanta activa sin comer, con las reservas llenas', 'supuesto', 'no hay un dato para esta especie; más de un mes seguro: 31 días de ayuno no agotan las reservas de grasa de la rana toro'],
+      ['letargoEnergia', 0.25, 'Aletargada gasta esta fracción de energía', 'estudio', 'el metabolismo baja al 20–30 % en ranas que estivan'],
+      ['bocado', 0.008, 'Energía que le da un insecto (1 = reservas llenas)', 'supuesto', 'ajustado para que necesite algo más de un insecto al día'],
+      ['lengua', 26, 'Distancia a la que atrapa un insecto', 'supuesto', ''],
+      ['energiaPuesta', 0.5, 'Energía mínima de la hembra para hacer la puesta', 'supuesto', ''],
+      ['costePuesta', 0.3, 'Energía que le cuesta la puesta a la hembra', 'supuesto', 'producir huevos es costoso'],
+    ] },
+    { titulo: 'La conducta: cuánto le pesa cada cosa', parametros: [
+      ['pesoAguaBase', 0.4, 'Cuánto le tira el agua aunque no tenga sed', 'supuesto', 'es una rana muy acuática'],
+      ['pesoAguaSed', 2.5, 'Cuánto más le tira el agua por cada punto de sed', 'supuesto', ''],
+      ['sedParaEntrar', 0.07, 'Pérdida de agua a partir de la cual se mete dentro del estanque', 'supuesto', ''],
+      ['pesoRefugioDia', 1.5, 'Cuánto le tira el refugio de día, por cada punto de sed', 'supuesto', ''],
+      ['pesoRefugioNoche', 0.5, 'Cuánto le tira el refugio de noche, por cada punto de sed', 'supuesto', ''],
+      ['refugioSiHayAgua', 0.2, 'Fracción de ese tirón cuando hay agua en el lugar', 'supuesto', ''],
+      ['pesoComer', 3, 'Cuánto le tira la comida con las reservas vacías', 'supuesto', ''],
+      ['irsePorDiaSinAgua', 0.9, 'Cuánto crecen las ganas de irse por cada día sin agua', 'supuesto', ''],
+      ['irsePorDiaSinComida', 0.3, 'Cuánto crecen las ganas de irse por cada día sin comida', 'supuesto', ''],
+      ['hambreParaIrse', 0.5, 'Hambre a partir de la cual se plantea irse por falta de comida', 'supuesto', ''],
+      ['pesoIrseTope', 2.5, 'Tope de las ganas de irse', 'supuesto', ''],
+      ['pesoPasear', 0.35, 'Cuánto le tira pasear sin rumbo', 'supuesto', ''],
+      ['pesoPasearLluvia', 0.8, 'Cuánto le tira pasear cuando llueve', 'supuesto', ''],
+      ['arraigoMin', 0.4, 'Temperamento más viajero posible (se sortea al nacer)', 'supuesto', ''],
+      ['arraigoMax', 1.6, 'Temperamento más casero posible (se sortea al nacer)', 'supuesto', ''],
+    ] },
+    { titulo: 'El invierno', parametros: [
+      ['tempActividad', 10, 'Temperatura por debajo de la cual hiberna, en °C', 'estudio', 'sale del letargo cuando el agua llega a 10 °C; aquí se usa la temperatura media del aire, que es un supuesto'],
+      ['inviernoEnergia', 0.15, 'Hibernando gasta esta fracción de energía', 'supuesto', ''],
+    ] },
+    { titulo: 'El miedo', parametros: [
+      ['distanciaHuida', 80, 'Distancia a la que huye de un depredador', 'supuesto', 'no huye en cuanto lo ve, espera a tenerlo cerca (estudio); la distancia es un supuesto'],
+      ['pesoHuir', 5, 'Cuánto le tira huir cuando tiene cerca a un depredador', 'supuesto', ''],
+      ['minutosEscondida', 90, 'Minutos que pasa enterrada en el fango después de huir', 'supuesto', ''],
+    ] },
+    { titulo: 'El movimiento', parametros: [
+      ['velocidad', 1.7, 'Velocidad máxima, en unidades por minuto', 'supuesto', 'la escala en metros no está definida'],
+      ['agilidad', 0.09, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', ''],
+      ['saltoCiclo', 70, 'Minutos que dura un ciclo de salto y descanso', 'supuesto', ''],
+      ['saltoActivo', 24, 'Minutos de cada ciclo en los que se mueve', 'supuesto', ''],
+      ['saltoImpulso', 1.9, 'Cuánto más rápido va mientras salta', 'supuesto', ''],
+    ] },
+    { titulo: 'El ciclo de vida', parametros: [
+      ['puestaDesde', 3, 'Mes en que empieza la época de puesta (0 = enero; 3 = abril)', 'estudio', 'abril a julio'],
+      ['puestaHasta', 6, 'Mes en que termina (6 = julio)', 'estudio', 'abril a julio'],
+      ['probPuesta', 0.05, 'Probabilidad diaria de puesta cuando se cumple todo', 'supuesto', ''],
+      ['perdidaMaxPuesta', 0.1, 'Pérdida de agua máxima para poder criar', 'supuesto', ''],
+      ['huevos', 3000, 'Huevos por puesta', 'estudio', 'entre 2.000 y más de 10.000 según la fuente'],
+      ['eclosion', 7, 'Días hasta que eclosionan', 'estudio', 'alrededor de una semana'],
+      ['larva', 90, 'Días de renacuajo hasta salir del agua', 'supuesto', ''],
+      ['madurez', 2, 'Años hasta poder criar', 'estudio', 'entre 1 y 3 según la fuente'],
+      ['vejez', 6, 'Años de vida', 'supuesto', ''],
+      ['criasMin', 1, 'Crías que llegan a salir del agua, como mínimo', 'supuesto', 'de miles de huevos sobreviven muy pocas'],
+      ['criasMax', 3, 'Crías que llegan a salir del agua, como máximo', 'supuesto', ''],
+      ['radioPorAdulto', 16, 'Unidades de radio de estanque que necesita cada adulto', 'supuesto', ''],
+    ] },
+  ],
+});
+
+// ---- especies/culebra-viperina.js ----
+// Ficha de la culebra viperina: el depredador de este estanque.
+// Cada fila: nombre, valor, qué es, origen ('estudio' o 'supuesto') y una nota.
+
+const CULEBRA_VIPERINA = definirEspecie({
+  id: 'culebra-viperina',
+  conducta: 'culebra',
+  nombreComun: 'Culebra viperina',
+  nombreCientifico: 'Natrix maura',
+  descripcion: 'Culebra de agua, inofensiva para las personas. Come peces y anfibios, y las ranas verdes son su presa preferida.',
+  presas: ['rana-comun'],
+  grupos: [
+    { titulo: 'Cuándo aparece', parametros: [
+      ['mesDesde', 3, 'Mes en que empieza a verse (3 = abril)', 'supuesto', 'pasa los meses fríos inactiva'],
+      ['mesHasta', 9, 'Mes en que deja de verse (9 = octubre)', 'supuesto', ''],
+      ['probLlegada', 0.008, 'Probabilidad diaria de que llegue una, si hay agua y no hay ninguna', 'supuesto', ''],
+      ['estancia', 8, 'Días que se queda, como mucho', 'supuesto', ''],
+    ] },
+    { titulo: 'Cómo caza', parametros: [
+      ['vista', 110, 'Distancia a la que ve una rana que no está escondida', 'supuesto', ''],
+      ['alcance', 16, 'Distancia a la que puede atacar', 'supuesto', ''],
+      ['acierto', 0.15, 'Probabilidad de que un ataque tenga éxito', 'supuesto', ''],
+      ['esperaAtaque', 40, 'Minutos que tarda en volver a atacar tras fallar', 'supuesto', ''],
+      ['digestion', 8, 'Días que pasa sin cazar después de comer', 'supuesto', 'las culebras comen de tarde en tarde'],
+    ] },
+    { titulo: 'El movimiento', parametros: [
+      ['velocidad', 1.5, 'Velocidad máxima, en unidades por minuto', 'supuesto', 'la escala en metros no está definida'],
+      ['agilidad', 0.07, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', ''],
+    ] },
+  ],
+});
+
+// ---- motor/rana.js ----
+// Un animal, un minuto: balance de agua → energía → pesos → fuerzas.
+// Todos los números salen de la ficha de su especie (r.especie.p).
+
+const ANCHO = 960;
+const ALTO = 560;
+
+function balanceDeAgua(m, r, f) {
+  const E = r.especie.p;
+  // ¿está dentro de algún estanque?
+  r.enAgua = m.cosas.some(e => e.tipo === 'agua' && Math.hypot(e.x - r.x, e.y - r.y) < e.r);
+  if (r.enAgua) { r.perdida = Math.max(0, r.perdida - E.bebe); return; }
+  // bajo la lluvia no pierde agua: la recupera despacio por la piel
+  if (llueve(m)) { r.perdida = Math.max(0, r.perdida - E.bebeLluvia); return; }
+  // fuera del agua pierde por la piel: menos de noche, a cubierto o aletargada
+  let ritmo = E.evapora * calor(f) * (esDeDia(f) ? 1 : E.noche);
+  r.cobijo = null;
+  for (const e of m.cosas) {
+    if (Math.hypot(e.x - r.x, e.y - r.y) >= e.r) continue;
+    if (e.tipo === 'rocas') r.cobijo = 'rocas';
+    else if (e.tipo === 'plantas' && !r.cobijo) r.cobijo = 'plantas';
+  }
+  if (r.cobijo === 'rocas') ritmo *= E.bajoRoca;
+  if (r.cobijo === 'plantas') ritmo *= E.entrePlantas;
+  if (r.estado === 'aletargada' || r.estado === 'invernando') ritmo *= E.letargo;
+  r.perdida += ritmo;
+  if (r.perdida > r.perdidaMax) r.perdidaMax = r.perdida;
+}
+
+// Vivir gasta energía: la rana la repone comiendo insectos.
+function gastarEnergia(m, r) {
+  const E = r.especie.p;
+  const ritmo = 1 / (E.ayuno * MIN_DIA);            // reservas llenas ÷ días de ayuno
+  r.energia -= ritmo * (r.estado === 'aletargada' ? E.letargoEnergia : r.estado === 'invernando' ? E.inviernoEnergia : 1);
+}
+
+// ¿Hay cerca un depredador despierto que coma animales como este?
+function peligroCerca(m, r) {
+  let peor = null, d = r.especie.p.distanciaHuida;
+  for (const c of m.depredadores) {
+    if (!c.acecha || !c.especie.presas.includes(r.especie.id)) continue;
+    const q = Math.hypot(c.x - r.x, c.y - r.y);
+    if (q < d) { d = q; peor = c; }
+  }
+  return peor;
+}
+
+// A salvo de un depredador: aletargada, enterrada en el fango o metida entre las rocas.
+function aSalvo(m, r) {
+  if (r.estado !== 'activa' || m.t < r.escondidaHasta) return true;
+  return m.cosas.some(e => e.tipo === 'rocas' && Math.hypot(e.x - r.x, e.y - r.y) < e.r);
+}
+
+function calcularPesos(m, r, f) {
+  const E = r.especie.p;
+  r.peligro = peligroCerca(m, r);
+  // la sed va de 0 (hidratada) a 1 (en el umbral en que empieza a moverse peor)
+  const sed = Math.min(1.5, r.perdida / E.torpe);
+  const hayAgua = m.cosas.some(e => e.tipo === 'agua');
+  const hayRefugio = m.cosas.some(e => e.tipo === 'rocas' || e.tipo === 'plantas');
+  const diasSinAgua = hayAgua ? 0 : (m.t - m.sinAguaDesde) / MIN_DIA;
+  // el hambre va de 0 (reservas llenas) a 1 (vacías)
+  const hambre = 1 - r.energia;
+  const hayComida = m.insectos.length > 0;
+  const diasSinComida = hayComida ? 0 : (m.t - m.sinComidaDesde) / MIN_DIA;
+  // de noche o lloviendo es cuando menos agua se pierde: buen momento para viajar
+  const buenMomento = !esDeDia(f) || llueve(m);
+  r.pesos = {
+    // el agua siempre le tira un poco; con sed, mucho
+    agua: hayAgua ? E.pesoAguaBase + sed * E.pesoAguaSed : 0,
+    // el refugio tira cuando hay sed y más de día; casi nada si hay agua
+    refugio: hayRefugio ? sed * (esDeDia(f) ? E.pesoRefugioDia : E.pesoRefugioNoche) * (hayAgua ? E.refugioSiHayAgua : 1) : 0,
+    // irse a buscar otra charca: solo de noche, y más cuantos más días sin agua
+    // (las ranas caseras tardan más en decidirse que las viajeras)
+    irse: Math.max(
+      !hayAgua && buenMomento ? Math.min(E.pesoIrseTope, (diasSinAgua * E.irsePorDiaSinAgua) / r.arraigo) : 0,
+      // también se va si lleva días sin nada que comer y ya tiene hambre
+      !hayComida && buenMomento && hambre > E.hambreParaIrse ? Math.min(E.pesoIrseTope, (diasSinComida * E.irsePorDiaSinComida) / r.arraigo) : 0,
+    ),
+    // comer: poco con las reservas llenas, mucho cuando se vacían.
+    // La sed le quita las ganas: primero beber, luego cazar
+    comer: hayComida ? hambre * hambre * E.pesoComer * Math.max(0, 1 - sed) : 0,
+    // con lluvia se anima a moverse más
+    pasear: llueve(m) ? E.pesoPasearLluvia : E.pesoPasear,
+    // huir: nada si no hay peligro, y más que cualquier otra cosa si lo hay
+    huir: r.peligro ? E.pesoHuir : 0,
+  };
+}
+
+function decidir(m, r, f) {
+  const E = r.especie.p;
+  calcularPesos(m, r, f);
+  const hayAgua = m.cosas.some(e => e.tipo === 'agua');
+  r.tira = [];
+
+  // invierno: por debajo de su temperatura de actividad, hiberna
+  const frio = m.temperatura < E.tempActividad;
+  if (r.estado === 'invernando') {
+    if (frio) { r.hace = 'hibernando'; return; }
+    r.estado = 'activa';
+    if (m.inviernoAnunciado !== 'fin' + f.anio) { m.inviernoAnunciado = 'fin' + f.anio; m.anotar('Vuelve el calor: las ranas despiertan de la hibernación.', 'invierno', r.x, r.y); }
+  }
+  if (frio && r.estado === 'activa') {
+    // busca dónde pasarlo: el fondo del agua o, si no hay, un refugio
+    const sitio = masCercana(m, r, 'agua') || masCercana(m, r, 'rocas') || masCercana(m, r, 'plantas');
+    if (sitio) {
+      r.hace = 'buscar dónde pasar el invierno';
+      buscar(r, sitio.x, sitio.y, 3); r.tira.push([sitio.x, sitio.y, 3]);
+      if (Math.hypot(sitio.x - r.x, sitio.y - r.y) < sitio.r * 0.5) {
+        r.estado = 'invernando'; r.vx = r.vy = 0;
+        if (m.inviernoAnunciado !== 'ini' + f.anio) { m.inviernoAnunciado = 'ini' + f.anio; m.anotar('Llega el frío: las ranas se entierran para pasar el invierno.', 'invierno', r.x, r.y); }
+      }
+      return;
+    }
+  }
+
+  // aletargada: no se mueve. Despierta cuando vuelve a haber agua
+  if (r.estado === 'aletargada') {
+    if (hayAgua) { r.estado = 'activa'; m.anotar(r.nombre + ' despertó: vuelve a haber agua.', 'letargo', r.x, r.y); }
+    else { r.hace = 'aletargada, esperando agua'; return; }
+  }
+  // sin agua, con sed y ya a cubierto: se aletarga
+  if (!hayAgua && r.cobijo && r.perdida > E.umbralLetargo) {
+    r.estado = 'aletargada'; r.vx = r.vy = 0; r.letargos++;
+    m.anotar(r.nombre + ' se aletargó bajo ' + (r.cobijo === 'rocas' ? 'las rocas' : 'las plantas') + ' para gastar menos agua.', 'letargo', r.x, r.y);
+    return;
+  }
+
+  // enterrada en el fango: no se mueve hasta que se le pasa el susto
+  if (m.t < r.escondidaHasta) { r.hace = 'escondida en el fango'; r.vx *= 0.5; r.vy *= 0.5; return; }
+  // con un depredador cerca solo huye: al agua si la hay, y si no, lejos de él
+  if (r.pesos.huir > 0) {
+    const charca = masCercana(m, r, 'agua');
+    r.hace = 'huir de la culebra';
+    if (charca) {
+      buscar(r, charca.x, charca.y, r.pesos.huir); r.tira.push([charca.x, charca.y, r.pesos.huir]);
+      if (Math.hypot(charca.x - r.x, charca.y - r.y) < charca.r * 0.5) {
+        r.escondidaHasta = m.t + E.minutosEscondida;       // llegó al fondo: se entierra
+        m.avisar('escondite', r.x, r.y);
+      }
+    } else {
+      const x = r.x + (r.x - r.peligro.x), y = r.y + (r.y - r.peligro.y);
+      buscar(r, x, y, r.pesos.huir); r.tira.push([x, y, r.pesos.huir]);
+    }
+    return;
+  }
+
+  // cada peso se convierte en una fuerza hacia su destino
+  const agua = masCercana(m, r, 'agua');
+  if (agua && r.pesos.agua > 0) {
+    // sin sed se queda en su sitio de la orilla; con sed se mete dentro
+    const k = r.perdida > E.sedParaEntrar ? 0.4 : 1;
+    const x = agua.x + r.sitio[0] * agua.r * k, y = agua.y + r.sitio[1] * agua.r * k;
+    buscar(r, x, y, r.pesos.agua); r.tira.push([x, y, r.pesos.agua]);
+  }
+  const refugio = masCercana(m, r, 'rocas') || masCercana(m, r, 'plantas');
+  if (refugio && r.pesos.refugio > 0.05) {
+    buscar(r, refugio.x, refugio.y, r.pesos.refugio); r.tira.push([refugio.x, refugio.y, r.pesos.refugio]);
+  }
+  // con hambre va a por el insecto más cercano; si lo tiene a tiro de lengua, se lo come
+  const presa = insectoMasCercano(m, r);
+  if (presa && r.pesos.comer > 0.05) {
+    buscar(r, presa.x, presa.y, r.pesos.comer); r.tira.push([presa.x, presa.y, r.pesos.comer]);
+    if (Math.hypot(presa.x - r.x, presa.y - r.y) < E.lengua) {
+      presa.comido = true;
+      m.avisar('bocado', r.x, r.y);
+      r.energia = Math.min(1, r.energia + E.bocado);
+      r.comidas++;
+    }
+  }
+  if (r.pesos.irse > 0) {
+    const bx = r.x < ANCHO / 2 ? -60 : ANCHO + 60;
+    buscar(r, bx, r.y, r.pesos.irse); r.tira.push([bx, r.y, r.pesos.irse]);
+  }
+  deambular(m, r, r.pesos.pasear);
+
+  // lo que más pesa es lo que "quiere" ahora
+  const mayor = Object.keys(r.pesos).reduce((a, b) => (r.pesos[b] > r.pesos[a] ? b : a));
+  r.hace = mayor === 'agua' ? (r.enAgua ? 'está en el agua' : 'volver al agua')
+    : mayor === 'refugio' ? (refugio ? 'ponerse a cubierto' : 'busca sombra y no hay')
+    : mayor === 'irse' ? 'irse a buscar otra charca'
+    : mayor === 'comer' ? 'cazar un insecto' : 'pasear';
+}
+
+// Las fuerzas son las de The Nature of Code: lo que quiero − lo que llevo.
+function rendimiento(r) {
+  // hasta el umbral se mueve normal; después cae deprisa
+  const E = r.especie.p;
+  return r.perdida < E.torpe ? 1 : Math.max(0.15, 1 - ((r.perdida - E.torpe) / (E.letal - E.torpe)) * 0.85);
+}
+
+const velocidadMaxima = r => r.especie.p.velocidad * rendimiento(r);
+
+function buscar(r, x, y, peso) {
+  const tope = velocidadMaxima(r);
+  const dx = x - r.x, dy = y - r.y, d = Math.hypot(dx, dy) || 1;
+  const rapidez = d < 50 ? (tope * d) / 50 : tope;
+  empujar(r, (dx / d) * rapidez - r.vx, (dy / d) * rapidez - r.vy, peso);
+}
+
+function deambular(m, r, peso) {
+  r.rumbo += (m.azar() - 0.5) * 0.7;
+  const tope = velocidadMaxima(r);
+  empujar(r, Math.cos(r.rumbo) * tope - r.vx, Math.sin(r.rumbo) * tope - r.vy, peso);
+}
+
+function empujar(r, fx, fy, peso) {
+  const f = Math.hypot(fx, fy), tope = r.especie.p.agilidad;
+  if (f > tope) { fx *= tope / f; fy *= tope / f; }
+  r.ax += fx * peso; r.ay += fy * peso;
+}
+
+function insectoMasCercano(m, r) {
+  let mejor = null, d = 1e9;
+  for (const i of m.insectos) {
+    if (i.comido) continue;
+    const q = Math.hypot(i.x - r.x, i.y - r.y);
+    if (q < d) { d = q; mejor = i; }
+  }
+  return mejor;
+}
+
+function masCercana(m, r, tipo) {
+  let mejor = null, d = 1e9;
+  for (const e of m.cosas) {
+    if (e.tipo !== tipo) continue;
+    const q = Math.hypot(e.x - r.x, e.y - r.y) - e.r;
+    if (q < d) { d = q; mejor = e; }
+  }
+  return mejor;
+}
+
+function nuevoSitio(m, r) {
+  const a = m.azar() * 6.283, rad = 0.5 + m.azar() * 1.1;
+  r.sitio = [Math.cos(a) * rad, Math.sin(a) * rad];
+}
+
+const edad = (m, r) => (m.t - r.nacio) / (365 * MIN_DIA);
+
+function nuevaRana(m, especie, nombre, sexo, x, y, edadAnios) {
+  const E = especie.p;
+  const a = m.azar() * 6.283;
+  const r = {
+    id: m.sig++, especie, nombre, sexo, x, y, vx: 0, vy: 0, ax: 0, ay: 0, ang: a, rumbo: a,
+    nacio: m.t - edadAnios * 365 * MIN_DIA,
+    perdida: 0, perdidaMax: 0, energia: edadAnios > 0 ? 0.7 : 0.5, comidas: 0, estado: 'activa', enAgua: false, cobijo: null, letargos: 0,
+    pesos: { agua: 0, refugio: 0, irse: 0, comer: 0, pasear: 0, huir: 0 }, peligro: null, escondidaHasta: 0, tira: [], hace: '',
+    fase: (m.azar() * E.saltoCiclo) | 0, sitio: [0, 0],
+    arraigo: E.arraigoMin + m.azar() * (E.arraigoMax - E.arraigoMin),
+    ultimaPuesta: -1, madura: edadAnios >= E.madurez, emigra: false, fuera: false, muertaEn: 0,
+  };
+  nuevoSitio(m, r);
+  m.ranas.push(r);
+  return r;
+}
+
+// ---- motor/destino.js ----
+// Qué fue de cada animal que ya no está: lo usan el mundo y los depredadores.
+function registrarDestino(m, r, que) {
+  m.destinos.push({ nombre: r.nombre, sexo: r.sexo, que, t: m.t, arraigo: r.arraigo, perdidaMax: r.perdidaMax, letargos: r.letargos, comidas: r.comidas });
+}
+
+function morir(m, r, causa, texto) {
+  r.estado = 'muerta'; r.muertaEn = m.t; r.vx = r.vy = 0;
+  registrarDestino(m, r, 'murió: ' + causa);
+  m.anotar(texto, 'muerte', r.x, r.y);
+}
+
+// ---- motor/depredador.js ----
+// El depredador: una culebra que llega al estanque, caza ranas que no estén escondidas y se marcha.
+// Sus números salen de la ficha de su especie (c.especie.p).
+
+// Una vez al día: ¿llega alguna?
+function llegadaDeDepredadores(m, f) {
+  for (const especie of m.especiesDepredadoras) {
+    const D = especie.p;
+    if (f.mes < D.mesDesde || f.mes > D.mesHasta) continue;             // fuera de temporada
+    if (!m.cosas.some(e => e.tipo === 'agua')) continue;                // sin agua no viene
+    if (m.depredadores.some(c => c.especie === especie)) continue;      // ya hay una
+    if (m.azar() >= D.probLlegada) continue;
+    const porLaIzquierda = m.azar() < 0.5;
+    const c = {
+      id: m.sig++, especie, x: porLaIzquierda ? -20 : ANCHO + 20, y: 40 + m.azar() * (ALTO - 80),
+      vx: 0, vy: 0, ax: 0, ay: 0, ang: porLaIzquierda ? 0 : Math.PI, ronda: m.azar() * 6.283,
+      llego: m.t, digiereHasta: 0, proximoAtaque: 0, comidas: 0, acecha: false, seVa: false, fuera: false, hace: 'llega', objetivo: null,
+    };
+    m.depredadores.push(c);
+    m.anotar('Una culebra viperina llegó al estanque.', 'culebra', Math.max(20, Math.min(ANCHO - 20, c.x)), c.y);
+  }
+}
+
+function irA(c, x, y, peso) {
+  // fuerza = lo que quiero − lo que llevo, como en los demás animales
+  const D = c.especie.p;
+  const dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy) || 1;
+  const rapidez = d < 40 ? (D.velocidad * d) / 40 : D.velocidad;
+  let fx = (dx / d) * rapidez - c.vx, fy = (dy / d) * rapidez - c.vy;
+  const f = Math.hypot(fx, fy);
+  if (f > D.agilidad) { fx *= D.agilidad / f; fy *= D.agilidad / f; }
+  c.ax += fx * peso; c.ay += fy * peso;
+}
+
+// Una culebra, un minuto.
+function pasoCulebra(m, c, f) {
+  const D = c.especie.p;
+  const charca = masCercana(m, c, 'agua');
+  c.ax = 0; c.ay = 0; c.objetivo = null;
+
+  // se marcha: acabó su estancia, se acabó el agua o se acabó la temporada
+  if ((m.t - c.llego) / MIN_DIA > D.estancia || !charca || f.mes > D.mesHasta) c.seVa = true;
+
+  if (c.seVa) {
+    c.acecha = false; c.hace = 'se marcha';
+    irA(c, c.x < ANCHO / 2 ? -80 : ANCHO + 80, c.y, 1);
+  } else if (!esDeDia(f)) {
+    c.acecha = false; c.hace = 'descansa: es de noche';
+    c.vx *= 0.85; c.vy *= 0.85;
+  } else if (m.t < c.digiereHasta) {
+    c.acecha = false; c.hace = 'digiere, quieta';
+    c.vx *= 0.85; c.vy *= 0.85;
+  } else {
+    c.acecha = true;
+    // busca la rana más cercana que no esté a salvo
+    let presa = null, cerca = D.vista;
+    for (const r of m.ranas) {
+      if (!c.especie.presas.includes(r.especie.id) || aSalvo(m, r)) continue;
+      const d = Math.hypot(r.x - c.x, r.y - c.y);
+      if (d < cerca) { cerca = d; presa = r; }
+    }
+    if (presa) {
+      c.hace = 'va a por ' + presa.nombre; c.objetivo = presa;
+      irA(c, presa.x, presa.y, 1.6);
+      if (cerca < D.alcance && m.t >= c.proximoAtaque) {
+        if (m.azar() < D.acierto) {
+          morir(m, presa, 'cazada por una culebra', 'La culebra viperina cazó a ' + presa.nombre + '.');
+          c.comidas++; c.digiereHasta = m.t + D.digestion * MIN_DIA;
+        } else {
+          c.proximoAtaque = m.t + D.esperaAtaque;
+          m.anotar(presa.nombre + ' se le escapó a la culebra por los pelos.', 'fallo', presa.x, presa.y);
+        }
+      }
+    } else {
+      // sin presa a la vista, ronda la orilla del estanque
+      c.hace = 'ronda el estanque';
+      c.ronda += 0.004;
+      irA(c, charca.x + Math.cos(c.ronda) * charca.r * 1.05, charca.y + Math.sin(c.ronda) * charca.r * 1.05, 0.8);
+    }
+  }
+
+  c.vx += c.ax; c.vy += c.ay;
+  const v = Math.hypot(c.vx, c.vy);
+  if (v > D.velocidad) { c.vx *= D.velocidad / v; c.vy *= D.velocidad / v; }
+  c.x += c.vx; c.y += c.vy;
+  if (v > 0.05) {
+    let d = Math.atan2(c.vy, c.vx) - c.ang;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    c.ang += d * 0.2;
+  }
+  if (c.seVa && (c.x < -40 || c.x > ANCHO + 40)) {
+    c.fuera = true;
+    m.anotar('La culebra viperina se marchó' + (c.comidas ? ' tras cazar ' + c.comidas + (c.comidas === 1 ? ' rana.' : ' ranas.') : ' sin cazar nada.'), 'culebra', c.x < 0 ? 20 : ANCHO - 20, c.y);
+  }
+}
+
+// ---- motor/mundo.js ----
+// El mundo: las cosas del lugar, las ranas, las puestas y el paso del tiempo.
+
+const NOMBRES = {
+  m: ['Caín', 'Abel', 'Set', 'Noé', 'Isaac', 'Jacob', 'Leví', 'Jonás'],
+  h: ['Ada', 'Sila', 'Noa', 'Sara', 'Lea', 'Raquel', 'Rut', 'Dina'],
+};
+
+// Le pone al mundo sus dos formas de contar lo que pasa. Se usa al crearlo y al recuperarlo de un guardado.
+function conectar(m) {
+  // anotar: escribe en el diario y avisa a quien esté mirando de que ha pasado algo, y dónde
+  m.anotar = (texto, tipo = 'nota', x = null, y = null) => {
+    m.diario.push({ t: m.t, texto, tipo, cuando: textoFecha(fecha(m.t)) });
+    if (m.diario.length > 300) m.diario.shift();
+    m.avisar(tipo, x, y, texto);
+  };
+  m.avisar = (tipo, x, y, texto = '') => {
+    m.momentos.push({ t: m.t, tipo, x, y, texto });
+    if (m.momentos.length > 60) m.momentos.shift();
+  };
+  return m;
+}
+
+// Crea el escenario de partida: un estanque, una pareja adulta y, si se pide, refugios.
+function crearMundo(semilla, { refugio = true, clima = true, depredadores = true, especie = RANA_COMUN } = {}) {
+  const m = {
+    semilla, especie, azar: crearAzar(semilla), t: 0, sig: 1,
+    cosas: [], ranas: [], puestas: [], insectos: [],
+    depredadores: [],  // los que están ahora mismo en el lugar
+    especiesDepredadoras: depredadores ? [CULEBRA_VIPERINA] : [],
+    diario: [],        // lo que ha ido pasando, con su fecha
+    momentos: [],      // avisos recientes para la pantalla: qué pasó y dónde
+    diasDeLluvia: [],  // qué días ha llovido
+    destinos: [],      // qué fue de cada rana que ya no está: murió o se fue
+    clima,             // con clima: llueve, hay estaciones y el estanque sube y baja
+    lluviaDesde: -1, lluviaHasta: -1, lluviaTotal: 0,
+    temperatura: 20,   // sin clima, siempre templado
+    inviernoAnunciado: '',
+    hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0 },
+  };
+  conectar(m);
+  const estanque = poner(m, 'agua', 330, 300, 96);
+  if (clima) {
+    m.temperatura = temperaturaDe(fecha(0));
+    // dos charcas temporales: poco fondo, se llenan con las lluvias y se secan en verano
+    poner(m, 'agua', 140, 110, 50, { fondo: L.fondoTemporal, nivel: 0.7 });
+    poner(m, 'agua', 850, 400, 44, { fondo: L.fondoTemporal, nivel: 0.5 });
+  }
+  if (refugio) { poner(m, 'rocas', 720, 170, 58); poner(m, 'plantas', 545, 415, 60); }
+  nuevaRana(m, especie, 'Adán', 'm', estanque.x - 30, estanque.y + 10, 3);
+  nuevaRana(m, especie, 'Eva', 'h', estanque.x + 35, estanque.y - 20, 3);
+  // el lugar empieza con sus insectos ya instalados
+  for (const e of m.cosas) for (let k = cupoInsectos(e); k > 0; k--) nuevoInsecto(m, e);
+  m.anotar('Adán y Eva viven en el estanque. Es primavera.');
+  return m;
+}
+
+function poner(m, tipo, x, y, radio, { fondo = 1, nivel = 1 } = {}) {
+  const e = { id: m.sig++, tipo, x, y, r: radio, semilla: (m.azar() * 1000) | 0 };
+  if (tipo === 'agua') { e.r0 = radio; e.nivel = nivel; e.fondo = fondo; e.r = radioSegunNivel(e); }
+  m.cosas.push(e);
+  return e;
+}
+
+function quitar(m, cosa) {
+  m.cosas = m.cosas.filter(e => e !== cosa);
+  m.insectos = m.insectos.filter(i => i.casa !== cosa);   // sus insectos se van con ella
+}
+
+// Los insectos viven alrededor de las plantas, y unos pocos sobre el agua.
+const cupoInsectos = e => Math.round(e.r * (e.tipo === 'plantas' ? L.insectosPorPlanta : e.tipo === 'agua' ? L.insectosPorAgua : 0));
+
+function nuevoInsecto(m, casa) {
+  const a = m.azar() * 6.283, d = Math.sqrt(m.azar()) * casa.r;
+  m.insectos.push({ id: m.sig++, casa, x: casa.x + Math.cos(a) * d, y: casa.y + Math.sin(a) * d, rumbo: a, comido: false });
+}
+
+function moverInsectos(m) {
+  for (const e of m.cosas) {
+    const cupo = cupoInsectos(e);
+    if (!cupo) continue;
+    const suyos = m.insectos.filter(i => i.casa === e).length;
+    // llegan más despacio sobre el agua que a las plantas
+    const espera = L.llegaInsecto * (e.tipo === 'agua' ? 2 : 1);
+    if (suyos < cupo && m.temperatura >= L.tempInsectos && m.azar() < 1 / espera) nuevoInsecto(m, e);
+  }
+  for (const i of m.insectos) {
+    // revolotean sin alejarse de su mata o de su estanque
+    i.rumbo += (m.azar() - 0.5) * 1.2;
+    i.x += Math.cos(i.rumbo) * 0.9; i.y += Math.sin(i.rumbo) * 0.9;
+    const dx = i.x - i.casa.x, dy = i.y - i.casa.y, d = Math.hypot(dx, dy);
+    if (d > i.casa.r) { i.rumbo = Math.atan2(-dy, -dx); i.x = i.casa.x + (dx / d) * i.casa.r; i.y = i.casa.y + (dy / d) * i.casa.r; }
+  }
+  m.insectos = m.insectos.filter(i => !i.comido);
+  if (m.insectos.length) m.sinComidaDesde = m.t;
+}
+
+// Lo que solo se comprueba una vez al día: puestas, eclosiones, metamorfosis, maduración.
+function cadaDia(m, f) {
+  if (m.clima) {
+    climaDelDia(m, f);
+    m.temperatura = temperaturaDe(f);
+    if (m.temperatura < L.tempInsectos) m.insectos = [];      // con frío no hay insectos
+  }
+  llegadaDeDepredadores(m, f);
+  const vivas = m.ranas.filter(r => r.estado !== 'muerta');
+
+  // puesta: en época, con una hembra y un macho adultos, hidratados y en el mismo estanque
+  for (const h of vivas) {
+    const E = h.especie.p;
+    if (f.mes >= E.puestaDesde && f.mes <= E.puestaHasta) {
+      if (h.sexo !== 'h' || !h.madura || h.estado !== 'activa' || h.ultimaPuesta === f.anio || h.perdida > E.perdidaMaxPuesta) continue;
+      if (h.energia < E.energiaPuesta) continue;      // sin reservas no hay huevos
+      const charca = m.cosas.find(e => e.tipo === 'agua' && Math.hypot(e.x - h.x, e.y - h.y) < e.r * 1.2);
+      if (!charca) continue;
+      const macho = vivas.find(x => x.especie === h.especie && x.sexo === 'm' && x.madura && x.estado === 'activa' && x.perdida < E.perdidaMaxPuesta && Math.hypot(charca.x - x.x, charca.y - x.y) < charca.r * 1.2);
+      if (macho && m.azar() < E.probPuesta) {
+        h.ultimaPuesta = f.anio;
+        h.energia -= E.costePuesta;
+        m.puestas.push({ charca, especie: h.especie, dia: f.diaAbs, fase: 'huevos', madre: h.nombre, padre: macho.nombre });
+        m.anotar(h.nombre + ' y ' + macho.nombre + ' hicieron una puesta: unos ' + E.huevos.toLocaleString('es-ES') + ' huevos en el agua.', 'puesta', charca.x, charca.y);
+      }
+    }
+  }
+
+  for (const p of m.puestas) {
+    const E = p.especie.p;
+    const dias = f.diaAbs - p.dia;
+    if (!m.cosas.includes(p.charca) || p.charca.tipo !== 'agua') { p.fin = true; m.anotar('La puesta de ' + p.madre + ' se perdió: se quedó sin agua.', 'perdida', p.charca.x, p.charca.y); continue; }
+    if (p.fase === 'huevos' && dias >= E.eclosion) { p.fase = 'renacuajos'; m.anotar('Los huevos de ' + p.madre + ' eclosionaron. Ahora son renacuajos.', 'eclosion', p.charca.x, p.charca.y); }
+    if (p.fase === 'renacuajos' && dias >= E.eclosion + E.larva) {
+      p.fin = true;
+      const cupo = Math.round(p.charca.r / E.radioPorAdulto), sitio = cupo * 2 - vivas.length;
+      const n = Math.max(1, Math.min(E.criasMin + Math.floor(m.azar() * (E.criasMax - E.criasMin + 1)), sitio));
+      const nombres = [];
+      for (let k = 0; k < n; k++) {
+        const sexo = m.azar() < 0.5 ? 'm' : 'h';
+        const nombre = NOMBRES[sexo][m.nombres[sexo]++] || 'Rana ' + m.sig;
+        const a = m.azar() * 6.283;
+        nuevaRana(m, p.especie, nombre, sexo, p.charca.x + Math.cos(a) * p.charca.r * 0.8, p.charca.y + Math.sin(a) * p.charca.r * 0.8, 0);
+        nombres.push(nombre);
+      }
+      m.anotar('De miles de renacuajos, ' + (n === 1 ? 'solo una ranita salió del agua: ' : n + ' ranitas salieron del agua: ') + nombres.join(', ') + '.', 'nacimiento', p.charca.x, p.charca.y);
+    }
+  }
+  m.puestas = m.puestas.filter(p => !p.fin);
+
+  for (const r of vivas) {
+    const o = r.sexo === 'h' ? 'a' : 'o', E = r.especie.p;
+    if (!r.madura && edad(m, r) >= E.madurez) {
+      r.madura = true;
+      const adultas = vivas.filter(x => x.madura).length;
+      const cupo = m.cosas.filter(e => e.tipo === 'agua').reduce((s, e) => s + Math.round(e.r / E.radioPorAdulto), 0);
+      if (adultas > cupo && cupo > 0) { r.emigra = true; m.anotar(r.nombre + ' ya es adult' + o + ' y no cabe aquí: se va a buscar su propia charca.', 'adulto', r.x, r.y); }
+      else m.anotar(r.nombre + ' ya es adult' + o + '.', 'adulto', r.x, r.y);
+    }
+    if (edad(m, r) > E.vejez && m.azar() < 0.01) {
+      morir(m, r, 'vejez', r.nombre + ' murió de viej' + o + ', a los ' + Math.floor(edad(m, r)) + ' años.');
+    }
+  }
+}
+
+// Un paso del mundo = 1 minuto simulado.
+function tic(m) {
+  m.t++;
+  const f = fecha(m.t);
+  if ((INICIO + m.t) % MIN_DIA === 0) cadaDia(m, f);
+  if (m.cosas.some(e => e.tipo === 'agua')) m.sinAguaDesde = m.t;
+  moverInsectos(m);
+
+  for (const r of m.ranas) {
+    if (r.estado === 'muerta') { if (m.t - r.muertaEn > 4 * MIN_DIA) r.fuera = true; continue; }
+
+    balanceDeAgua(m, r, f);
+    if (r.perdida >= r.especie.p.letal) {
+      morir(m, r, 'deshidratación', r.nombre + ' murió: perdió demasiada agua y no encontró dónde recuperarla.');
+      continue;
+    }
+
+    gastarEnergia(m, r);
+    if (r.energia <= 0) {
+      morir(m, r, 'hambre', r.nombre + ' murió de hambre: no encontró suficiente que comer.');
+      continue;
+    }
+
+    r.ax = 0; r.ay = 0;
+    if (r.emigra) { r.hace = 'irse a buscar su propia charca'; r.tira = []; buscar(r, r.x < ANCHO / 2 ? -60 : ANCHO + 60, r.y, 1.5); }
+    else decidir(m, r, f);
+    if (r.estado !== 'activa') continue;
+
+    if (m.azar() < 0.0015) nuevoSitio(m, r);
+
+    // los bordes la devuelven al lugar, salvo que haya decidido irse
+    const seVa = r.emigra || r.pesos.irse > Math.max(r.pesos.agua, r.pesos.refugio, r.pesos.comer, r.pesos.pasear);
+    if (!seVa) {
+      if (r.x < 24) r.ax += 0.2;
+      if (r.x > ANCHO - 24) r.ax -= 0.2;
+      if (r.y < 24) r.ay += 0.2;
+      if (r.y > ALTO - 24) r.ay -= 0.2;
+    }
+
+    // las ranas se mueven a saltos: un rato quietas, un rato deprisa
+    const E = r.especie.p;
+    let tope = velocidadMaxima(r);
+    // (una rana que huye no descansa: salta sin parar)
+    if (r.pesos.huir === 0 && (m.t + r.fase) % E.saltoCiclo > E.saltoActivo) { r.vx *= 0.78; r.vy *= 0.78; r.ax = 0; r.ay = 0; }
+    else { tope *= E.saltoImpulso; r.ax *= 3; r.ay *= 3; }
+
+    r.vx += r.ax; r.vy += r.ay;
+    const v = Math.hypot(r.vx, r.vy);
+    if (v > tope) { r.vx *= tope / v; r.vy *= tope / v; }
+    r.x += r.vx; r.y += r.vy;
+    if (v > 0.08) {
+      let d = Math.atan2(r.vy, r.vx) - r.ang;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      r.ang += d * 0.25;
+    }
+
+    if (r.x < -30 || r.x > ANCHO + 30) {
+      r.fuera = true;
+      const sinAgua = !m.cosas.some(e => e.tipo === 'agua');
+      registrarDestino(m, r, r.emigra ? 'se fue: no cabía' : sinAgua ? 'se fue: sin agua' : 'se fue: sin comida');
+      if (!r.emigra) m.anotar(r.nombre + (sinAgua ? ' se fue de noche a buscar otra charca.' : ' se fue de noche: aquí no había qué comer.'), 'ida', r.x, r.y);
+    }
+  }
+  m.ranas = m.ranas.filter(r => !r.fuera);
+
+  for (const c of m.depredadores) pasoCulebra(m, c, f);
+  m.depredadores = m.depredadores.filter(c => !c.fuera);
+}
+
+// Huella del estado: sirve para comprobar que dos ejecuciones son idénticas.
+function huella(m) {
+  let h = 2166136261 >>> 0;
+  const mezclar = v => { h ^= v | 0; h = Math.imul(h, 16777619) >>> 0; };
+  mezclar(m.t);
+  for (const r of m.ranas) { mezclar(r.id); mezclar(Math.round(r.x * 100)); mezclar(Math.round(r.y * 100)); mezclar(Math.round(r.perdida * 1e6)); }
+  return h.toString(16).padStart(8, '0');
+}
+
+// ---- especies/todas.js ----
+// Todas las especies que el programa conoce, por su identificador.
+
+const ESPECIES = { [RANA_COMUN.id]: RANA_COMUN, [CULEBRA_VIPERINA.id]: CULEBRA_VIPERINA };
+
+// ---- motor/guardado.js ----
+// Guardar y recuperar un mundo entero.
+// Un mundo guardado es solo datos (texto JSON): ni funciones ni referencias entre objetos.
+// Recuperado, sigue exactamente por donde iba: mismo azar, mismas ranas, mismo día.
+
+// Sube este número cuando cambie la forma de los datos: un guardado antiguo ya no se podría leer bien.
+const FORMATO_GUARDADO = 1;
+
+function exportarMundo(m) {
+  return {
+    formato: FORMATO_GUARDADO, version: VERSION_MODELO,
+    semilla: m.semilla, azar: m.azar.estado(), t: m.t, sig: m.sig,
+    especie: m.especie.id, especiesDepredadoras: m.especiesDepredadoras.map(e => e.id),
+    clima: m.clima, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal,
+    temperatura: m.temperatura, inviernoAnunciado: m.inviernoAnunciado,
+    sinAguaDesde: m.sinAguaDesde, sinComidaDesde: m.sinComidaDesde,
+    hechos: { ...m.hechos }, nombres: { ...m.nombres },
+    cosas: m.cosas.map(e => ({ ...e })),
+    // de cada animal se guarda todo menos lo que se recalcula solo y lo que solo usa la pantalla
+    ranas: m.ranas.map(({ especie, peligro, dx, dy, ...resto }) => ({ ...resto, especie: especie.id })),
+    insectos: m.insectos.map(i => ({ ...i, casa: i.casa.id })),
+    puestas: m.puestas.map(p => ({ ...p, charca: p.charca.id, especie: p.especie.id })),
+    depredadores: m.depredadores.map(({ especie, objetivo, dx, dy, ...resto }) => ({ ...resto, especie: especie.id })),
+    diario: m.diario.slice(-150), destinos: m.destinos.slice(), diasDeLluvia: m.diasDeLluvia.slice(),
+  };
+}
+
+// Devuelve el mundo, o null si esos datos no se pueden leer con esta versión del programa.
+function importarMundo(datos) {
+  if (!datos || datos.formato !== FORMATO_GUARDADO || !ESPECIES[datos.especie]) return null;
+  const cosas = datos.cosas.map(e => ({ ...e }));
+  const cosaPorId = new Map(cosas.map(e => [e.id, e]));
+  const azar = crearAzar(datos.semilla);
+  azar.restaurar(datos.azar);
+  const m = {
+    semilla: datos.semilla, azar, t: datos.t, sig: datos.sig,
+    especie: ESPECIES[datos.especie], especiesDepredadoras: datos.especiesDepredadoras.map(id => ESPECIES[id]),
+    clima: datos.clima, lluviaDesde: datos.lluviaDesde, lluviaHasta: datos.lluviaHasta, lluviaTotal: datos.lluviaTotal,
+    temperatura: datos.temperatura, inviernoAnunciado: datos.inviernoAnunciado,
+    sinAguaDesde: datos.sinAguaDesde, sinComidaDesde: datos.sinComidaDesde,
+    hechos: { ...datos.hechos }, nombres: { ...datos.nombres },
+    cosas,
+    ranas: datos.ranas.map(r => ({ ...r, especie: ESPECIES[r.especie], peligro: null })),
+    insectos: datos.insectos.filter(i => cosaPorId.has(i.casa)).map(i => ({ ...i, casa: cosaPorId.get(i.casa) })),
+    puestas: datos.puestas.filter(p => cosaPorId.has(p.charca)).map(p => ({ ...p, charca: cosaPorId.get(p.charca), especie: ESPECIES[p.especie] })),
+    depredadores: datos.depredadores.map(c => ({ ...c, especie: ESPECIES[c.especie], objetivo: null })),
+    diario: datos.diario.slice(), destinos: datos.destinos.slice(), diasDeLluvia: datos.diasDeLluvia.slice(),
+    momentos: [],
+  };
+  return conectar(m);
+}
+
+// La pantalla: dibuja el mundo y traduce tus gestos en cambios del lugar.
+// No contiene ninguna regla del modelo: todas vienen del motor.
+let M;
+const EP = RANA_COMUN.p;   // los números de la especie que vive en este mundo
+// =====================================================================
+//  LA PANTALLA
+// =====================================================================
+const $=id=>document.getElementById(id);
+const cv=$('world'),ctx=cv.getContext('2d');
+let col={},speed=1,acc=0,last=0,elegida=null,arrastre=null,escala=1,cuadro=0;
+// vel: la velocidad a la que corre el tiempo en este instante (baja sola en los momentos importantes)
+let vel=1,auto=true,ahora=0,lenta={hasta:0,texto:''},efectos=[];
+const IMPORTANTES=new Set(['puesta','eclosion','nacimiento','muerte','ida','letargo','agua','perdida','culebra','fallo','adulto','invierno']);
+const MARCA={puesta:'○',nacimiento:'●',muerte:'×',agua:'≈',letargo:'z',ida:'→',culebra:'∿',perdida:'·',adulto:'▲',invierno:'✱'};
+const INICIO_MES=[0,31,59,90,120,151,181,212,243,273,304,334];
+const colDia={},NOCHE={paper:'#222a3d',ground:'#151b2c','water':'#1c3c58',ink:'#ebe8dc','ink-2':'#9aa3b5',hair:'#2f3850',soft:'#2a334a',glow:'#ffbe2e'};
+function colores(){const s=getComputedStyle(document.documentElement);for(const k in NOCHE)colDia[k]=s.getPropertyValue('--'+k).trim()}
+function rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function aHex(c){if(c[0]==='#')return c;const n=c.match(/\d+/g).map(Number);return '#'+n.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('')}
+function mezcla(a,b,t){const x=rgb(a),y=rgb(b);return 'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(',')+')'}
+function oscuridad(){const f=fecha(M.t),h=f.hora+((INICIO+M.t)%60)/60;return h<6||h>=22?1:h<8?(8-h)/2:h>=20?(h-20)/2:0}
+function ajustar(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d));if(cv.width!==w){cv.width=w;cv.height=Math.round(w*ALTO/ANCHO)}escala=cv.width/ANCHO}
+function hr(n){let h=Math.imul(n+11,2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;return((h^(h>>>13))>>>0)/4294967296}
+function dibRana(g,r){const seca=Math.min(1,r.perdida/EP.letal),muerta=r.estado==='muerta';
+  g.strokeStyle=muerta?col['ink-2']:col.ink;g.lineWidth=1.300;g.lineJoin='round';g.lineCap='round';
+  g.beginPath();g.moveTo(-5,-5);g.lineTo(-11,-9);g.lineTo(-6,-12);g.moveTo(-5,5);g.lineTo(-11,9);g.lineTo(-6,12);g.stroke();
+  g.fillStyle=col.ground;g.beginPath();g.ellipse(0,0,8.500,6.800,0,0,7);g.fill();
+  if(!muerta){g.save();g.globalAlpha=1-seca;g.fillStyle=col.water;g.beginPath();g.ellipse(0,0,8.500,6.800,0,0,7);g.fill();g.restore()}
+  g.beginPath();g.ellipse(0,0,8.500,6.800,0,0,7);g.stroke();
+  for(const s of [-1,1]){g.fillStyle=col.ground;g.beginPath();g.arc(5.800,s*3.800,2.700,0,7);g.fill();g.stroke();
+    if(muerta||r.estado==='aletargada'){g.beginPath();g.moveTo(4.600,s*3.800-1.200);g.lineTo(7,s*3.800+1.200);if(muerta){g.moveTo(7,s*3.800-1.200);g.lineTo(4.600,s*3.800+1.200)}g.stroke()}
+    else{g.fillStyle=col.ink;g.beginPath();g.arc(6.600,s*3.800,1,0,7);g.fill()}}}
+function etiqueta(g,x,y,texto,hot){g.font='11px "Martian Mono", ui-monospace, monospace';const w=g.measureText(texto).width+12;x=Math.max(4,Math.min(ANCHO-w-4,x-w/2));y=Math.max(4,Math.min(ALTO-24,y));
+  g.fillStyle=hot?col.glow:col.paper;g.strokeStyle=col.ink;g.lineWidth=1;g.setLineDash([]);g.fillRect(x,y,w,20);g.strokeRect(x+.5,y+.5,w-1,19);g.fillStyle=hot?'#1a1a18':col.ink;g.fillText(texto,x+6,y+14)}
+function dibCosa(g,e){g.lineWidth=1.500;g.strokeStyle=col.ink;g.setLineDash([]);
+  if(e.tipo==='agua'){g.fillStyle=col.water;g.beginPath();g.arc(e.x,e.y,e.r,0,7);g.fill();g.stroke();g.strokeStyle=col['ink-2'];g.lineWidth=1.200;
+    for(let k=0;k<4;k++){const x=e.x+(hr(e.semilla+k)-.5)*e.r*1.100,y=e.y+(hr(e.semilla+k+9)-.5)*e.r*1.100;g.beginPath();g.moveTo(x-12,y);g.quadraticCurveTo(x-6,y-5,x,y);g.quadraticCurveTo(x+6,y+5,x+12,y);g.stroke()}}
+  else if(e.tipo==='plantas'){g.strokeStyle=col.hair;g.setLineDash([3,6]);g.beginPath();g.arc(e.x,e.y,e.r,0,7);g.stroke();g.setLineDash([]);g.strokeStyle=col.ink;g.lineWidth=1.400;
+    for(let k=0;k<9;k++){const a=k*2.399,rr=e.r*0.82*Math.sqrt((k+0.5)/9),x=e.x+Math.cos(a)*rr,y=e.y+Math.sin(a)*rr+8,h=12+hr(e.semilla+k)*8;
+      g.beginPath();g.moveTo(x,y);g.lineTo(x,y-h);g.moveTo(x,y-h*0.45);g.quadraticCurveTo(x-8,y-h*0.5,x-8,y-h*0.95);g.quadraticCurveTo(x-1,y-h*0.85,x,y-h*0.45);g.moveTo(x,y-h*0.6);g.quadraticCurveTo(x+8,y-h*0.65,x+8,y-h*1.100);g.quadraticCurveTo(x+1,y-h,x,y-h*0.6);g.stroke()}}
+  else if(e.tipo==='lecho'){g.strokeStyle=col['ink-2'];g.setLineDash([5,5]);g.beginPath();g.arc(e.x,e.y,e.r,0,7);g.stroke();g.setLineDash([]);g.lineWidth=1;
+    for(let k=0;k<7;k++){const a=hr(e.semilla+k)*6.283,rr=e.r*0.7*hr(e.semilla+k+20),x=e.x+Math.cos(a)*rr,y=e.y+Math.sin(a)*rr;g.beginPath();g.moveTo(x-7,y-3);g.lineTo(x,y+2);g.lineTo(x+6,y-4);g.moveTo(x,y+2);g.lineTo(x+1,y+8);g.stroke()}}
+  else{g.fillStyle=col.soft;for(let k=0;k<4;k++){const a=k*1.700+hr(e.semilla)*6,rr=k?e.r*0.48:0,x=e.x+Math.cos(a)*rr,y=e.y+Math.sin(a)*rr,rx=e.r*(0.36+hr(e.semilla+k)*0.2),ry=rx*(0.65+hr(e.semilla+k+5)*0.25);
+      g.beginPath();g.ellipse(x,y,rx,ry,hr(e.semilla+k+2)*3,0,7);g.fill();g.stroke()}}
+  g.font='10px "Martian Mono", ui-monospace, monospace';g.fillStyle=col['ink-2'];const t=e.tipo==='rocas'?'ROCAS · REFUGIO':e.tipo==='plantas'?'PLANTAS · SOMBRA E INSECTOS':e.tipo==='lecho'?(e.fondo<1?'CHARCA SECA':'ESTANQUE SECO'):M.clima?(e.fondo<1?'CHARCA TEMPORAL · ':'ESTANQUE · ')+Math.round(e.nivel*100)+' %':'AGUA';g.fillText(t,e.x-g.measureText(t).width/2,e.y+e.r+15);
+  const hx=e.x+e.r*0.71,hy=e.y-e.r*0.71;g.fillStyle=col.paper;g.strokeStyle=col.ink;g.lineWidth=1.200;g.beginPath();g.arc(hx,hy,11,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(hx-4,hy-4);g.lineTo(hx+4,hy+4);g.moveTo(hx+4,hy-4);g.lineTo(hx-4,hy+4);g.stroke()}
+function dibujar(){
+  // con el tiempo deprisa no se dibuja el día y la noche: parpadearía
+  // (manda la velocidad que tú elegiste, no la cámara lenta: así un momento importante no cambia la luz de golpe)
+  const g=ctx,f=fecha(M.t),rapido=vel>=24,deprisa=speed>=24,osc=deprisa?0:oscuridad();for(const k in NOCHE)col[k]=mezcla(colDia[k],NOCHE[k],osc);
+  // con frío, el suelo y el agua toman un tono helado
+  const helado=M.clima?Math.max(0,Math.min(1,(12-M.temperatura)/6)):0;if(helado>0){col.ground=mezcla(aHex(col.ground),'#9fb8cc',helado*0.3);col.water=mezcla(aHex(col.water),'#b9cfdf',helado*0.5)}
+  g.setTransform(escala,0,0,escala,0,0);g.fillStyle=col.ground;g.fillRect(0,0,ANCHO,ALTO);
+  // de noche: estrellas
+  if(osc>0){g.fillStyle='#f3efdc';for(let k=0;k<70;k++){g.globalAlpha=osc*(0.35+0.65*hr(k+40))*(0.75+0.25*Math.sin(M.t*0.02+k));const s=hr(k+90)<0.2?1.800:1;g.fillRect(hr(k)*ANCHO,hr(k+200)*ALTO,s,s)}g.globalAlpha=1}
+  for(const e of M.cosas)dibCosa(g,e);
+  if(!M.cosas.some(e=>e.tipo==='agua')){g.font='15px "Instrument Sans", system-ui, sans-serif';g.fillStyle=col['ink-2'];g.fillText('No hay agua en este lugar.',20,30)}
+  // insectos: lo que comen las ranas (más tenues cuando el tiempo corre)
+  g.strokeStyle=col.ink;g.fillStyle=col.ink;g.lineWidth=0.9;g.globalAlpha=rapido?0.35:1;for(const i of M.insectos){const a=i.rumbo;g.beginPath();g.arc(i.x,i.y,1.800,0,7);g.fill();g.beginPath();g.moveTo(i.x,i.y);g.lineTo(i.x-Math.cos(a-0.9)*5,i.y-Math.sin(a-0.9)*5);g.moveTo(i.x,i.y);g.lineTo(i.x-Math.cos(a+0.9)*5,i.y-Math.sin(a+0.9)*5);g.stroke()}
+  g.globalAlpha=1;
+  // puestas: huevos o renacuajos dentro de su estanque
+  for(const p of M.puestas){const e=p.charca;g.strokeStyle=col.ink;g.fillStyle=col.ink;g.lineWidth=1;
+    if(p.fase==='huevos'){for(let k=0;k<16;k++){const a=k*2.399,rr=4+Math.sqrt(k)*5;g.beginPath();g.arc(e.x-e.r*0.4+Math.cos(a)*rr,e.y+e.r*0.35+Math.sin(a)*rr,2.200,0,7);g.stroke()}}
+    else{const E=p.especie.p,q=Math.max(0,Math.min(1,(f.diaAbs-p.dia-E.eclosion)/E.larva)),cuantos=Math.round(16-11*q),gordo=1.800+2.200*q;
+      // los renacuajos crecen, les salen patas al final, y cada vez quedan menos
+      for(let k=0;k<cuantos;k++){const a=k*0.52+M.t*0.0025*(k%2?1:-1)+hr(k)*6,rr=e.r*(0.25+hr(k+3)*0.55),x=e.x+Math.cos(a)*rr,y=e.y+Math.sin(a)*rr,cx=Math.cos(a+1.6),cy=Math.sin(a+1.6);
+        g.beginPath();g.arc(x,y,gordo,0,7);g.fill();g.beginPath();g.moveTo(x,y);g.lineTo(x-cx*(6+4*q),y-cy*(6+4*q));g.stroke();
+        if(q>0.66){g.beginPath();g.moveTo(x-cy*gordo,y+cx*gordo);g.lineTo(x-cy*(gordo+4)-cx*3,y+cx*(gordo+4)-cy*3);g.moveTo(x+cy*gordo,y-cx*gordo);g.lineTo(x+cy*(gordo+4)-cx*3,y-cx*(gordo+4)-cy*3);g.stroke()}}}}
+  // posición dibujada: con el tiempo deprisa se suaviza, para que se deslicen en vez de dar tirones
+  for(const r of M.ranas){if(r.dx==null){r.dx=r.x;r.dy=r.y}const s=rapido?0.16:1;r.dx+=(r.x-r.dx)*s;r.dy+=(r.y-r.dy)*s}
+  // hilos: una línea por cada cosa que tira de la rana, más gruesa cuanto más peso
+  if(!rapido)for(const r of M.ranas)if(r.estado==='activa')for(const h of r.tira){g.strokeStyle=col.glow;g.lineWidth=Math.max(0.6,Math.min(5,h[2]*1.600));g.setLineDash([2,6]);g.beginPath();g.moveTo(r.dx,r.dy);g.lineTo(h[0],h[1]);g.stroke();g.setLineDash([])}
+  for(const r of M.ranas){const k=(r.madura?1.450:0.5+0.95*Math.min(1,edad(M,r)/EP.madurez));g.save();g.translate(r.dx,r.dy);g.rotate(r.ang);g.scale(k,k);if(r.estado==='muerta')g.globalAlpha=Math.max(0.15,1-(M.t-r.muertaEn)/(4*MIN_DIA));dibRana(g,r);g.restore();
+    if(r.estado==='aletargada'||r.estado==='invernando'||M.t<r.escondidaHasta){g.strokeStyle=col.ink;g.setLineDash([3,4]);g.lineWidth=1;g.beginPath();g.arc(r.dx,r.dy,18,0,7);g.stroke();g.setLineDash([])}
+    if(r===elegida){g.strokeStyle=col.glow;g.lineWidth=2;g.beginPath();g.arc(r.dx,r.dy,24,0,7);g.stroke()}
+    if(M.ranas.length<=8||r===elegida)etiqueta(g,r.dx,r.dy+(r.madura?16:11),r.nombre+(r.estado==='aletargada'?' · zzz':r.estado==='invernando'?' · hiberna':r.estado==='muerta'?' · †':M.t<r.escondidaHasta?' · escondida':!r.madura?' · cría':''),false)}
+  // la culebra: un cuerpo que ondula y una cabeza
+  for(const c of M.depredadores){if(c.dx==null){c.dx=c.x;c.dy=c.y}const s=rapido?0.16:1;c.dx+=(c.x-c.dx)*s;c.dy+=(c.y-c.dy)*s;
+    const mov=Math.hypot(c.vx,c.vy);g.save();g.translate(c.dx,c.dy);g.rotate(c.ang);g.strokeStyle=col.ink;g.lineCap='round';g.lineJoin='round';g.lineWidth=4.500;g.beginPath();
+    for(let k=0;k<=24;k++){const x=-k*2.400,y=Math.sin(k*0.55+M.t*0.25*Math.min(1,mov*2))*4.500*(k/24+0.25);if(k)g.lineTo(x,y);else g.moveTo(x,y)}g.stroke();
+    g.fillStyle=col.ink;g.beginPath();g.ellipse(3,0,5.500,3.600,0,0,7);g.fill();g.fillStyle=col.ground;g.beginPath();g.arc(4.500,-1.600,0.9,0,7);g.arc(4.500,1.600,0.9,0,7);g.fill();g.restore();
+    if(c.objetivo&&!rapido){g.strokeStyle=col.ink;g.lineWidth=1.500;g.setLineDash([2,4]);g.beginPath();g.moveTo(c.dx,c.dy);g.lineTo(c.objetivo.dx??c.objetivo.x,c.objetivo.dy??c.objetivo.y);g.stroke();g.setLineDash([])}
+    etiqueta(g,c.dx,c.dy+12,'Culebra · '+c.hace,false)}
+  // lo que acaba de pasar se queda marcado un rato en tiempo real, vaya el mundo a la velocidad que vaya
+  efectos=efectos.filter(e=>e.hasta>ahora);
+  for(const e of efectos){const q=1-(e.hasta-ahora)/e.dura;g.strokeStyle=col.glow;g.setLineDash([]);
+    if(e.tipo==='bocado'){g.lineWidth=1.600;g.globalAlpha=1-q;for(let k=0;k<6;k++){const a=k*1.047,r1=14+q*10,r2=r1+6;g.beginPath();g.moveTo(e.x+Math.cos(a)*r1,e.y+Math.sin(a)*r1);g.lineTo(e.x+Math.cos(a)*r2,e.y+Math.sin(a)*r2);g.stroke()}g.globalAlpha=1}
+    else if(e.x!=null){g.lineWidth=2.500;g.globalAlpha=Math.min(1,(1-q)*2);g.beginPath();g.arc(e.x,e.y,34+Math.sin(ahora/180)*6,0,7);g.stroke();g.lineWidth=1;g.beginPath();g.arc(e.x,e.y,48+Math.sin(ahora/180)*6,0,7);g.stroke();g.globalAlpha=1}}
+  // lluvia: rayas finas que caen en diagonal
+  if(!deprisa&&llueve(M)){g.strokeStyle=col['ink-2'];g.lineWidth=1;g.globalAlpha=0.55;g.beginPath();for(let k=0;k<110;k++){const x=(hr(k)*ANCHO+M.t*3+cuadro*2)%ANCHO,y=(hr(k+300)*ALTO+cuadro*9+k*7)%ALTO;g.moveTo(x,y);g.lineTo(x-4,y+11)}g.stroke();g.globalAlpha=1}
+  if(deprisa)return;
+  // el sol o la luna cruzan por arriba: así se ve pasar el día
+  const h=f.hora+((INICIO+M.t)%60)/60,dia=h>=7&&h<21,pr=dia?(h-7)/14:((h-21+24)%24)/10,ax=50+pr*(ANCHO-100),ay=58-Math.sin(pr*3.1416)*30;
+  if(dia){g.strokeStyle=col.glow;g.fillStyle=col.glow;g.lineWidth=1.600;g.globalAlpha=0.9;g.beginPath();g.arc(ax,ay,9,0,7);g.fill();for(let k=0;k<8;k++){const a=k*0.785;g.beginPath();g.moveTo(ax+Math.cos(a)*13,ay+Math.sin(a)*13);g.lineTo(ax+Math.cos(a)*18,ay+Math.sin(a)*18);g.stroke()}g.globalAlpha=1}
+  else{g.fillStyle='#f3efdc';g.beginPath();g.arc(ax,ay,12,0,7);g.fill();g.fillStyle=col.ground;g.beginPath();g.arc(ax+6,ay-3,11,0,7);g.fill()}
+}
+const GUIA=['Míralas un rato. El hambre las saca del agua a cazar insectos; la sed las devuelve. Fíjate en qué línea amarilla engorda.','Ahora quita el agua con su ×. Antes de hacerlo: ¿qué crees que harán?','Sin agua, mira qué hace cada una. Puedes devolvérsela con «+ agua»… o esperar.','Pon «1 s = 1 día» y deja pasar el año: la puesta, las crías creciendo, el verano secando charcas y el invierno.'];
+function lado(){
+  const f=fecha(M.t),h=M.hechos,e=h.vuelveAgua||M.puestas.length||M.ranas.length>2?3:h.sinAgua?2:M.t>18*60?1:0;$('g-do').textContent=GUIA[e];
+  $('k-fecha').textContent=f.dia+' de '+MESES[f.mes]+' · año '+f.anio;const estacion=calor(f)>1?'verano':calor(f)<0.6?'invierno':f.mes<5?'primavera':'otoño';
+  const grados=M.clima?' · '+Math.round(M.temperatura)+' °C'+(M.temperatura<EP.tempActividad?' · hace frío: hibernan':''):'';
+  if(speed>=24)$('k-hora').textContent=estacion+grados+' · los días pasan deprisa';else $('k-hora').textContent=String(f.hora).padStart(2,'0')+':00 · '+(llueve(M)?'llueve · no pierden agua':esDeDia(f)?'de día · pierden más agua':'de noche · pierden menos agua')+' · '+(calor(f)>1?'verano':calor(f)<0.6?'invierno':f.mes<5?'primavera':'otoño')+grados;
+  const lista=M.ranas.slice(0,4);
+  $('frogs').innerHTML=lista.map(r=>{const p=Math.round(r.perdida*100),ed=edad(M,r),tx=ed<1?Math.max(1,Math.round(ed*12))+' meses':Math.floor(ed)+' años',pe=r.pesos,bar=(n,v)=>'<span>'+n+'</span><div><i style="width:'+Math.min(100,v/3*100).toFixed(0)+'%"></i></div><span>'+v.toFixed(1).replace('.',',')+'</span>';
+    return '<button class="f'+(r===elegida?' sel':'')+'" data-id="'+r.id+'"><h3><span>'+r.nombre+' '+(r.sexo==='h'?'♀':'♂')+'</span><small>'+tx+' · '+(r.madura?'adult'+(r.sexo==='h'?'a':'o'):'cría, '+Math.round(Math.min(1,ed/EP.madurez)*100)+' % crecida')+' · '+(r.arraigo>1?'caser':'viajer')+(r.sexo==='h'?'a':'o')+'</small></h3>'+
+      '<p>'+(r.estado==='muerta'?'Ha muerto.':r.estado==='invernando'?'Hibernando, hasta que vuelva el calor.':r.estado==='aletargada'?'Aletargada, esperando agua.':(r.hace.startsWith('está')?'Está en el agua, tranquil'+(r.sexo==='h'?'a':'o')+'.':r.hace.startsWith('escondida')?'Escondida en el fango, esperando a que pase el peligro.':'Quiere: '+r.hace+'.'))+'</p>'+
+      '<div class="sed"><i style="width:'+Math.min(100,p/45*100).toFixed(0)+'%"></i><u style="left:'+(EP.torpe/0.45*100).toFixed(0)+'%"></u><u style="left:'+(EP.letal/0.45*100).toFixed(0)+'%"></u></div>'+
+      '<div class="sedtxt"><span>agua perdida: '+p+' %</span><span>'+Math.round(EP.torpe*100)+' % torpe · '+Math.round(EP.letal*100)+' % muere</span></div>'+
+      '<div class="sed ene"><i style="width:'+Math.round(r.energia*100)+'%"></i></div>'+
+      '<div class="sedtxt"><span>energía: '+Math.round(r.energia*100)+' %</span><span>ha comido '+r.comidas+' insectos</span></div>'+
+      (r.estado==='activa'?'<div class="pesos">'+bar('agua',pe.agua)+bar('comer',pe.comer)+bar('refugio',pe.refugio)+bar('irse',pe.irse)+(pe.huir?bar('huir',pe.huir):'')+'</div>':'')+'</button>'}).join('')+(M.ranas.length>4?'<p class="hint">…y '+(M.ranas.length-4)+' más. Toca una en el mapa para verla.</p>':'')+(M.ranas.length?'':'<p class="hint">Ya no queda ninguna rana aquí.</p>');
+  // el cartel del momento importante
+  const enLenta=ahora<lenta.hasta&&speed>1;$('momento').hidden=!enLenta;if(enLenta)$('momento-txt').textContent=lenta.texto;
+  // la tira del año: dónde estamos, qué ha pasado y cuándo ha llovido
+  const pos=d=>((d%365)/365*100).toFixed(2)+'%';$('hoy').style.left=pos(f.diaAbs);$('anio-n').textContent='Año '+f.anio;
+  $('marcas').innerHTML=M.diasDeLluvia.filter(d=>Math.floor(d/365)+1===f.anio).map(d=>'<s style="left:'+pos(d)+'"></s>').join('')+
+    M.diario.filter(d=>MARCA[d.tipo]&&fecha(d.t).anio===f.anio).map(d=>'<b style="left:'+pos(fecha(d.t).diaAbs)+'" title="'+d.cuando+' — '+d.texto.replace(/"/g,'')+'">'+MARCA[d.tipo]+'</b>').join('');
+  $('culebra').hidden=!M.depredadores.length;if(M.depredadores.length)$('culebra-txt').textContent='Ahora mismo: '+M.depredadores[0].hace+'.';
+  $('diary').innerHTML=M.diario.slice(-6).reverse().map(d=>'<p><small>'+d.cuando+'</small>'+d.texto+'</p>').join('');
+}
+function montar(){
+  const fila=p=>'<tr><td>'+p[2]+'</td><td>'+String(p[1]).replace('.',',')+'</td><td><span class="tag'+(p[3]==='estudio'?' est':'')+'">'+p[3]+'</span>'+(p[4]?' '+p[4]:'')+'</td></tr>',titulo=t=>'<tr><th colspan="3" class="grupo">'+t+'</th></tr>';
+  $('especie').innerHTML=[RANA_COMUN,CULEBRA_VIPERINA].map(E=>'<b>'+E.nombreComun+'</b> · <i>'+E.nombreCientifico+'</i><br>'+E.descripcion).join('<br><br>');
+  $('t-param').innerHTML='<tr><th>Número</th><th>Valor</th><th>Origen</th></tr>'+[RANA_COMUN,CULEBRA_VIPERINA].map(E=>E.grupos.map(g=>titulo(E.nombreComun+' · '+g.titulo)+g.parametros.map(fila).join('')).join('')).join('')+titulo('El lugar · clima, estanque e insectos')+PARAMS_LUGAR.map(fila).join('');
+  const lim=fn=>fn.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  $('codigo').innerHTML=[balanceDeAgua,calcularPesos].map(f=>'<div class="codebox"><pre>'+lim(f)+'</pre></div>').join('')+'<div class="codebox" style="grid-column:1/-1"><pre>'+lim(decidir)+'</pre></div>'+[rendimiento,buscar].map(f=>'<div class="codebox"><pre>'+lim(f)+'</pre></div>').join('');
+}
+function punto(ev){const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)/r.width*ANCHO,(ev.clientY-r.top)/r.height*ALTO]}
+function retirar(e){quitar(M,e);M.anotar('Quitaste '+(e.tipo==='agua'||e.tipo==='lecho'?'el agua':e.tipo==='rocas'?'las rocas':'las plantas')+'.','mano');if(e.tipo==='agua'&&!M.cosas.some(x=>x.tipo==='agua'))M.hechos.sinAgua=true}
+cv.addEventListener('pointerdown',ev=>{const[x,y]=punto(ev);
+  for(let i=M.cosas.length-1;i>=0;i--){const e=M.cosas[i];if(Math.hypot(x-(e.x+e.r*0.71),y-(e.y-e.r*0.71))<15){retirar(e);return}}
+  let c=null,d=22;for(const s of M.ranas){const q=Math.hypot(s.x-x,s.y-y);if(q<d){d=q;c=s}}
+  if(c){elegida=c;return}
+  for(let i=M.cosas.length-1;i>=0;i--){const e=M.cosas[i];if(Math.hypot(x-e.x,y-e.y)<e.r){arrastre={e,dx:e.x-x,dy:e.y-y};cv.setPointerCapture(ev.pointerId);cv.classList.add('drag');return}}
+  elegida=null});
+cv.addEventListener('pointermove',ev=>{if(!arrastre)return;const[x,y]=punto(ev);arrastre.e.x=x+arrastre.dx;arrastre.e.y=y+arrastre.dy});
+function soltar(){if(!arrastre)return;const e=arrastre.e;arrastre=null;cv.classList.remove('drag');if(e.x<0||e.x>ANCHO||e.y<0||e.y>ALTO)retirar(e)}
+cv.addEventListener('pointerup',soltar);cv.addEventListener('pointercancel',soltar);
+$('frogs').addEventListener('click',ev=>{const b=ev.target.closest('.f');if(b)elegida=M.ranas.find(r=>r.id===Number(b.dataset.id))||null});
+for(const b of document.querySelectorAll('[data-add]'))b.addEventListener('click',()=>{if(M.cosas.length>=7)return;const tipo=b.dataset.add,rad=tipo==='agua'?90:60;let mejor=null,md=-1;
+  for(let k=0;k<30;k++){const x=rad+20+M.azar()*(ANCHO-2*rad-40),y=rad+20+M.azar()*(ALTO-2*rad-40);let d=1e9;for(const e of M.cosas)d=Math.min(d,Math.hypot(e.x-x,e.y-y)-e.r-rad);if(d>md){md=d;mejor=[x,y]}}
+  poner(M,tipo,mejor[0],mejor[1],rad);M.anotar('Pusiste '+(tipo==='agua'?'agua':tipo)+'.','mano');if(tipo==='agua'&&M.hechos.sinAgua)M.hechos.vuelveAgua=true});
+$('c-auto').addEventListener('change',e=>{auto=e.target.checked;if(!auto)lenta.hasta=0});
+function setSpeed(v){speed=v;acc=0;lenta.hasta=0;for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(Number(b.dataset.speed)===v))}
+for(const b of document.querySelectorAll('[data-speed]'))b.addEventListener('click',()=>setSpeed(Number(b.dataset.speed)));
+function frame(now){const dt=Math.min(100,now-last);last=now;ahora=now;
+  // en un momento importante el tiempo baja solo a «1 s = 1 hora» unos segundos, y luego sigue como iba
+  vel=now<lenta.hasta&&speed>1?1:speed;
+  acc+=dt*vel*0.06;let n=acc|0;acc-=n;if(n>400)n=400;
+  for(let k=0;k<n;k++){tic(M);if(M.momentos.length){for(const m of M.momentos){const mayor=IMPORTANTES.has(m.tipo);
+      if(m.tipo==='bocado'){if(vel<24)efectos.push({tipo:'bocado',x:m.x,y:m.y,hasta:now+800,dura:800})}
+      else if(mayor){efectos.push({tipo:m.tipo,x:m.x,y:m.y,hasta:now+4500,dura:4500});if(auto&&speed>1){lenta={hasta:now+4500,texto:m.texto};vel=1;acc=0;M.momentos.length=0;k=n;break}}}
+    M.momentos.length=0}}
+  if(efectos.length>40)efectos=efectos.slice(-40);
+  if(cuadro++%30===0)colores();ajustar();dibujar();if(cuadro%6===0)lado();requestAnimationFrame(frame)}
+// ---------- guardar y recuperar el mundo ----------
+// Si la página que aloja esto ofrece su propio almacén (window.almacenExterno), se usa ese.
+// Si no, se guarda en este navegador.
+const CLAVE='estanque-mundo';let almacen=null,guardando=false,ultimoGuardado=-1,armado=0;
+const cuando=()=>{const f=fecha(M.t);return f.dia+' de '+MESES[f.mes]+', año '+f.anio};
+const aviso=t=>{$('g-estado').textContent=t};
+const enNavegador={tipo:'navegador',leer:async()=>{try{return localStorage.getItem(CLAVE)}catch(e){return null}},escribir:async json=>{localStorage.setItem(CLAVE,json)}};
+async function prepararAlmacen(){
+  // un almacén externo es un objeto con tipo, leer() y escribir(json)
+  try{const externo=await window.almacenExterno;if(externo&&externo.leer&&externo.escribir){almacen=externo;return}}catch(e){}
+  almacen=enNavegador}
+async function guardar(aMano){
+  if(guardando||!almacen||(!aMano&&M.t===ultimoGuardado))return;
+  guardando=true;const json=JSON.stringify(exportarMundo(M)),t=M.t,texto=cuando();
+  try{await almacen.escribir(json);ultimoGuardado=t;aviso('Guardado · '+texto+(almacen.tipo==='navegador'?' · solo en este navegador':''))}
+  catch(e){try{await enNavegador.escribir(json);ultimoGuardado=t;aviso('Guardado · '+texto+' · solo en este navegador')}catch(e2){aviso('No se ha podido guardar')}}
+  guardando=false}
+function estrenar(m,texto){M=m;elegida=null;efectos=[];lenta.hasta=0;ultimoGuardado=M.t;aviso(texto)}
+async function recuperar(){
+  aviso('Buscando tu mundo guardado…');
+  const tope=new Promise(r=>setTimeout(()=>r('tarde'),10000));
+  if(await Promise.race([prepararAlmacen(),tope])==='tarde'||!almacen)almacen=enNavegador;
+  let json=null;try{json=await Promise.race([almacen.leer(),tope])}catch(e){}
+  if(json==='tarde'||typeof json!=='string')json=null;
+  if(!json&&almacen!==enNavegador)json=await enNavegador.leer();
+  let m=null;try{m=json?importarMundo(JSON.parse(json)):null}catch(e){}
+  if(m)estrenar(m,'Mundo recuperado · '+(()=>{const f=fecha(m.t);return f.dia+' de '+MESES[f.mes]+', año '+f.anio})());
+  else aviso(json?'Tu mundo guardado era de una versión anterior y no se puede abrir. Este es nuevo.':'Mundo nuevo · se guarda solo cada minuto');
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setSpeed(1)}
+$('b-guardar').addEventListener('click',()=>guardar(true));
+$('b-nuevo').addEventListener('click',()=>{const b=$('b-nuevo');
+  if(Date.now()>armado){armado=Date.now()+4000;b.textContent='¿seguro? se borra este';setTimeout(()=>{b.textContent='mundo nuevo'},4000);return}
+  armado=0;b.textContent='mundo nuevo';estrenar(crearMundo(((Math.random()*9000)|0)+1000),'Mundo nuevo');guardar(true)});
+setInterval(()=>guardar(false),60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)guardar(false)});
+
+colores();M=crearMundo(((Math.random()*9000)|0)+1000);montar();
+setSpeed(0);recuperar();
+window.__M=()=>M;window.__tic=n=>{for(let k=0;k<n;k++)tic(M)};
+last=performance.now();requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

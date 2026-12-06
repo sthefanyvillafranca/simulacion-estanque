@@ -1,0 +1,10 @@
+{
+  "name": "simulacion-estanque",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulación de un estanque con agentes autónomos",
+  "scripts": {
+    "construir": "node herramientas/empaquetar.mjs"
+  }
+}
