@@ -38,7 +38,7 @@ function verdorDe(f) {
 function calcularLuz(f, deprisa) {
   if (deprisa) return { noche: 0, sx: 3, sy: 4 };          // con el tiempo deprisa, luz fija de mediodía: si no, parpadearía
   const hora = f.hora + ((INICIO + M.t) % 60) / 60;
-  const avance = entre01((hora - 7) / 14);                  // 0 al amanecer, 1 al anochecer
+  const avance = entre01((hora - L.amanece) / (L.anochece - L.amanece));      // 0 al amanecer, 1 al anochecer
   const largo = 3 + 8 * Math.abs(Math.cos(avance * Math.PI));   // sombras largas al amanecer y al atardecer
   return { noche: oscuridad(), sx: -Math.cos(avance * Math.PI) * largo, sy: 4 };
 }
@@ -508,8 +508,9 @@ function dibujar() {
   }
   if (deprisa) return;
   // el sol o la luna cruzan por arriba: así se ve pasar el día
-  const hora = f.hora + ((INICIO + M.t) % 60) / 60, esDia = hora >= 7 && hora < 21;
-  const paso = esDia ? (hora - 7) / 14 : ((hora - 21 + 24) % 24) / 10, ax = 50 + paso * (ANCHO - 100), ay = 58 - Math.sin(paso * Math.PI) * 30;
+  const hora = f.hora + ((INICIO + M.t) % 60) / 60, esDia = hora >= L.amanece && hora < L.anochece;
+  const horasDeDia = L.anochece - L.amanece;
+  const paso = esDia ? (hora - L.amanece) / horasDeDia : ((hora - L.anochece + 24) % 24) / (24 - horasDeDia), ax = 50 + paso * (ANCHO - 100), ay = 58 - Math.sin(paso * Math.PI) * 30;
   if (esDia) {
     const sol = g.createRadialGradient(ax, ay, 0, ax, ay, 26);
     sol.addColorStop(0, 'rgba(255,244,200,0.95)'); sol.addColorStop(0.32, 'rgba(255,214,92,0.9)'); sol.addColorStop(0.42, 'rgba(255,214,92,0.3)'); sol.addColorStop(1, 'rgba(255,214,92,0)');

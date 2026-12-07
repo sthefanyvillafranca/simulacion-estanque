@@ -1,5 +1,7 @@
-// El mundo: las cosas del lugar, las ranas, las puestas y el paso del tiempo.
-import { L } from './lugar.js';
+// El mundo: cómo empieza, qué hay en él y cómo pasa el tiempo.
+// De arriba abajo: contar lo que pasa · el primer día · poner y quitar cosas · los insectos ·
+// lo que ocurre una vez al día · lo que ocurre cada minuto · la huella.
+import { L, ESCENARIO, aUnidades } from './lugar.js';
 import { RANA_COMUN } from '../especies/rana-comun.js';
 import { CULEBRA_VIPERINA } from '../especies/culebra-viperina.js';
 import { registrarDestino, morir } from './destino.js';
@@ -11,106 +13,158 @@ import { MIN_DIA, INICIO, fecha, textoFecha } from './calendario.js';
 import { climaDelDia, caerLluvia, radioSegunNivel, temperaturaDe } from './clima.js';
 import { ANCHO, ALTO, balanceDeAgua, gastarEnergia, decidir, buscar, velocidadMaxima, nuevaRana, nuevoSitio, edad, adultosQueCaben } from './rana.js';
 
+// Los nombres de las crías, por orden de nacimiento. Cuando se acaban, se llaman «Rana» y un número.
 const NOMBRES = {
   m: ['Caín', 'Abel', 'Set', 'Noé', 'Isaac', 'Jacob', 'Leví', 'Jonás'],
   h: ['Ada', 'Sila', 'Noa', 'Sara', 'Lea', 'Raquel', 'Rut', 'Dina'],
 };
 
+// Cuánto se guarda de lo que va pasando. No son números del modelo: solo ocupan memoria.
+const APUNTES_QUE_GUARDA_EL_DIARIO = 300;
+const AVISOS_QUE_ESPERAN_A_LA_PANTALLA = 60;
+
+// ---------- contar lo que pasa ----------
 // Le pone al mundo sus dos formas de contar lo que pasa. Se usa al crearlo y al recuperarlo de un guardado.
-export function conectar(m) {
-  // anotar: escribe en el diario y avisa a quien esté mirando de que ha pasado algo, y dónde
-  m.anotar = (texto, tipo = 'nota', x = null, y = null) => {
-    m.diario.push({ t: m.t, texto, tipo, cuando: textoFecha(fecha(m.t)) });
-    if (m.diario.length > 300) m.diario.shift();
-    m.avisar(tipo, x, y, texto);
+export function conectar(mundo) {
+  // anotar: lo escribe en el diario, con su fecha, y además avisa a quien esté mirando
+  mundo.anotar = (texto, tipo = 'nota', x = null, y = null) => {
+    mundo.diario.push({ t: mundo.t, texto, tipo, cuando: textoFecha(fecha(mundo.t)) });
+    if (mundo.diario.length > APUNTES_QUE_GUARDA_EL_DIARIO) mundo.diario.shift();
+    mundo.avisar(tipo, x, y, texto);
   };
-  m.avisar = (tipo, x, y, texto = '') => {
-    m.momentos.push({ t: m.t, tipo, x, y, texto });
-    if (m.momentos.length > 60) m.momentos.shift();
+  // avisar: deja dicho qué ha pasado y dónde, para que la pantalla lo señale. No queda en el diario
+  mundo.avisar = (tipo, x, y, texto = '') => {
+    mundo.momentos.push({ t: mundo.t, tipo, x, y, texto });
+    if (mundo.momentos.length > AVISOS_QUE_ESPERAN_A_LA_PANTALLA) mundo.momentos.shift();
   };
-  return m;
+  return mundo;
 }
 
-// Crea el escenario de partida: un estanque, una pareja adulta y, si se pide, refugios.
-// inmigracion: si llegan ranas de otros estanques. Sin ella, el lugar es una isla.
+// ---------- el mundo el primer día ----------
+// Crea el mundo de partida: el lugar, la pareja y sus insectos. Lo que se le pide:
+//   refugio       si hay rocas y plantas
+//   clima         si llueve, hay estaciones y las charcas suben y bajan
+//   depredadores  si puede llegar la culebra
+//   inmigracion   si llegan ranas de otros estanques. Sin ella, el lugar es una isla
+//   especie       la ficha con la que nacen las ranas
 export function crearMundo(semilla, { refugio = true, clima = true, depredadores = true, inmigracion = true, especie = RANA_COMUN } = {}) {
-  const m = {
-    semilla, especie, azar: crearAzar(semilla), t: 0, sig: 1,
-    cosas: [], ranas: [], puestas: [], insectos: [],
-    depredadores: [],  // los que están ahora mismo en el lugar
+  const mundo = {
+    semilla, especie, clima, inmigracion,
+    azar: crearAzar(semilla),
+    t: 0,                    // el reloj: minutos desde que empezó el mundo
+    sig: 1,                  // el próximo número de identidad que se va a repartir
+    // lo que hay
+    cosas: [],               // agua, lechos secos, rocas y plantas
+    ranas: [], puestas: [], insectos: [],
+    depredadores: [],        // los que están ahora mismo en el lugar
     especiesDepredadoras: depredadores ? [CULEBRA_VIPERINA] : [],
-    diario: [],        // lo que ha ido pasando, con su fecha
-    momentos: [],      // avisos recientes para la pantalla: qué pasó y dónde
-    diasDeLluvia: [],  // qué días ha llovido
-    destinos: [],      // qué fue de cada rana que ya no está: murió o se fue
-    clima,             // con clima: llueve, hay estaciones y el estanque sube y baja
-    inmigracion,       // si llegan ranas de otros estanques
+    // el tiempo que hace
+    temperatura: L.temperaturaSinClima,
     lluviaDesde: -1, lluviaHasta: -1, lluviaTotal: 0,
     lluviaPorCaer: 0, lluviaPorMinuto: 0,   // el agua de la lluvia de hoy que aún no ha caído, y a qué ritmo cae
-    temperatura: 20,   // sin clima, siempre templado
+    // lo que se va apuntando
+    diario: [],              // lo que ha ido pasando, con su fecha
+    momentos: [],            // avisos recientes para la pantalla: qué pasó y dónde
+    diasDeLluvia: [],        // qué días ha llovido
+    destinos: [],            // qué fue de cada rana que ya no está: murió o se fue
+    nombres: { m: 0, h: 0, f: 0 },      // cuántos nombres se han repartido: machos, hembras y forasteras
     inviernoAnunciado: '',
-    hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0, f: 0 },
-    sinRanasDesde: null,   // desde cuándo no queda ninguna rana viva (null: quedan)
+    hechos: {},              // cosas que has hecho tú y que la pantalla recuerda
+    sinAguaDesde: 0, sinComidaDesde: 0,
+    sinRanasDesde: null,     // desde cuándo no queda ninguna rana viva (null: quedan)
   };
-  m.historia = nuevaHistoria(m);   // el censo diario
-  conectar(m);
-  // posiciones y radios en unidades del mapa (1 unidad = 10 cm): el estanque mide 19 m de ancho
-  const estanque = poner(m, 'agua', 330, 300, 96);
+  mundo.historia = nuevaHistoria(mundo);   // el censo diario
+  conectar(mundo);
+  if (clima) mundo.temperatura = temperaturaDe(fecha(0));
+
+  // el lugar. El orden importa: cada cosa que se pone consulta el azar
+  const lugar = ESCENARIO;
+  const estanque = poner(mundo, 'agua', aUnidades(lugar.estanque.x), aUnidades(lugar.estanque.y), aUnidades(lugar.estanque.radio));
   if (clima) {
-    m.temperatura = temperaturaDe(fecha(0));
-    // dos charcas temporales de 10 y 9 m de ancho, a 27 y 53 m del estanque:
-    // poco fondo, se llenan con las lluvias y se secan en verano
-    poner(m, 'agua', 140, 110, 50, { fondo: L.fondoTemporal, nivel: 0.7 });
-    poner(m, 'agua', 850, 400, 44, { fondo: L.fondoTemporal, nivel: 0.5 });
+    // charcas temporales: de poco fondo, se llenan con las lluvias y se secan en verano
+    for (const charca of lugar.charcasTemporales) {
+      poner(mundo, 'agua', aUnidades(charca.x), aUnidades(charca.y), aUnidades(charca.radio), { fondo: L.fondoTemporal, nivel: charca.nivel });
+    }
   }
-  if (refugio) { poner(m, 'rocas', 720, 170, 58); poner(m, 'plantas', 545, 415, 60); }
-  nuevaRana(m, especie, 'Adán', 'm', estanque.x - 30, estanque.y + 10, 3);
-  nuevaRana(m, especie, 'Eva', 'h', estanque.x + 35, estanque.y - 20, 3);
-  // el lugar empieza con sus insectos ya instalados
-  for (const e of m.cosas) for (let k = cupoInsectos(e); k > 0; k--) nuevoInsecto(m, e);
-  m.anotar('Adán y Eva viven en el estanque. Es primavera.');
-  apuntarCenso(m);
-  return m;
+  if (refugio) {
+    poner(mundo, 'rocas', aUnidades(lugar.rocas.x), aUnidades(lugar.rocas.y), aUnidades(lugar.rocas.radio));
+    poner(mundo, 'plantas', aUnidades(lugar.plantas.x), aUnidades(lugar.plantas.y), aUnidades(lugar.plantas.radio));
+  }
+  // la pareja, junto al estanque
+  for (const rana of lugar.pareja) {
+    nuevaRana(mundo, especie, rana.nombre, rana.sexo, estanque.x + aUnidades(rana.x), estanque.y + aUnidades(rana.y), rana.anios);
+  }
+  // el lugar empieza con todos los insectos que le caben
+  for (const cosa of mundo.cosas) {
+    for (let quedan = cuantosInsectosCaben(cosa); quedan > 0; quedan--) nuevoInsecto(mundo, cosa);
+  }
+  mundo.anotar('Adán y Eva viven en el estanque. Es primavera.');
+  apuntarCenso(mundo);
+  return mundo;
 }
 
-export function poner(m, tipo, x, y, radio, { fondo = 1, nivel = 1 } = {}) {
-  const e = { id: m.sig++, tipo, x, y, r: radio, semilla: (m.azar() * 1000) | 0 };
-  if (tipo === 'agua') { e.r0 = radio; e.nivel = nivel; e.fondo = fondo; e.r = radioSegunNivel(e); }
-  m.cosas.push(e);
-  return e;
+// ---------- poner y quitar cosas del lugar ----------
+// Pone agua, rocas o plantas. El agua además tiene nivel (0 vacía, 1 llena) y fondo (1 = el del estanque).
+export function poner(mundo, tipo, x, y, radio, { fondo = 1, nivel = 1 } = {}) {
+  const cosa = {
+    id: mundo.sig++, tipo, x, y, r: radio,
+    semilla: (mundo.azar() * 1000) | 0,              // un número fijo para dibujarla siempre igual
+  };
+  if (tipo === 'agua') {
+    cosa.r0 = radio;                                 // su radio cuando está llena
+    cosa.nivel = nivel;
+    cosa.fondo = fondo;
+    cosa.r = radioSegunNivel(cosa);                  // el radio con que se ve ahora
+  }
+  mundo.cosas.push(cosa);
+  return cosa;
 }
 
-export function quitar(m, cosa) {
-  m.cosas = m.cosas.filter(e => e !== cosa);
-  m.insectos = m.insectos.filter(i => i.casa !== cosa);   // sus insectos se van con ella
+export function quitar(mundo, cosa) {
+  mundo.cosas = mundo.cosas.filter(otra => otra !== cosa);
+  mundo.insectos = mundo.insectos.filter(insecto => insecto.casa !== cosa);      // sus insectos se van con ella
 }
 
-// Los insectos viven alrededor de las plantas, y unos pocos sobre el agua.
-const cupoInsectos = e => Math.round(e.r * (e.tipo === 'plantas' ? L.insectosPorPlanta : e.tipo === 'agua' ? L.insectosPorAgua : 0));
-
-function nuevoInsecto(m, casa) {
-  const a = m.azar() * UNA_VUELTA, d = Math.sqrt(m.azar()) * casa.r;
-  m.insectos.push({ id: m.sig++, casa, x: casa.x + Math.cos(a) * d, y: casa.y + Math.sin(a) * d, rumbo: a, comido: false });
+// ---------- los insectos ----------
+// Viven alrededor de las plantas, y unos pocos sobre el agua. Cada uno tiene su casa y no se aleja de ella.
+function cuantosInsectosCaben(cosa) {
+  const porMetroDeRadio = cosa.tipo === 'plantas' ? L.insectosPorPlanta : cosa.tipo === 'agua' ? L.insectosPorAgua : 0;
+  return Math.round(cosa.r * porMetroDeRadio);
 }
 
-function moverInsectos(m) {
-  for (const e of m.cosas) {
-    const cupo = cupoInsectos(e);
-    if (!cupo) continue;
-    const suyos = m.insectos.filter(i => i.casa === e).length;
+// Aparece un insecto en un punto cualquiera de su casa.
+function nuevoInsecto(mundo, casa) {
+  const angulo = mundo.azar() * UNA_VUELTA;
+  const aCuanto = Math.sqrt(mundo.azar()) * casa.r;      // con la raíz salen repartidos por igual, no amontonados en el centro
+  mundo.insectos.push({ id: mundo.sig++, casa, x: casa.x + Math.cos(angulo) * aCuanto, y: casa.y + Math.sin(angulo) * aCuanto, rumbo: angulo, comido: false });
+}
+
+// Cada minuto: llegan insectos nuevos donde faltan, y los que hay revolotean.
+function moverInsectos(mundo) {
+  const haceFrio = mundo.temperatura < L.tempInsectos;
+  for (const cosa of mundo.cosas) {
+    const caben = cuantosInsectosCaben(cosa);
+    if (!caben) continue;
+    const hay = mundo.insectos.filter(insecto => insecto.casa === cosa).length;
     // llegan más despacio sobre el agua que a las plantas
-    const espera = L.llegaInsecto * (e.tipo === 'agua' ? 2 : 1);
-    if (suyos < cupo && m.temperatura >= L.tempInsectos && m.azar() < 1 / espera) nuevoInsecto(m, e);
+    const minutosDeEspera = L.llegaInsecto * (cosa.tipo === 'agua' ? L.esperaInsectoEnAgua : 1);
+    if (hay < caben && !haceFrio && mundo.azar() < 1 / minutosDeEspera) nuevoInsecto(mundo, cosa);
   }
-  for (const i of m.insectos) {
-    // revolotean sin alejarse de su mata o de su estanque
-    i.rumbo += (m.azar() - 0.5) * 1.2;
-    i.x += Math.cos(i.rumbo) * 0.9; i.y += Math.sin(i.rumbo) * 0.9;
-    const dx = i.x - i.casa.x, dy = i.y - i.casa.y, d = Math.hypot(dx, dy);
-    if (d > i.casa.r) { i.rumbo = Math.atan2(-dy, -dx); i.x = i.casa.x + (dx / d) * i.casa.r; i.y = i.casa.y + (dy / d) * i.casa.r; }
+  for (const insecto of mundo.insectos) {
+    insecto.rumbo += (mundo.azar() - 0.5) * L.giroDelInsecto;
+    insecto.x += Math.cos(insecto.rumbo) * L.velocidadInsecto;
+    insecto.y += Math.sin(insecto.rumbo) * L.velocidadInsecto;
+    // si se sale de su casa, vuelve al borde y se da la vuelta hacia el centro
+    const casa = insecto.casa;
+    const desdeElCentroX = insecto.x - casa.x, desdeElCentroY = insecto.y - casa.y, lejos = Math.hypot(desdeElCentroX, desdeElCentroY);
+    if (lejos > casa.r) {
+      insecto.rumbo = Math.atan2(-desdeElCentroY, -desdeElCentroX);
+      insecto.x = casa.x + (desdeElCentroX / lejos) * casa.r;
+      insecto.y = casa.y + (desdeElCentroY / lejos) * casa.r;
+    }
   }
-  m.insectos = m.insectos.filter(i => !i.comido);
-  if (m.insectos.length) m.sinComidaDesde = m.t;
+  mundo.insectos = mundo.insectos.filter(insecto => !insecto.comido);      // los que se han comido las ranas desaparecen
+  if (mundo.insectos.length) mundo.sinComidaDesde = mundo.t;              // se recuerda el último minuto en que hubo comida
 }
 
 // ---------- una vez al día, a medianoche ----------
@@ -397,11 +451,21 @@ function anotarSiSeQuedaVacio(mundo) {
   mundo.anotar('El lugar se ha quedado sin ranas.' + (mundo.inmigracion ? ' Puede que llegue alguna de otro estanque.' : ''), 'vacio');
 }
 
-// Huella del estado: sirve para comprobar que dos ejecuciones son idénticas.
-export function huella(m) {
-  let h = 2166136261 >>> 0;
-  const mezclar = v => { h ^= v | 0; h = Math.imul(h, 16777619) >>> 0; };
-  mezclar(m.t);
-  for (const r of m.ranas) { mezclar(r.id); mezclar(Math.round(r.x * 100)); mezclar(Math.round(r.y * 100)); mezclar(Math.round(r.perdida * 1e6)); }
-  return h.toString(16).padStart(8, '0');
+// ---------- comprobar que dos mundos son el mismo ----------
+// La huella resume el estado en ocho letras y cifras. Si dos mundos tienen la misma huella,
+// han llegado al mismo minuto con las mismas ranas en los mismos sitios y con la misma sed.
+export function huella(mundo) {
+  let resumen = 2166136261 >>> 0;                    // el método se llama FNV-1a; estos dos números son los suyos
+  const mezclar = valor => {
+    resumen ^= valor | 0;
+    resumen = Math.imul(resumen, 16777619) >>> 0;
+  };
+  mezclar(mundo.t);
+  for (const rana of mundo.ranas) {
+    mezclar(rana.id);
+    mezclar(Math.round(rana.x * 100));
+    mezclar(Math.round(rana.y * 100));
+    mezclar(Math.round(rana.perdida * 1e6));
+  }
+  return resumen.toString(16).padStart(8, '0');
 }

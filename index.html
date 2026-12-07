@@ -352,6 +352,16 @@ const PARAMS_LUGAR = [
   ['anchoDelMapa', 96, 'Ancho del lugar', 'supuesto', 'una elección: el tamaño de un grupo pequeño de charcas', 'm'],
   ['altoDelMapa', 56, 'Alto del lugar', 'supuesto', '', 'm'],
   ['metrosPorUnidad', METROS_POR_UNIDAD, 'Metros que mide una unidad del mapa', 'supuesto', 'el lugar mide 96 × 56 m; así las charcas quedan a 27 y 53 m del estanque, dentro de lo que se mueve esta rana en época de cría (49 ± 41 m de media, estudio)'],
+  ['amanece', 7, 'Hora a la que empieza el día', 'supuesto', 'la misma todo el año'],
+  ['anochece', 21, 'Hora a la que empieza la noche', 'supuesto', ''],
+  ['veranoDesde', 5, 'Mes en que empieza el calor fuerte (0 = enero; 5 = junio)', 'supuesto', ''],
+  ['veranoHasta', 8, 'Mes en que termina (8 = septiembre)', 'supuesto', ''],
+  ['inviernoDesde', 11, 'Mes en que empieza el frío (11 = diciembre)', 'supuesto', ''],
+  ['inviernoHasta', 1, 'Mes en que termina (1 = febrero)', 'supuesto', ''],
+  ['calorVerano', 1.3, 'En verano se evapora esta cantidad de veces lo normal: el agua de las charcas y la de las ranas', 'supuesto', ''],
+  ['calorInvierno', 0.5, 'En invierno', 'supuesto', ''],
+  ['calorResto', 0.8, 'En primavera y otoño', 'supuesto', ''],
+  ['temperaturaSinClima', 20, 'Temperatura fija de un mundo sin clima, en °C', 'supuesto', 'templado: nadie hiberna'],
   ['mmPorDiaDeLluvia', 5.8, 'Lluvia media de un día lluvioso, en mm', 'estudio', 'enero en Madrid: 33 mm en 5,7 días; aplicarlo a todos los meses es un supuesto'],
   ['lluviaHoras', 4, 'Horas que dura la lluvia un día lluvioso, de media', 'supuesto', ''],
   ['lluviaEmpiezaAntesDe', 20, 'La lluvia empieza a una hora cualquiera del día, antes de esta', 'supuesto', ''],
@@ -366,6 +376,9 @@ const PARAMS_LUGAR = [
   ['insectosPorPlanta', 1, 'Insectos que caben en una mata, por cada metro de radio', 'supuesto', '', 'por m'],
   ['insectosPorAgua', 0.2, 'Insectos que caben sobre un estanque, por cada metro de radio', 'supuesto', '', 'por m'],
   ['llegaInsecto', 180, 'Minutos que tarda en llegar un insecto nuevo a una mata', 'supuesto', ''],
+  ['esperaInsectoEnAgua', 2, 'Sobre el agua tardan en llegar esta cantidad de veces más', 'supuesto', ''],
+  ['velocidadInsecto', 0.09, 'Lo que avanza un insecto cada minuto', 'supuesto', 'revolotea sin alejarse; no es su velocidad de vuelo', 'm/min'],
+  ['giroDelInsecto', 1.2, 'Cuánto puede cambiar de rumbo un insecto cada minuto, en radianes', 'supuesto', ''],
   ['margenDelBorde', 2.4, 'Distancia al borde del mapa a la que algo empuja a la rana hacia dentro', 'supuesto', 'el borde es un artificio del mapa, no algo del campo', 'm'],
   ['empujeDelBorde', 0.02, 'Fuerza de ese empujón', 'supuesto', '', 'm/min²'],
   ['fueraDelMapa', 3, 'Distancia más allá del borde a la que una rana se da por ida', 'supuesto', '', 'm'],
@@ -378,6 +391,19 @@ const PARAMS_LUGAR = [
 
 // Los mismos números, accesibles por nombre y ya en unidades del mapa: L.secaPorDia, L.llegaInsecto…
 const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], alMotor(p[1], p[5])]));
+
+// El lugar el día que empieza el mundo. Distancias en metros, medidas desde la esquina de arriba a la izquierda.
+const ESCENARIO = {
+  empieza: { mes: 3, dia: 1, hora: 8 },                      // el 1 de abril (mes 3) a las 08:00
+  estanque: { x: 33, y: 30, radio: 9.6 },
+  // solo en un mundo con clima: dos charcas de poco fondo, a medio llenar
+  charcasTemporales: [{ x: 14, y: 11, radio: 5, nivel: 0.7 }, { x: 85, y: 40, radio: 4.4, nivel: 0.5 }],
+  // solo si se pide refugio
+  rocas: { x: 72, y: 17, radio: 5.8 },
+  plantas: { x: 54.5, y: 41.5, radio: 6 },
+  // la pareja: su edad en años, y dónde está cada uno respecto al centro del estanque
+  pareja: [{ nombre: 'Adán', sexo: 'm', anios: 3, x: -3, y: 1 }, { nombre: 'Eva', sexo: 'h', anios: 3, x: 3.5, y: -2 }],
+};
 
 const VERSION_MODELO = '0.8.1';
 
@@ -395,31 +421,46 @@ const xDelAviso = porLaIzquierda => (porLaIzquierda ? L.entradaFuera : L.anchoDe
 
 // ---- motor/calendario.js ----
 // El tiempo del modelo. Un paso (tic) = 1 minuto simulado.
-const MIN_DIA = 1440;
+
+const MIN_DIA = 1440;                       // minutos que tiene un día
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const DIAS_MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const DIAS_MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];      // el año tiene 365 días: no hay bisiestos
+const DIAS_DEL_ANIO = 365;
 
-// El mundo empieza el 1 de abril del año 1 a las 08:00.
-const INICIO = (31 + 28 + 31) * MIN_DIA + 8 * 60;
+// El reloj del mundo (mundo.t) cuenta minutos desde que empieza. INICIO son los minutos que van
+// del 1 de enero a ese momento: sumándolos, las cuentas del calendario salen solas.
+const diasHastaElMes = mes => DIAS_MES.slice(0, mes).reduce((suma, dias) => suma + dias, 0);
+const INICIO = (diasHastaElMes(ESCENARIO.empieza.mes) + ESCENARIO.empieza.dia - 1) * MIN_DIA + ESCENARIO.empieza.hora * 60;
 
-// Convierte "minutos desde el inicio" en una fecha con día, mes, año y hora.
-function fecha(t) {
-  const total = INICIO + t;
-  const diaAbs = Math.floor(total / MIN_DIA);
-  let d = diaAbs % 365;
+// Convierte «minutos desde que empezó el mundo» en una fecha con año, mes, día y hora.
+// diaAbs: días enteros desde el 1 de enero del año 1 (sirve para restar fechas).
+function fecha(minutosDesdeElInicio) {
+  const minutosDesdeEnero = INICIO + minutosDesdeElInicio;
+  const diaAbs = Math.floor(minutosDesdeEnero / MIN_DIA);
+  let diaDelMes = diaAbs % DIAS_DEL_ANIO;          // por ahora, día del año: se le van restando los meses enteros
   let mes = 0;
-  while (d >= DIAS_MES[mes]) { d -= DIAS_MES[mes]; mes++; }
-  return { anio: Math.floor(diaAbs / 365) + 1, mes, dia: d + 1, hora: Math.floor((total % MIN_DIA) / 60), diaAbs };
+  while (diaDelMes >= DIAS_MES[mes]) {
+    diaDelMes -= DIAS_MES[mes];
+    mes++;
+  }
+  const hora = Math.floor((minutosDesdeEnero % MIN_DIA) / 60);
+  return { anio: Math.floor(diaAbs / DIAS_DEL_ANIO) + 1, mes, dia: diaDelMes + 1, hora, diaAbs };
 }
 
 const diasDelMes = mes => DIAS_MES[mes];
 
-const esDeDia = f => f.hora >= 7 && f.hora < 21;
+const esDeDia = fechaYHora => fechaYHora.hora >= L.amanece && fechaYHora.hora < L.anochece;
 
-// Cuánto aprieta el calor según la época: verano · invierno · resto.
-const calor = f => (f.mes >= 5 && f.mes <= 8 ? 1.3 : f.mes === 11 || f.mes <= 1 ? 0.5 : 0.8);
+const esVerano = hoy => hoy.mes >= L.veranoDesde && hoy.mes <= L.veranoHasta;
+const esInvierno = hoy => hoy.mes >= L.inviernoDesde || hoy.mes <= L.inviernoHasta;      // de diciembre a febrero: cruza el cambio de año
 
-const textoFecha = f => f.dia + ' de ' + MESES[f.mes] + ' · año ' + f.anio;
+// Cuánto aprieta el calor según la época. Multiplica lo que se evapora: de las charcas y de las ranas.
+const calor = hoy => (esVerano(hoy) ? L.calorVerano : esInvierno(hoy) ? L.calorInvierno : L.calorResto);
+
+// La estación, en una palabra. Primavera y otoño son los meses que quedan antes y después del verano.
+const estacionDe = hoy => (esVerano(hoy) ? 'verano' : esInvierno(hoy) ? 'invierno' : hoy.mes < L.veranoDesde ? 'primavera' : 'otoño');
+
+const textoFecha = hoy => hoy.dia + ' de ' + MESES[hoy.mes] + ' · año ' + hoy.anio;
 
 // ---- motor/clima.js ----
 // El tiempo atmosférico: llueve según el clima real de Madrid, y el estanque sube y baja.
@@ -1458,108 +1499,162 @@ function resumenDelMundo(m) {
 }
 
 // ---- motor/mundo.js ----
-// El mundo: las cosas del lugar, las ranas, las puestas y el paso del tiempo.
+// El mundo: cómo empieza, qué hay en él y cómo pasa el tiempo.
+// De arriba abajo: contar lo que pasa · el primer día · poner y quitar cosas · los insectos ·
+// lo que ocurre una vez al día · lo que ocurre cada minuto · la huella.
 
+// Los nombres de las crías, por orden de nacimiento. Cuando se acaban, se llaman «Rana» y un número.
 const NOMBRES = {
   m: ['Caín', 'Abel', 'Set', 'Noé', 'Isaac', 'Jacob', 'Leví', 'Jonás'],
   h: ['Ada', 'Sila', 'Noa', 'Sara', 'Lea', 'Raquel', 'Rut', 'Dina'],
 };
 
+// Cuánto se guarda de lo que va pasando. No son números del modelo: solo ocupan memoria.
+const APUNTES_QUE_GUARDA_EL_DIARIO = 300;
+const AVISOS_QUE_ESPERAN_A_LA_PANTALLA = 60;
+
+// ---------- contar lo que pasa ----------
 // Le pone al mundo sus dos formas de contar lo que pasa. Se usa al crearlo y al recuperarlo de un guardado.
-function conectar(m) {
-  // anotar: escribe en el diario y avisa a quien esté mirando de que ha pasado algo, y dónde
-  m.anotar = (texto, tipo = 'nota', x = null, y = null) => {
-    m.diario.push({ t: m.t, texto, tipo, cuando: textoFecha(fecha(m.t)) });
-    if (m.diario.length > 300) m.diario.shift();
-    m.avisar(tipo, x, y, texto);
+function conectar(mundo) {
+  // anotar: lo escribe en el diario, con su fecha, y además avisa a quien esté mirando
+  mundo.anotar = (texto, tipo = 'nota', x = null, y = null) => {
+    mundo.diario.push({ t: mundo.t, texto, tipo, cuando: textoFecha(fecha(mundo.t)) });
+    if (mundo.diario.length > APUNTES_QUE_GUARDA_EL_DIARIO) mundo.diario.shift();
+    mundo.avisar(tipo, x, y, texto);
   };
-  m.avisar = (tipo, x, y, texto = '') => {
-    m.momentos.push({ t: m.t, tipo, x, y, texto });
-    if (m.momentos.length > 60) m.momentos.shift();
+  // avisar: deja dicho qué ha pasado y dónde, para que la pantalla lo señale. No queda en el diario
+  mundo.avisar = (tipo, x, y, texto = '') => {
+    mundo.momentos.push({ t: mundo.t, tipo, x, y, texto });
+    if (mundo.momentos.length > AVISOS_QUE_ESPERAN_A_LA_PANTALLA) mundo.momentos.shift();
   };
-  return m;
+  return mundo;
 }
 
-// Crea el escenario de partida: un estanque, una pareja adulta y, si se pide, refugios.
-// inmigracion: si llegan ranas de otros estanques. Sin ella, el lugar es una isla.
+// ---------- el mundo el primer día ----------
+// Crea el mundo de partida: el lugar, la pareja y sus insectos. Lo que se le pide:
+//   refugio       si hay rocas y plantas
+//   clima         si llueve, hay estaciones y las charcas suben y bajan
+//   depredadores  si puede llegar la culebra
+//   inmigracion   si llegan ranas de otros estanques. Sin ella, el lugar es una isla
+//   especie       la ficha con la que nacen las ranas
 function crearMundo(semilla, { refugio = true, clima = true, depredadores = true, inmigracion = true, especie = RANA_COMUN } = {}) {
-  const m = {
-    semilla, especie, azar: crearAzar(semilla), t: 0, sig: 1,
-    cosas: [], ranas: [], puestas: [], insectos: [],
-    depredadores: [],  // los que están ahora mismo en el lugar
+  const mundo = {
+    semilla, especie, clima, inmigracion,
+    azar: crearAzar(semilla),
+    t: 0,                    // el reloj: minutos desde que empezó el mundo
+    sig: 1,                  // el próximo número de identidad que se va a repartir
+    // lo que hay
+    cosas: [],               // agua, lechos secos, rocas y plantas
+    ranas: [], puestas: [], insectos: [],
+    depredadores: [],        // los que están ahora mismo en el lugar
     especiesDepredadoras: depredadores ? [CULEBRA_VIPERINA] : [],
-    diario: [],        // lo que ha ido pasando, con su fecha
-    momentos: [],      // avisos recientes para la pantalla: qué pasó y dónde
-    diasDeLluvia: [],  // qué días ha llovido
-    destinos: [],      // qué fue de cada rana que ya no está: murió o se fue
-    clima,             // con clima: llueve, hay estaciones y el estanque sube y baja
-    inmigracion,       // si llegan ranas de otros estanques
+    // el tiempo que hace
+    temperatura: L.temperaturaSinClima,
     lluviaDesde: -1, lluviaHasta: -1, lluviaTotal: 0,
     lluviaPorCaer: 0, lluviaPorMinuto: 0,   // el agua de la lluvia de hoy que aún no ha caído, y a qué ritmo cae
-    temperatura: 20,   // sin clima, siempre templado
+    // lo que se va apuntando
+    diario: [],              // lo que ha ido pasando, con su fecha
+    momentos: [],            // avisos recientes para la pantalla: qué pasó y dónde
+    diasDeLluvia: [],        // qué días ha llovido
+    destinos: [],            // qué fue de cada rana que ya no está: murió o se fue
+    nombres: { m: 0, h: 0, f: 0 },      // cuántos nombres se han repartido: machos, hembras y forasteras
     inviernoAnunciado: '',
-    hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0, f: 0 },
-    sinRanasDesde: null,   // desde cuándo no queda ninguna rana viva (null: quedan)
+    hechos: {},              // cosas que has hecho tú y que la pantalla recuerda
+    sinAguaDesde: 0, sinComidaDesde: 0,
+    sinRanasDesde: null,     // desde cuándo no queda ninguna rana viva (null: quedan)
   };
-  m.historia = nuevaHistoria(m);   // el censo diario
-  conectar(m);
-  // posiciones y radios en unidades del mapa (1 unidad = 10 cm): el estanque mide 19 m de ancho
-  const estanque = poner(m, 'agua', 330, 300, 96);
+  mundo.historia = nuevaHistoria(mundo);   // el censo diario
+  conectar(mundo);
+  if (clima) mundo.temperatura = temperaturaDe(fecha(0));
+
+  // el lugar. El orden importa: cada cosa que se pone consulta el azar
+  const lugar = ESCENARIO;
+  const estanque = poner(mundo, 'agua', aUnidades(lugar.estanque.x), aUnidades(lugar.estanque.y), aUnidades(lugar.estanque.radio));
   if (clima) {
-    m.temperatura = temperaturaDe(fecha(0));
-    // dos charcas temporales de 10 y 9 m de ancho, a 27 y 53 m del estanque:
-    // poco fondo, se llenan con las lluvias y se secan en verano
-    poner(m, 'agua', 140, 110, 50, { fondo: L.fondoTemporal, nivel: 0.7 });
-    poner(m, 'agua', 850, 400, 44, { fondo: L.fondoTemporal, nivel: 0.5 });
+    // charcas temporales: de poco fondo, se llenan con las lluvias y se secan en verano
+    for (const charca of lugar.charcasTemporales) {
+      poner(mundo, 'agua', aUnidades(charca.x), aUnidades(charca.y), aUnidades(charca.radio), { fondo: L.fondoTemporal, nivel: charca.nivel });
+    }
   }
-  if (refugio) { poner(m, 'rocas', 720, 170, 58); poner(m, 'plantas', 545, 415, 60); }
-  nuevaRana(m, especie, 'Adán', 'm', estanque.x - 30, estanque.y + 10, 3);
-  nuevaRana(m, especie, 'Eva', 'h', estanque.x + 35, estanque.y - 20, 3);
-  // el lugar empieza con sus insectos ya instalados
-  for (const e of m.cosas) for (let k = cupoInsectos(e); k > 0; k--) nuevoInsecto(m, e);
-  m.anotar('Adán y Eva viven en el estanque. Es primavera.');
-  apuntarCenso(m);
-  return m;
+  if (refugio) {
+    poner(mundo, 'rocas', aUnidades(lugar.rocas.x), aUnidades(lugar.rocas.y), aUnidades(lugar.rocas.radio));
+    poner(mundo, 'plantas', aUnidades(lugar.plantas.x), aUnidades(lugar.plantas.y), aUnidades(lugar.plantas.radio));
+  }
+  // la pareja, junto al estanque
+  for (const rana of lugar.pareja) {
+    nuevaRana(mundo, especie, rana.nombre, rana.sexo, estanque.x + aUnidades(rana.x), estanque.y + aUnidades(rana.y), rana.anios);
+  }
+  // el lugar empieza con todos los insectos que le caben
+  for (const cosa of mundo.cosas) {
+    for (let quedan = cuantosInsectosCaben(cosa); quedan > 0; quedan--) nuevoInsecto(mundo, cosa);
+  }
+  mundo.anotar('Adán y Eva viven en el estanque. Es primavera.');
+  apuntarCenso(mundo);
+  return mundo;
 }
 
-function poner(m, tipo, x, y, radio, { fondo = 1, nivel = 1 } = {}) {
-  const e = { id: m.sig++, tipo, x, y, r: radio, semilla: (m.azar() * 1000) | 0 };
-  if (tipo === 'agua') { e.r0 = radio; e.nivel = nivel; e.fondo = fondo; e.r = radioSegunNivel(e); }
-  m.cosas.push(e);
-  return e;
+// ---------- poner y quitar cosas del lugar ----------
+// Pone agua, rocas o plantas. El agua además tiene nivel (0 vacía, 1 llena) y fondo (1 = el del estanque).
+function poner(mundo, tipo, x, y, radio, { fondo = 1, nivel = 1 } = {}) {
+  const cosa = {
+    id: mundo.sig++, tipo, x, y, r: radio,
+    semilla: (mundo.azar() * 1000) | 0,              // un número fijo para dibujarla siempre igual
+  };
+  if (tipo === 'agua') {
+    cosa.r0 = radio;                                 // su radio cuando está llena
+    cosa.nivel = nivel;
+    cosa.fondo = fondo;
+    cosa.r = radioSegunNivel(cosa);                  // el radio con que se ve ahora
+  }
+  mundo.cosas.push(cosa);
+  return cosa;
 }
 
-function quitar(m, cosa) {
-  m.cosas = m.cosas.filter(e => e !== cosa);
-  m.insectos = m.insectos.filter(i => i.casa !== cosa);   // sus insectos se van con ella
+function quitar(mundo, cosa) {
+  mundo.cosas = mundo.cosas.filter(otra => otra !== cosa);
+  mundo.insectos = mundo.insectos.filter(insecto => insecto.casa !== cosa);      // sus insectos se van con ella
 }
 
-// Los insectos viven alrededor de las plantas, y unos pocos sobre el agua.
-const cupoInsectos = e => Math.round(e.r * (e.tipo === 'plantas' ? L.insectosPorPlanta : e.tipo === 'agua' ? L.insectosPorAgua : 0));
-
-function nuevoInsecto(m, casa) {
-  const a = m.azar() * UNA_VUELTA, d = Math.sqrt(m.azar()) * casa.r;
-  m.insectos.push({ id: m.sig++, casa, x: casa.x + Math.cos(a) * d, y: casa.y + Math.sin(a) * d, rumbo: a, comido: false });
+// ---------- los insectos ----------
+// Viven alrededor de las plantas, y unos pocos sobre el agua. Cada uno tiene su casa y no se aleja de ella.
+function cuantosInsectosCaben(cosa) {
+  const porMetroDeRadio = cosa.tipo === 'plantas' ? L.insectosPorPlanta : cosa.tipo === 'agua' ? L.insectosPorAgua : 0;
+  return Math.round(cosa.r * porMetroDeRadio);
 }
 
-function moverInsectos(m) {
-  for (const e of m.cosas) {
-    const cupo = cupoInsectos(e);
-    if (!cupo) continue;
-    const suyos = m.insectos.filter(i => i.casa === e).length;
+// Aparece un insecto en un punto cualquiera de su casa.
+function nuevoInsecto(mundo, casa) {
+  const angulo = mundo.azar() * UNA_VUELTA;
+  const aCuanto = Math.sqrt(mundo.azar()) * casa.r;      // con la raíz salen repartidos por igual, no amontonados en el centro
+  mundo.insectos.push({ id: mundo.sig++, casa, x: casa.x + Math.cos(angulo) * aCuanto, y: casa.y + Math.sin(angulo) * aCuanto, rumbo: angulo, comido: false });
+}
+
+// Cada minuto: llegan insectos nuevos donde faltan, y los que hay revolotean.
+function moverInsectos(mundo) {
+  const haceFrio = mundo.temperatura < L.tempInsectos;
+  for (const cosa of mundo.cosas) {
+    const caben = cuantosInsectosCaben(cosa);
+    if (!caben) continue;
+    const hay = mundo.insectos.filter(insecto => insecto.casa === cosa).length;
     // llegan más despacio sobre el agua que a las plantas
-    const espera = L.llegaInsecto * (e.tipo === 'agua' ? 2 : 1);
-    if (suyos < cupo && m.temperatura >= L.tempInsectos && m.azar() < 1 / espera) nuevoInsecto(m, e);
+    const minutosDeEspera = L.llegaInsecto * (cosa.tipo === 'agua' ? L.esperaInsectoEnAgua : 1);
+    if (hay < caben && !haceFrio && mundo.azar() < 1 / minutosDeEspera) nuevoInsecto(mundo, cosa);
   }
-  for (const i of m.insectos) {
-    // revolotean sin alejarse de su mata o de su estanque
-    i.rumbo += (m.azar() - 0.5) * 1.2;
-    i.x += Math.cos(i.rumbo) * 0.9; i.y += Math.sin(i.rumbo) * 0.9;
-    const dx = i.x - i.casa.x, dy = i.y - i.casa.y, d = Math.hypot(dx, dy);
-    if (d > i.casa.r) { i.rumbo = Math.atan2(-dy, -dx); i.x = i.casa.x + (dx / d) * i.casa.r; i.y = i.casa.y + (dy / d) * i.casa.r; }
+  for (const insecto of mundo.insectos) {
+    insecto.rumbo += (mundo.azar() - 0.5) * L.giroDelInsecto;
+    insecto.x += Math.cos(insecto.rumbo) * L.velocidadInsecto;
+    insecto.y += Math.sin(insecto.rumbo) * L.velocidadInsecto;
+    // si se sale de su casa, vuelve al borde y se da la vuelta hacia el centro
+    const casa = insecto.casa;
+    const desdeElCentroX = insecto.x - casa.x, desdeElCentroY = insecto.y - casa.y, lejos = Math.hypot(desdeElCentroX, desdeElCentroY);
+    if (lejos > casa.r) {
+      insecto.rumbo = Math.atan2(-desdeElCentroY, -desdeElCentroX);
+      insecto.x = casa.x + (desdeElCentroX / lejos) * casa.r;
+      insecto.y = casa.y + (desdeElCentroY / lejos) * casa.r;
+    }
   }
-  m.insectos = m.insectos.filter(i => !i.comido);
-  if (m.insectos.length) m.sinComidaDesde = m.t;
+  mundo.insectos = mundo.insectos.filter(insecto => !insecto.comido);      // los que se han comido las ranas desaparecen
+  if (mundo.insectos.length) mundo.sinComidaDesde = mundo.t;              // se recuerda el último minuto en que hubo comida
 }
 
 // ---------- una vez al día, a medianoche ----------
@@ -1846,13 +1941,23 @@ function anotarSiSeQuedaVacio(mundo) {
   mundo.anotar('El lugar se ha quedado sin ranas.' + (mundo.inmigracion ? ' Puede que llegue alguna de otro estanque.' : ''), 'vacio');
 }
 
-// Huella del estado: sirve para comprobar que dos ejecuciones son idénticas.
-function huella(m) {
-  let h = 2166136261 >>> 0;
-  const mezclar = v => { h ^= v | 0; h = Math.imul(h, 16777619) >>> 0; };
-  mezclar(m.t);
-  for (const r of m.ranas) { mezclar(r.id); mezclar(Math.round(r.x * 100)); mezclar(Math.round(r.y * 100)); mezclar(Math.round(r.perdida * 1e6)); }
-  return h.toString(16).padStart(8, '0');
+// ---------- comprobar que dos mundos son el mismo ----------
+// La huella resume el estado en ocho letras y cifras. Si dos mundos tienen la misma huella,
+// han llegado al mismo minuto con las mismas ranas en los mismos sitios y con la misma sed.
+function huella(mundo) {
+  let resumen = 2166136261 >>> 0;                    // el método se llama FNV-1a; estos dos números son los suyos
+  const mezclar = valor => {
+    resumen ^= valor | 0;
+    resumen = Math.imul(resumen, 16777619) >>> 0;
+  };
+  mezclar(mundo.t);
+  for (const rana of mundo.ranas) {
+    mezclar(rana.id);
+    mezclar(Math.round(rana.x * 100));
+    mezclar(Math.round(rana.y * 100));
+    mezclar(Math.round(rana.perdida * 1e6));
+  }
+  return resumen.toString(16).padStart(8, '0');
 }
 
 // ---- especies/todas.js ----
@@ -1945,9 +2050,9 @@ function hr(n){let h=Math.imul(n+11,2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246
 const GUIA=['Míralas un rato. El hambre las saca del agua a cazar insectos; la sed las devuelve. Fíjate en qué línea amarilla engorda.','Ahora quita el agua con su ×. Antes de hacerlo: ¿qué crees que harán?','Sin agua, mira qué hace cada una. Puedes devolvérsela con «+ agua»… o esperar.','Pon «1 s = 1 día» y deja pasar el año: la puesta, las crías creciendo, el verano secando charcas y el invierno.'];
 function lado(){
   const f=fecha(M.t),h=M.hechos,e=h.vuelveAgua||M.puestas.length||M.ranas.length>2?3:h.sinAgua?2:M.t>18*60?1:0;$('g-do').textContent=GUIA[e];
-  $('k-fecha').textContent=f.dia+' de '+MESES[f.mes]+' · año '+f.anio;const estacion=calor(f)>1?'verano':calor(f)<0.6?'invierno':f.mes<5?'primavera':'otoño';
+  $('k-fecha').textContent=f.dia+' de '+MESES[f.mes]+' · año '+f.anio;const estacion=estacionDe(f);
   const grados=M.clima?' · '+Math.round(M.temperatura)+' °C'+(M.temperatura<EP.tempActividad?' · hace frío: hibernan':''):'';
-  if(speed>=24)$('k-hora').textContent=estacion+grados+' · los días pasan deprisa';else $('k-hora').textContent=String(f.hora).padStart(2,'0')+':00 · '+(llueve(M)?'llueve · no pierden agua':esDeDia(f)?'de día · pierden más agua':'de noche · pierden menos agua')+' · '+(calor(f)>1?'verano':calor(f)<0.6?'invierno':f.mes<5?'primavera':'otoño')+grados;
+  if(speed>=24)$('k-hora').textContent=estacion+grados+' · los días pasan deprisa';else $('k-hora').textContent=String(f.hora).padStart(2,'0')+':00 · '+(llueve(M)?'llueve · no pierden agua':esDeDia(f)?'de día · pierden más agua':'de noche · pierden menos agua')+' · '+estacion+grados;
   const lista=M.ranas.slice(0,4);
   $('frogs').innerHTML=lista.map(r=>{const p=Math.round(r.perdida*100),ed=edad(M,r),tx=ed<1?Math.max(1,Math.round(ed*12))+' meses':Math.floor(ed)+' años',pe=r.pesos,bar=(n,v)=>'<span>'+n+'</span><div><i style="width:'+Math.min(100,v/3*100).toFixed(0)+'%"></i></div><span>'+v.toFixed(1).replace('.',',')+'</span>';
     return '<button class="f'+(r===elegida?' sel':'')+'" data-id="'+r.id+'"><h3><span>'+r.nombre+' '+(r.sexo==='h'?'♀':'♂')+'</span><small>'+tx+' · '+(r.madura?'adult'+(r.sexo==='h'?'a':'o'):'cría, '+Math.round(Math.min(1,ed/EP.madurez)*100)+' % crecida')+' · '+(r.arraigo>1?'caser':'viajer')+(r.sexo==='h'?'a':'o')+(r.forastera?' · de fuera':'')+'</small></h3>'+
@@ -2078,7 +2183,7 @@ function verdorDe(f) {
 function calcularLuz(f, deprisa) {
   if (deprisa) return { noche: 0, sx: 3, sy: 4 };          // con el tiempo deprisa, luz fija de mediodía: si no, parpadearía
   const hora = f.hora + ((INICIO + M.t) % 60) / 60;
-  const avance = entre01((hora - 7) / 14);                  // 0 al amanecer, 1 al anochecer
+  const avance = entre01((hora - L.amanece) / (L.anochece - L.amanece));      // 0 al amanecer, 1 al anochecer
   const largo = 3 + 8 * Math.abs(Math.cos(avance * Math.PI));   // sombras largas al amanecer y al atardecer
   return { noche: oscuridad(), sx: -Math.cos(avance * Math.PI) * largo, sy: 4 };
 }
@@ -2548,8 +2653,9 @@ function dibujar() {
   }
   if (deprisa) return;
   // el sol o la luna cruzan por arriba: así se ve pasar el día
-  const hora = f.hora + ((INICIO + M.t) % 60) / 60, esDia = hora >= 7 && hora < 21;
-  const paso = esDia ? (hora - 7) / 14 : ((hora - 21 + 24) % 24) / 10, ax = 50 + paso * (ANCHO - 100), ay = 58 - Math.sin(paso * Math.PI) * 30;
+  const hora = f.hora + ((INICIO + M.t) % 60) / 60, esDia = hora >= L.amanece && hora < L.anochece;
+  const horasDeDia = L.anochece - L.amanece;
+  const paso = esDia ? (hora - L.amanece) / horasDeDia : ((hora - L.anochece + 24) % 24) / (24 - horasDeDia), ax = 50 + paso * (ANCHO - 100), ay = 58 - Math.sin(paso * Math.PI) * 30;
   if (esDia) {
     const sol = g.createRadialGradient(ax, ay, 0, ax, ay, 26);
     sol.addColorStop(0, 'rgba(255,244,200,0.95)'); sol.addColorStop(0.32, 'rgba(255,214,92,0.9)'); sol.addColorStop(0.42, 'rgba(255,214,92,0.3)'); sol.addColorStop(1, 'rgba(255,214,92,0)');
