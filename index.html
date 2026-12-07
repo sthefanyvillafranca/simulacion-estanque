@@ -344,6 +344,8 @@ function alMotor(valor, unidad) {
 }
 
 const PARAMS_LUGAR = [
+  ['anchoDelMapa', 96, 'Ancho del lugar', 'supuesto', 'una elección: el tamaño de un grupo pequeño de charcas', 'm'],
+  ['altoDelMapa', 56, 'Alto del lugar', 'supuesto', '', 'm'],
   ['metrosPorUnidad', METROS_POR_UNIDAD, 'Metros que mide una unidad del mapa', 'supuesto', 'el lugar mide 96 × 56 m; así las charcas quedan a 27 y 53 m del estanque, dentro de lo que se mueve esta rana en época de cría (49 ± 41 m de media, estudio)'],
   ['mmPorDiaDeLluvia', 5.8, 'Lluvia media de un día lluvioso, en mm', 'estudio', 'enero en Madrid: 33 mm en 5,7 días; aplicarlo a todos los meses es un supuesto'],
   ['lluviaHoras', 4, 'Horas que dura la lluvia un día lluvioso, de media', 'supuesto', ''],
@@ -370,7 +372,7 @@ const PARAMS_LUGAR = [
 // Los mismos números, accesibles por nombre y ya en unidades del mapa: L.secaPorDia, L.llegaInsecto…
 const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], alMotor(p[1], p[5])]));
 
-const VERSION_MODELO = '0.8.0';
+const VERSION_MODELO = '0.8.1';
 
 // ---- motor/calendario.js ----
 // El tiempo del modelo. Un paso (tic) = 1 minuto simulado.
@@ -525,17 +527,18 @@ const CLAVES = {
     // agua del cuerpo
     'evapora', 'bebe', 'bebeLluvia', 'noche', 'bajoRoca', 'entrePlantas', 'letargo', 'umbralLetargo', 'torpe', 'letal',
     // energía
-    'ayuno', 'letargoEnergia', 'bocado', 'lengua', 'energiaPuesta', 'costePuesta',
+    'ayuno', 'letargoEnergia', 'bocado', 'lengua', 'energiaPuesta', 'costePuesta', 'energiaInicial', 'energiaAlNacer',
     // conducta: cuánto pesa cada cosa
     'pesoAguaBase', 'pesoAguaSed', 'pesoRefugioDia', 'pesoRefugioNoche', 'refugioSiHayAgua', 'pesoComer',
     'irsePorDiaSinAgua', 'irsePorDiaSinComida', 'hambreParaIrse', 'pesoIrseTope', 'pesoPasear', 'pesoPasearLluvia',
     'sedParaEntrar', 'arraigoMin', 'arraigoMax', 'pesoIrseSinSitio', 'probCambiarDeSitio',
+    'sedMaxima', 'pesoMinimo', 'dentroConSed', 'sitioMin', 'sitioMax', 'giroAlPasear', 'bienDentro',
     // invierno
-    'tempActividad', 'inviernoEnergia',
+    'tempActividad', 'inviernoEnergia', 'pesoInvernar',
     // miedo
-    'distanciaHuida', 'pesoHuir', 'minutosEscondida',
+    'distanciaHuida', 'pesoHuir', 'minutosEscondida', 'frenoEscondida',
     // movimiento
-    'velocidad', 'agilidad', 'saltoCiclo', 'saltoActivo', 'saltoImpulso', 'saltoFuerza', 'frenoAlDescansar', 'velocidadParaGirar', 'giroPorMinuto',
+    'velocidad', 'agilidad', 'distanciaDeFrenado', 'rendimientoMinimo', 'saltoCiclo', 'saltoActivo', 'saltoImpulso', 'saltoFuerza', 'frenoAlDescansar', 'velocidadParaGirar', 'giroPorMinuto',
     // ciclo de vida
     'puestaDesde', 'puestaHasta', 'probPuesta', 'perdidaMaxPuesta', 'huevos', 'eclosion', 'larva',
     'madurez', 'vejez', 'probMorirDeVieja', 'orillaParaCriar', 'criasMin', 'criasMax', 'radioPorAdulto',
@@ -603,6 +606,8 @@ const RANA_COMUN = definirEspecie({
       ['bocado', 0.008, 'Energía que le da un insecto (1 = reservas llenas)', 'supuesto', 'ajustado para que necesite algo más de un insecto al día'],
       ['lengua', 2.6, 'Distancia a la que atrapa un insecto en un minuto: acercarse a saltos y lanzar la lengua', 'supuesto', 'una rana adulta mide hasta 8 cm (estudio): la lengua sola no llega tan lejos; el resto es el acercamiento', 'm'],
       ['energiaPuesta', 0.5, 'Energía mínima de la hembra para hacer la puesta', 'supuesto', ''],
+      ['energiaInicial', 0.7, 'Energía con que empieza una rana que entra ya crecida, como Adán y Eva', 'supuesto', ''],
+      ['energiaAlNacer', 0.5, 'Energía con que sale del agua una cría', 'supuesto', ''],
       ['costePuesta', 0.3, 'Energía que le cuesta la puesta a la hembra', 'supuesto', 'producir huevos es costoso'],
     ] },
     { titulo: 'La conducta: cuánto le pesa cada cosa', parametros: [
@@ -621,17 +626,26 @@ const RANA_COMUN = definirEspecie({
       ['pesoPasearLluvia', 0.8, 'Cuánto le tira pasear cuando llueve', 'supuesto', ''],
       ['pesoIrseSinSitio', 1.5, 'Cuánto le tira irse a la recién adulta que no cabe', 'supuesto', ''],
       ['probCambiarDeSitio', 0.0015, 'Probabilidad, cada minuto, de cambiar de sitio preferido en la orilla', 'supuesto', 'de media, una vez cada 11 horas'],
+      ['sedMaxima', 1.5, 'Tope de la sed al calcular los pesos (1 = en el umbral en que se mueve peor)', 'supuesto', ''],
+      ['pesoMinimo', 0.05, 'Un peso menor que este no llega a mover a la rana hacia el refugio ni hacia la comida', 'supuesto', ''],
+      ['dentroConSed', 0.4, 'Con sed se mete en la charca hasta esta fracción de la distancia de su sitio', 'supuesto', 'sin sed se queda en su sitio de la orilla'],
+      ['sitioMin', 0.5, 'Su sitio preferido está como poco a esta distancia del centro de la charca, en radios', 'supuesto', ''],
+      ['sitioMax', 1.6, 'Y como mucho a esta', 'supuesto', 'más de 1 es fuera del agua, en la orilla'],
+      ['giroAlPasear', 0.7, 'Cuánto puede cambiar de rumbo cada minuto al pasear, en radianes', 'supuesto', ''],
+      ['bienDentro', 0.5, 'Para hibernar o enterrarse tiene que estar a menos de esta fracción del radio, contando desde el centro', 'supuesto', ''],
       ['arraigoMin', 0.4, 'Temperamento más viajero posible (se sortea al nacer)', 'supuesto', ''],
       ['arraigoMax', 1.6, 'Temperamento más casero posible (se sortea al nacer)', 'supuesto', ''],
     ] },
     { titulo: 'El invierno', parametros: [
       ['tempActividad', 10, 'Temperatura por debajo de la cual hiberna, en °C', 'estudio', 'sale del letargo cuando el agua llega a 10 °C; aquí se usa la temperatura media del aire, que es un supuesto'],
       ['inviernoEnergia', 0.15, 'Hibernando gasta esta fracción de energía', 'supuesto', ''],
+      ['pesoInvernar', 3, 'Cuánto le tira buscar dónde pasar el invierno', 'supuesto', ''],
     ] },
     { titulo: 'El miedo', parametros: [
       ['distanciaHuida', 8, 'Distancia a la que huye de un depredador', 'supuesto', 'no huye en cuanto lo ve, espera a tenerlo cerca (estudio); la distancia es un supuesto', 'm'],
       ['pesoHuir', 5, 'Cuánto le tira huir cuando tiene cerca a un depredador', 'supuesto', ''],
       ['minutosEscondida', 90, 'Minutos que pasa enterrada en el fango después de huir', 'supuesto', ''],
+      ['frenoEscondida', 0.5, 'Al enterrarse conserva esta fracción de su velocidad cada minuto', 'supuesto', 'se para enseguida'],
     ] },
     { titulo: 'Llegar de otro estanque', parametros: [
       ['probHembraForastera', 0.5, 'Probabilidad de que una rana que llega de fuera sea hembra', 'supuesto', 'en los anfibios no hay una regla general: según la especie se dispersan más las hembras, más los machos o igual; para esta especie no hay dato'],
@@ -643,6 +657,8 @@ const RANA_COMUN = definirEspecie({
     { titulo: 'El movimiento', parametros: [
       ['velocidad', 0.17, 'Velocidad de viaje, contando las pausas', 'supuesto', 'no es la de un salto, que dura menos de un segundo: es lo que avanza de media', 'm/min'],
       ['agilidad', 0.009, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', '', 'm/min²'],
+      ['distanciaDeFrenado', 5, 'Distancia a su destino a la que empieza a frenar', 'supuesto', '', 'm'],
+      ['rendimientoMinimo', 0.15, 'Lo más despacio que llega a moverse por la sed, respecto a lo normal', 'supuesto', 'justo antes de morir'],
       ['saltoCiclo', 70, 'Minutos que dura un ciclo de salto y descanso', 'supuesto', ''],
       ['saltoActivo', 24, 'Minutos de cada ciclo en los que se mueve', 'supuesto', ''],
       ['saltoImpulso', 1.9, 'Cuánto más rápido va mientras salta', 'supuesto', ''],
@@ -704,260 +720,391 @@ const CULEBRA_VIPERINA = definirEspecie({
 });
 
 // ---- motor/rana.js ----
-// Un animal, un minuto: balance de agua → energía → pesos → fuerzas.
-// Todos los números salen de la ficha de su especie (r.especie.p).
+// Una rana, un minuto: balance de agua → energía → pesos → fuerzas.
+// Todos los números salen de la ficha de su especie (rana.especie.p).
 
-// El mapa, en unidades del motor. Con la escala de lugar.js (1 unidad = 10 cm) son 96 × 56 m.
-const ANCHO = 960;
-const ALTO = 560;
+// El tamaño del mapa, en unidades del motor (960 × 560: con la escala, 96 × 56 m).
+const ANCHO = L.anchoDelMapa;
+const ALTO = L.altoDelMapa;
 
-function balanceDeAgua(m, r, f) {
-  const E = r.especie.p;
-  // ¿está dentro de algún estanque?
-  r.enAgua = m.cosas.some(e => e.tipo === 'agua' && Math.hypot(e.x - r.x, e.y - r.y) < e.r);
-  if (r.enAgua) { r.perdida = Math.max(0, r.perdida - E.bebe); return; }
+// Una vuelta entera, en radianes. Es 2π redondeado; se deja así para que los mundos ya creados no cambien.
+const UNA_VUELTA = 6.283;
+
+const distancia = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const estaDentroDe = (rana, cosa) => Math.hypot(cosa.x - rana.x, cosa.y - rana.y) < cosa.r;
+
+// ---------- el agua del cuerpo ----------
+// Dentro del agua o bajo la lluvia recupera; fuera, pierde por la piel.
+function balanceDeAgua(mundo, rana, fechaYHora) {
+  const ficha = rana.especie.p;
+  // dónde está ahora mismo. Se mira siempre, también en el agua o lloviendo: si no, se quedaría con lo de antes
+  rana.enAgua = mundo.cosas.some(cosa => cosa.tipo === 'agua' && estaDentroDe(rana, cosa));
+  rana.cobijo = cobijoDe(mundo, rana);
+  if (rana.enAgua) {
+    rana.perdida = Math.max(0, rana.perdida - ficha.bebe);
+    return;
+  }
   // bajo la lluvia no pierde agua: la recupera despacio por la piel
-  if (llueve(m)) { r.perdida = Math.max(0, r.perdida - E.bebeLluvia); return; }
+  if (llueve(mundo)) {
+    rana.perdida = Math.max(0, rana.perdida - ficha.bebeLluvia);
+    return;
+  }
   // fuera del agua pierde por la piel: menos de noche, a cubierto o aletargada
-  let ritmo = E.evapora * calor(f) * (esDeDia(f) ? 1 : E.noche);
-  r.cobijo = null;
-  for (const e of m.cosas) {
-    if (Math.hypot(e.x - r.x, e.y - r.y) >= e.r) continue;
-    if (e.tipo === 'rocas') r.cobijo = 'rocas';
-    else if (e.tipo === 'plantas' && !r.cobijo) r.cobijo = 'plantas';
-  }
-  if (r.cobijo === 'rocas') ritmo *= E.bajoRoca;
-  if (r.cobijo === 'plantas') ritmo *= E.entrePlantas;
-  if (r.estado === 'aletargada' || r.estado === 'invernando') ritmo *= E.letargo;
-  r.perdida += ritmo;
-  if (r.perdida > r.perdidaMax) r.perdidaMax = r.perdida;
+  let ritmo = ficha.evapora * calor(fechaYHora) * (esDeDia(fechaYHora) ? 1 : ficha.noche);
+  if (rana.cobijo === 'rocas') ritmo *= ficha.bajoRoca;
+  if (rana.cobijo === 'plantas') ritmo *= ficha.entrePlantas;
+  const duerme = rana.estado === 'aletargada' || rana.estado === 'invernando';
+  if (duerme) ritmo *= ficha.letargo;
+  rana.perdida += ritmo;
+  if (rana.perdida > rana.perdidaMax) rana.perdidaMax = rana.perdida;      // se recuerda la mayor pérdida que ha tenido
 }
 
+// Bajo qué está: 'rocas', 'plantas' o nada (null). Si está bajo las dos cosas, mandan las rocas.
+function cobijoDe(mundo, rana) {
+  let cobijo = null;
+  for (const cosa of mundo.cosas) {
+    if (!estaDentroDe(rana, cosa)) continue;
+    if (cosa.tipo === 'rocas') cobijo = 'rocas';
+    else if (cosa.tipo === 'plantas' && !cobijo) cobijo = 'plantas';
+  }
+  return cobijo;
+}
+
+// ---------- la energía ----------
 // Vivir gasta energía: la rana la repone comiendo insectos.
-function gastarEnergia(m, r) {
-  const E = r.especie.p;
-  const ritmo = 1 / (E.ayuno * MIN_DIA);            // reservas llenas ÷ días de ayuno
-  r.energia -= ritmo * (r.estado === 'aletargada' ? E.letargoEnergia : r.estado === 'invernando' ? E.inviernoEnergia : 1);
+function gastarEnergia(mundo, rana) {
+  const ficha = rana.especie.p;
+  const gastoPorMinuto = 1 / (ficha.ayuno * MIN_DIA);            // reservas llenas ÷ minutos que aguanta sin comer
+  const ahorro = rana.estado === 'aletargada' ? ficha.letargoEnergia : rana.estado === 'invernando' ? ficha.inviernoEnergia : 1;
+  rana.energia -= gastoPorMinuto * ahorro;
 }
 
-// ¿Hay cerca un depredador despierto que coma animales como este?
-function peligroCerca(m, r) {
-  let peor = null, d = r.especie.p.distanciaHuida;
-  for (const c of m.depredadores) {
-    if (!c.acecha || !c.especie.presas.includes(r.especie.id)) continue;
-    const q = Math.hypot(c.x - r.x, c.y - r.y);
-    if (q < d) { d = q; peor = c; }
+// ---------- el miedo ----------
+// ¿Hay cerca un depredador despierto que coma animales como este? Devuelve el más cercano, o null.
+function peligroCerca(mundo, rana) {
+  let masCercano = null, distanciaMinima = rana.especie.p.distanciaHuida;
+  for (const depredador of mundo.depredadores) {
+    const leCome = depredador.especie.presas.includes(rana.especie.id);
+    if (!depredador.acecha || !leCome) continue;
+    const aCuanto = distancia(depredador, rana);
+    if (aCuanto < distanciaMinima) {
+      distanciaMinima = aCuanto;
+      masCercano = depredador;
+    }
   }
-  return peor;
+  return masCercano;
 }
 
 // A salvo de un depredador: aletargada, enterrada en el fango o metida entre las rocas.
-function aSalvo(m, r) {
-  if (r.estado !== 'activa' || m.t < r.escondidaHasta) return true;
-  return m.cosas.some(e => e.tipo === 'rocas' && Math.hypot(e.x - r.x, e.y - r.y) < e.r);
+function aSalvo(mundo, rana) {
+  const escondida = mundo.t < rana.escondidaHasta;
+  if (rana.estado !== 'activa' || escondida) return true;
+  return mundo.cosas.some(cosa => cosa.tipo === 'rocas' && estaDentroDe(rana, cosa));
 }
 
-function calcularPesos(m, r, f) {
-  const E = r.especie.p;
-  r.peligro = peligroCerca(m, r);
+// ---------- lo que quiere: los pesos ----------
+// Cuánto le tira cada cosa ahora mismo, según su sed, su hambre, la hora y lo que hay en el lugar.
+function calcularPesos(mundo, rana, fechaYHora) {
+  const ficha = rana.especie.p;
+  rana.peligro = peligroCerca(mundo, rana);
   // la sed va de 0 (hidratada) a 1 (en el umbral en que empieza a moverse peor)
-  const sed = Math.min(1.5, r.perdida / E.torpe);
-  const hayAgua = m.cosas.some(e => e.tipo === 'agua');
-  const hayRefugio = m.cosas.some(e => e.tipo === 'rocas' || e.tipo === 'plantas');
-  const diasSinAgua = hayAgua ? 0 : (m.t - m.sinAguaDesde) / MIN_DIA;
+  const sed = Math.min(ficha.sedMaxima, rana.perdida / ficha.torpe);
   // el hambre va de 0 (reservas llenas) a 1 (vacías)
-  const hambre = 1 - r.energia;
-  const hayComida = m.insectos.length > 0;
-  const diasSinComida = hayComida ? 0 : (m.t - m.sinComidaDesde) / MIN_DIA;
+  const hambre = 1 - rana.energia;
+  const hayAgua = mundo.cosas.some(cosa => cosa.tipo === 'agua');
+  const hayRefugio = mundo.cosas.some(cosa => cosa.tipo === 'rocas' || cosa.tipo === 'plantas');
+  const hayComida = mundo.insectos.length > 0;
+  const diasSinAgua = hayAgua ? 0 : (mundo.t - mundo.sinAguaDesde) / MIN_DIA;
+  const diasSinComida = hayComida ? 0 : (mundo.t - mundo.sinComidaDesde) / MIN_DIA;
   // de noche o lloviendo es cuando menos agua se pierde: buen momento para viajar
-  const buenMomento = !esDeDia(f) || llueve(m);
-  r.pesos = {
+  const buenMomentoParaViajar = !esDeDia(fechaYHora) || llueve(mundo);
+
+  // irse por falta de agua: más cuantos más días sin ella (las caseras tardan más en decidirse que las viajeras)
+  const irsePorAgua = !hayAgua && buenMomentoParaViajar
+    ? Math.min(ficha.pesoIrseTope, (diasSinAgua * ficha.irsePorDiaSinAgua) / rana.arraigo) : 0;
+  // irse por falta de comida: solo si lleva días sin nada que comer y ya tiene hambre
+  const irsePorComida = !hayComida && buenMomentoParaViajar && hambre > ficha.hambreParaIrse
+    ? Math.min(ficha.pesoIrseTope, (diasSinComida * ficha.irsePorDiaSinComida) / rana.arraigo) : 0;
+  const pesoRefugioAhora = esDeDia(fechaYHora) ? ficha.pesoRefugioDia : ficha.pesoRefugioNoche;
+
+  rana.pesos = {
     // el agua siempre le tira un poco; con sed, mucho
-    agua: hayAgua ? E.pesoAguaBase + sed * E.pesoAguaSed : 0,
+    agua: hayAgua ? ficha.pesoAguaBase + sed * ficha.pesoAguaSed : 0,
     // el refugio tira cuando hay sed y más de día; casi nada si hay agua
-    refugio: hayRefugio ? sed * (esDeDia(f) ? E.pesoRefugioDia : E.pesoRefugioNoche) * (hayAgua ? E.refugioSiHayAgua : 1) : 0,
-    // irse a buscar otra charca: solo de noche, y más cuantos más días sin agua
-    // (las ranas caseras tardan más en decidirse que las viajeras)
-    irse: Math.max(
-      !hayAgua && buenMomento ? Math.min(E.pesoIrseTope, (diasSinAgua * E.irsePorDiaSinAgua) / r.arraigo) : 0,
-      // también se va si lleva días sin nada que comer y ya tiene hambre
-      !hayComida && buenMomento && hambre > E.hambreParaIrse ? Math.min(E.pesoIrseTope, (diasSinComida * E.irsePorDiaSinComida) / r.arraigo) : 0,
-    ),
-    // comer: poco con las reservas llenas, mucho cuando se vacían.
-    // La sed le quita las ganas: primero beber, luego cazar
-    comer: hayComida ? hambre * hambre * E.pesoComer * Math.max(0, 1 - sed) : 0,
+    refugio: hayRefugio ? sed * pesoRefugioAhora * (hayAgua ? ficha.refugioSiHayAgua : 1) : 0,
+    irse: Math.max(irsePorAgua, irsePorComida),
+    // comer: poco con las reservas llenas, mucho cuando se vacían. La sed le quita las ganas: primero beber, luego cazar
+    comer: hayComida ? hambre * hambre * ficha.pesoComer * Math.max(0, 1 - sed) : 0,
     // con lluvia se anima a moverse más
-    pasear: llueve(m) ? E.pesoPasearLluvia : E.pesoPasear,
+    pasear: llueve(mundo) ? ficha.pesoPasearLluvia : ficha.pesoPasear,
     // huir: nada si no hay peligro, y más que cualquier otra cosa si lo hay
-    huir: r.peligro ? E.pesoHuir : 0,
+    huir: rana.peligro ? ficha.pesoHuir : 0,
   };
 }
 
-function decidir(m, r, f) {
-  const E = r.especie.p;
-  calcularPesos(m, r, f);
-  const hayAgua = m.cosas.some(e => e.tipo === 'agua');
-  r.tira = [];
+// ---------- lo que hace: de los pesos a las fuerzas ----------
+// Primero, cuatro situaciones que mandan sobre todo lo demás, en este orden:
+// el invierno, el letargo, estar escondida y huir. Si no se da ninguna, cada peso se convierte en una fuerza.
+function decidir(mundo, rana, fechaYHora) {
+  calcularPesos(mundo, rana, fechaYHora);
+  const hayAgua = mundo.cosas.some(cosa => cosa.tipo === 'agua');
+  rana.tira = [];                                  // hacia dónde tira cada cosa: lo usa la pantalla para dibujar los hilos
 
-  // invierno: por debajo de su temperatura de actividad, hiberna
-  const frio = m.temperatura < E.tempActividad;
-  if (r.estado === 'invernando') {
-    if (frio) { r.hace = 'hibernando'; return; }
-    r.estado = 'activa';
-    if (m.inviernoAnunciado !== 'fin' + f.anio) { m.inviernoAnunciado = 'fin' + f.anio; m.anotar('Vuelve el calor: las ranas despiertan de la hibernación.', 'invierno', r.x, r.y); }
-  }
-  if (frio && r.estado === 'activa') {
-    // busca dónde pasarlo: el fondo del agua o, si no hay, un refugio
-    const sitio = masCercana(m, r, 'agua') || masCercana(m, r, 'rocas') || masCercana(m, r, 'plantas');
-    if (sitio) {
-      r.hace = 'buscar dónde pasar el invierno';
-      buscar(r, sitio.x, sitio.y, 3); r.tira.push([sitio.x, sitio.y, 3]);
-      if (Math.hypot(sitio.x - r.x, sitio.y - r.y) < sitio.r * 0.5) {
-        r.estado = 'invernando'; r.vx = r.vy = 0;
-        if (m.inviernoAnunciado !== 'ini' + f.anio) { m.inviernoAnunciado = 'ini' + f.anio; m.anotar('Llega el frío: las ranas se entierran para pasar el invierno.', 'invierno', r.x, r.y); }
-      }
-      return;
+  if (pasaElInvierno(mundo, rana, fechaYHora)) return;
+  if (estaAletargada(mundo, rana, hayAgua)) return;
+  if (sigueEscondida(mundo, rana)) return;
+  if (huye(mundo, rana)) return;
+
+  const refugio = irHaciaLoQueQuiere(mundo, rana);
+  rana.hace = loQueMasLeTira(rana, refugio);
+}
+
+// Tira de la rana hacia un punto con un peso, y lo deja apuntado para dibujar el hilo.
+function tirarHacia(rana, x, y, peso) {
+  buscar(rana, x, y, peso);
+  rana.tira.push([x, y, peso]);
+}
+
+// Por debajo de su temperatura de actividad, hiberna. Devuelve true si el invierno decide por ella.
+function pasaElInvierno(mundo, rana, fechaYHora) {
+  const ficha = rana.especie.p;
+  const haceFrio = mundo.temperatura < ficha.tempActividad;
+  if (rana.estado === 'invernando') {
+    if (haceFrio) {
+      rana.hace = 'hibernando';
+      return true;
+    }
+    rana.estado = 'activa';                          // vuelve el calor: despierta, y sigue decidiendo como siempre
+    const aviso = 'fin' + fechaYHora.anio;
+    if (mundo.inviernoAnunciado !== aviso) {         // se anota una vez por año, no una por rana
+      mundo.inviernoAnunciado = aviso;
+      mundo.anotar('Vuelve el calor: las ranas despiertan de la hibernación.', 'invierno', rana.x, rana.y);
     }
   }
+  if (!haceFrio || rana.estado !== 'activa') return false;
 
-  // aletargada: no se mueve. Despierta cuando vuelve a haber agua
-  if (r.estado === 'aletargada') {
-    if (hayAgua) { r.estado = 'activa'; m.anotar(r.nombre + ' despertó: vuelve a haber agua.', 'letargo', r.x, r.y); }
-    else { r.hace = 'aletargada, esperando agua'; return; }
-  }
-  // sin agua, con sed y ya a cubierto: se aletarga
-  if (!hayAgua && r.cobijo && r.perdida > E.umbralLetargo) {
-    r.estado = 'aletargada'; r.vx = r.vy = 0; r.letargos++;
-    m.anotar(r.nombre + ' se aletargó bajo ' + (r.cobijo === 'rocas' ? 'las rocas' : 'las plantas') + ' para gastar menos agua.', 'letargo', r.x, r.y);
-    return;
-  }
-
-  // enterrada en el fango: no se mueve hasta que se le pasa el susto
-  if (m.t < r.escondidaHasta) { r.hace = 'escondida en el fango'; r.vx *= 0.5; r.vy *= 0.5; return; }
-  // con un depredador cerca solo huye: al agua si la hay, y si no, lejos de él
-  if (r.pesos.huir > 0) {
-    const charca = masCercana(m, r, 'agua');
-    r.hace = 'huir de la culebra';
-    if (charca) {
-      buscar(r, charca.x, charca.y, r.pesos.huir); r.tira.push([charca.x, charca.y, r.pesos.huir]);
-      if (Math.hypot(charca.x - r.x, charca.y - r.y) < charca.r * 0.5) {
-        r.escondidaHasta = m.t + E.minutosEscondida;       // llegó al fondo: se entierra
-        m.avisar('escondite', r.x, r.y);
-      }
-    } else {
-      const x = r.x + (r.x - r.peligro.x), y = r.y + (r.y - r.peligro.y);
-      buscar(r, x, y, r.pesos.huir); r.tira.push([x, y, r.pesos.huir]);
+  // busca dónde pasarlo: el fondo del agua o, si no hay, un refugio
+  const sitio = masCercana(mundo, rana, 'agua') || masCercana(mundo, rana, 'rocas') || masCercana(mundo, rana, 'plantas');
+  if (!sitio) return false;
+  rana.hace = 'buscar dónde pasar el invierno';
+  tirarHacia(rana, sitio.x, sitio.y, ficha.pesoInvernar);
+  const haLlegado = distancia(sitio, rana) < sitio.r * ficha.bienDentro;
+  if (haLlegado) {
+    rana.estado = 'invernando';
+    rana.vx = rana.vy = 0;
+    const aviso = 'ini' + fechaYHora.anio;
+    if (mundo.inviernoAnunciado !== aviso) {
+      mundo.inviernoAnunciado = aviso;
+      mundo.anotar('Llega el frío: las ranas se entierran para pasar el invierno.', 'invierno', rana.x, rana.y);
     }
-    return;
   }
+  return true;
+}
 
-  // cada peso se convierte en una fuerza hacia su destino
-  const agua = masCercana(m, r, 'agua');
-  if (agua && r.pesos.agua > 0) {
+// El letargo de la sequía. Devuelve true si la rana está (o acaba de quedar) aletargada.
+function estaAletargada(mundo, rana, hayAgua) {
+  const ficha = rana.especie.p;
+  if (rana.estado === 'aletargada') {
+    if (!hayAgua) {
+      rana.hace = 'aletargada, esperando agua';
+      return true;
+    }
+    rana.estado = 'activa';                          // vuelve a haber agua: despierta
+    mundo.anotar(rana.nombre + ' despertó: vuelve a haber agua.', 'letargo', rana.x, rana.y);
+  }
+  // sin agua, ya a cubierto y con bastante sed: se aletarga
+  const seAletarga = !hayAgua && rana.cobijo && rana.perdida > ficha.umbralLetargo;
+  if (!seAletarga) return false;
+  rana.estado = 'aletargada';
+  rana.vx = rana.vy = 0;
+  rana.letargos++;
+  mundo.anotar(rana.nombre + ' se aletargó bajo ' + (rana.cobijo === 'rocas' ? 'las rocas' : 'las plantas') + ' para gastar menos agua.', 'letargo', rana.x, rana.y);
+  return true;
+}
+
+// Enterrada en el fango: no se mueve hasta que se le pasa el susto.
+function sigueEscondida(mundo, rana) {
+  if (mundo.t >= rana.escondidaHasta) return false;
+  const ficha = rana.especie.p;
+  rana.hace = 'escondida en el fango';
+  rana.vx *= ficha.frenoEscondida;
+  rana.vy *= ficha.frenoEscondida;
+  return true;
+}
+
+// Con un depredador cerca solo huye: al agua si la hay, y si no, lejos de él.
+function huye(mundo, rana) {
+  if (!(rana.pesos.huir > 0)) return false;
+  const ficha = rana.especie.p;
+  rana.hace = 'huir de la culebra';
+  const charca = masCercana(mundo, rana, 'agua');
+  if (charca) {
+    tirarHacia(rana, charca.x, charca.y, rana.pesos.huir);
+    const haLlegadoAlFondo = distancia(charca, rana) < charca.r * ficha.bienDentro;
+    if (haLlegadoAlFondo) {
+      rana.escondidaHasta = mundo.t + ficha.minutosEscondida;      // se entierra en el fango
+      mundo.avisar('escondite', rana.x, rana.y);
+    }
+  } else {
+    // el punto que queda justo al otro lado, a la misma distancia que el depredador
+    const x = rana.x + (rana.x - rana.peligro.x), y = rana.y + (rana.y - rana.peligro.y);
+    tirarHacia(rana, x, y, rana.pesos.huir);
+  }
+  return true;
+}
+
+// Lo normal: cada peso se convierte en una fuerza hacia su destino, y todas se suman.
+// Devuelve el refugio hacia el que tira, si hay alguno (hace falta para contar qué quiere).
+function irHaciaLoQueQuiere(mundo, rana) {
+  const ficha = rana.especie.p, pesos = rana.pesos;
+
+  const agua = masCercana(mundo, rana, 'agua');
+  if (agua && pesos.agua > 0) {
     // sin sed se queda en su sitio de la orilla; con sed se mete dentro
-    const k = r.perdida > E.sedParaEntrar ? 0.4 : 1;
-    const x = agua.x + r.sitio[0] * agua.r * k, y = agua.y + r.sitio[1] * agua.r * k;
-    buscar(r, x, y, r.pesos.agua); r.tira.push([x, y, r.pesos.agua]);
+    const cuantoSeMete = rana.perdida > ficha.sedParaEntrar ? ficha.dentroConSed : 1;
+    tirarHacia(rana, agua.x + rana.sitio[0] * agua.r * cuantoSeMete, agua.y + rana.sitio[1] * agua.r * cuantoSeMete, pesos.agua);
   }
-  const refugio = masCercana(m, r, 'rocas') || masCercana(m, r, 'plantas');
-  if (refugio && r.pesos.refugio > 0.05) {
-    buscar(r, refugio.x, refugio.y, r.pesos.refugio); r.tira.push([refugio.x, refugio.y, r.pesos.refugio]);
+
+  // refugio: las rocas más cercanas; si no hay rocas, las plantas
+  const refugio = masCercana(mundo, rana, 'rocas') || masCercana(mundo, rana, 'plantas');
+  if (refugio && pesos.refugio > ficha.pesoMinimo) tirarHacia(rana, refugio.x, refugio.y, pesos.refugio);
+
+  // con hambre va a por el insecto más cercano; si lo tiene a su alcance, se lo come
+  const presa = insectoMasCercano(mundo, rana);
+  if (presa && pesos.comer > ficha.pesoMinimo) {
+    tirarHacia(rana, presa.x, presa.y, pesos.comer);
+    if (distancia(presa, rana) < ficha.lengua) comer(mundo, rana, presa);
   }
-  // con hambre va a por el insecto más cercano; si lo tiene a tiro de lengua, se lo come
-  const presa = insectoMasCercano(m, r);
-  if (presa && r.pesos.comer > 0.05) {
-    buscar(r, presa.x, presa.y, r.pesos.comer); r.tira.push([presa.x, presa.y, r.pesos.comer]);
-    if (Math.hypot(presa.x - r.x, presa.y - r.y) < E.lengua) {
-      presa.comido = true;
-      m.avisar('bocado', r.x, r.y);
-      r.energia = Math.min(1, r.energia + E.bocado);
-      r.comidas++;
+
+  if (pesos.irse > 0) {
+    const bordeX = rana.x < ANCHO / 2 ? -L.destinoAlIrse : ANCHO + L.destinoAlIrse;      // el borde que le queda más cerca
+    tirarHacia(rana, bordeX, rana.y, pesos.irse);
+  }
+
+  deambular(mundo, rana, pesos.pasear);
+  return refugio;
+}
+
+function comer(mundo, rana, insecto) {
+  insecto.comido = true;
+  mundo.avisar('bocado', rana.x, rana.y);
+  rana.energia = Math.min(1, rana.energia + rana.especie.p.bocado);
+  rana.comidas++;
+}
+
+// Lo que más pesa es lo que «quiere» ahora: es el texto que se lee en su tarjeta.
+function loQueMasLeTira(rana, refugio) {
+  const pesos = rana.pesos;
+  const mayor = Object.keys(pesos).reduce((a, b) => (pesos[b] > pesos[a] ? b : a));
+  if (mayor === 'agua') return rana.enAgua ? 'está en el agua' : 'volver al agua';
+  if (mayor === 'refugio') return refugio ? 'ponerse a cubierto' : 'busca sombra y no hay';
+  if (mayor === 'irse') return 'irse a buscar otra charca';
+  if (mayor === 'comer') return 'cazar un insecto';
+  return 'pasear';
+}
+
+// ---------- las fuerzas ----------
+// Son las de The Nature of Code: fuerza = lo que quiero − lo que llevo.
+
+// Cuánto rinde según la sed: hasta el umbral se mueve normal; después cae deprisa hasta un mínimo.
+function rendimiento(rana) {
+  const ficha = rana.especie.p;
+  if (rana.perdida < ficha.torpe) return 1;
+  const caminoHastaMorir = (rana.perdida - ficha.torpe) / (ficha.letal - ficha.torpe);      // 0 en el umbral, 1 al morir
+  return Math.max(ficha.rendimientoMinimo, 1 - caminoHastaMorir * (1 - ficha.rendimientoMinimo));
+}
+
+const velocidadMaxima = rana => rana.especie.p.velocidad * rendimiento(rana);
+
+// Ir hacia un punto: quiere ir a su velocidad máxima, y frena al acercarse.
+function buscar(rana, x, y, peso) {
+  const ficha = rana.especie.p, tope = velocidadMaxima(rana);
+  const haciaX = x - rana.x, haciaY = y - rana.y, lejos = Math.hypot(haciaX, haciaY) || 1;
+  const rapidez = lejos < ficha.distanciaDeFrenado ? (tope * lejos) / ficha.distanciaDeFrenado : tope;
+  const quieroX = (haciaX / lejos) * rapidez, quieroY = (haciaY / lejos) * rapidez;
+  empujar(rana, quieroX - rana.vx, quieroY - rana.vy, peso);
+}
+
+// Pasear sin rumbo: el rumbo cambia un poco cada minuto, al azar.
+function deambular(mundo, rana, peso) {
+  rana.rumbo += (mundo.azar() - 0.5) * rana.especie.p.giroAlPasear;
+  const tope = velocidadMaxima(rana);
+  empujar(rana, Math.cos(rana.rumbo) * tope - rana.vx, Math.sin(rana.rumbo) * tope - rana.vy, peso);
+}
+
+// Suma una fuerza a la aceleración de la rana. La fuerza tiene un tope (agilidad): no puede girar en seco.
+function empujar(rana, fuerzaX, fuerzaY, peso) {
+  const fuerza = Math.hypot(fuerzaX, fuerzaY), tope = rana.especie.p.agilidad;
+  if (fuerza > tope) {
+    fuerzaX *= tope / fuerza;
+    fuerzaY *= tope / fuerza;
+  }
+  rana.ax += fuerzaX * peso;
+  rana.ay += fuerzaY * peso;
+}
+
+// ---------- buscar en el lugar ----------
+function insectoMasCercano(mundo, rana) {
+  let masCercano = null, distanciaMinima = 1e9;
+  for (const insecto of mundo.insectos) {
+    if (insecto.comido) continue;
+    const aCuanto = distancia(insecto, rana);
+    if (aCuanto < distanciaMinima) {
+      distanciaMinima = aCuanto;
+      masCercano = insecto;
     }
   }
-  if (r.pesos.irse > 0) {
-    const bx = r.x < ANCHO / 2 ? -60 : ANCHO + 60;
-    buscar(r, bx, r.y, r.pesos.irse); r.tira.push([bx, r.y, r.pesos.irse]);
+  return masCercano;
+}
+
+// La cosa de ese tipo ('agua', 'rocas', 'plantas') cuyo borde le queda más cerca.
+function masCercana(mundo, animal, tipo) {
+  let masCercana = null, distanciaMinima = 1e9;
+  for (const cosa of mundo.cosas) {
+    if (cosa.tipo !== tipo) continue;
+    const alBorde = distancia(cosa, animal) - cosa.r;
+    if (alBorde < distanciaMinima) {
+      distanciaMinima = alBorde;
+      masCercana = cosa;
+    }
   }
-  deambular(m, r, r.pesos.pasear);
-
-  // lo que más pesa es lo que "quiere" ahora
-  const mayor = Object.keys(r.pesos).reduce((a, b) => (r.pesos[b] > r.pesos[a] ? b : a));
-  r.hace = mayor === 'agua' ? (r.enAgua ? 'está en el agua' : 'volver al agua')
-    : mayor === 'refugio' ? (refugio ? 'ponerse a cubierto' : 'busca sombra y no hay')
-    : mayor === 'irse' ? 'irse a buscar otra charca'
-    : mayor === 'comer' ? 'cazar un insecto' : 'pasear';
+  return masCercana;
 }
 
-// Las fuerzas son las de The Nature of Code: lo que quiero − lo que llevo.
-function rendimiento(r) {
-  // hasta el umbral se mueve normal; después cae deprisa
-  const E = r.especie.p;
-  return r.perdida < E.torpe ? 1 : Math.max(0.15, 1 - ((r.perdida - E.torpe) / (E.letal - E.torpe)) * 0.85);
+// ---------- nacer ----------
+// Cada rana tiene un sitio preferido en la orilla: un punto alrededor del centro de la charca.
+function nuevoSitio(mundo, rana) {
+  const ficha = rana.especie.p;
+  const angulo = mundo.azar() * UNA_VUELTA;
+  const aCuantosRadios = ficha.sitioMin + mundo.azar() * (ficha.sitioMax - ficha.sitioMin);
+  rana.sitio = [Math.cos(angulo) * aCuantosRadios, Math.sin(angulo) * aCuantosRadios];
 }
 
-const velocidadMaxima = r => r.especie.p.velocidad * rendimiento(r);
+const edad = (mundo, rana) => (mundo.t - rana.nacio) / (365 * MIN_DIA);
 
-function buscar(r, x, y, peso) {
-  const tope = velocidadMaxima(r);
-  const dx = x - r.x, dy = y - r.y, d = Math.hypot(dx, dy) || 1;
-  const rapidez = d < 50 ? (tope * d) / 50 : tope;
-  empujar(r, (dx / d) * rapidez - r.vx, (dy / d) * rapidez - r.vy, peso);
-}
-
-function deambular(m, r, peso) {
-  r.rumbo += (m.azar() - 0.5) * 0.7;
-  const tope = velocidadMaxima(r);
-  empujar(r, Math.cos(r.rumbo) * tope - r.vx, Math.sin(r.rumbo) * tope - r.vy, peso);
-}
-
-function empujar(r, fx, fy, peso) {
-  const f = Math.hypot(fx, fy), tope = r.especie.p.agilidad;
-  if (f > tope) { fx *= tope / f; fy *= tope / f; }
-  r.ax += fx * peso; r.ay += fy * peso;
-}
-
-function insectoMasCercano(m, r) {
-  let mejor = null, d = 1e9;
-  for (const i of m.insectos) {
-    if (i.comido) continue;
-    const q = Math.hypot(i.x - r.x, i.y - r.y);
-    if (q < d) { d = q; mejor = i; }
-  }
-  return mejor;
-}
-
-function masCercana(m, r, tipo) {
-  let mejor = null, d = 1e9;
-  for (const e of m.cosas) {
-    if (e.tipo !== tipo) continue;
-    const q = Math.hypot(e.x - r.x, e.y - r.y) - e.r;
-    if (q < d) { d = q; mejor = e; }
-  }
-  return mejor;
-}
-
-function nuevoSitio(m, r) {
-  const a = m.azar() * 6.283, rad = 0.5 + m.azar() * 1.1;
-  r.sitio = [Math.cos(a) * rad, Math.sin(a) * rad];
-}
-
-const edad = (m, r) => (m.t - r.nacio) / (365 * MIN_DIA);
-
-function nuevaRana(m, especie, nombre, sexo, x, y, edadAnios) {
-  const E = especie.p;
-  const a = m.azar() * 6.283;
-  const r = {
-    id: m.sig++, especie, nombre, sexo, x, y, vx: 0, vy: 0, ax: 0, ay: 0, ang: a, rumbo: a,
-    nacio: m.t - edadAnios * 365 * MIN_DIA,
-    perdida: 0, perdidaMax: 0, energia: edadAnios > 0 ? 0.7 : 0.5, comidas: 0, estado: 'activa', enAgua: false, cobijo: null, letargos: 0,
+// Crea una rana y la mete en el mundo. El azar se consulta en este orden: hacia dónde mira,
+// en qué momento de su ciclo de salto está, su temperamento y su sitio preferido.
+function nuevaRana(mundo, especie, nombre, sexo, x, y, edadAnios) {
+  const ficha = especie.p;
+  const haciaDondeMira = mundo.azar() * UNA_VUELTA;
+  const rana = {
+    id: mundo.sig++, especie, nombre, sexo,
+    // dónde está, a qué velocidad va y qué fuerzas lleva sumadas este minuto
+    x, y, vx: 0, vy: 0, ax: 0, ay: 0, ang: haciaDondeMira, rumbo: haciaDondeMira,
+    nacio: mundo.t - edadAnios * 365 * MIN_DIA,
+    // su cuerpo
+    perdida: 0, perdidaMax: 0, energia: edadAnios > 0 ? ficha.energiaInicial : ficha.energiaAlNacer, comidas: 0,
+    estado: 'activa', enAgua: false, cobijo: null, letargos: 0,
+    // lo que quiere y lo que teme
     pesos: { agua: 0, refugio: 0, irse: 0, comer: 0, pasear: 0, huir: 0 }, peligro: null, escondidaHasta: 0, tira: [], hace: '',
-    fase: (m.azar() * E.saltoCiclo) | 0, sitio: [0, 0],
-    arraigo: E.arraigoMin + m.azar() * (E.arraigoMax - E.arraigoMin),
-    ultimaPuesta: -1, madura: edadAnios >= E.madurez, emigra: false, fuera: false, muertaEn: 0,
+    // lo que la hace distinta de las demás
+    fase: (mundo.azar() * ficha.saltoCiclo) | 0, sitio: [0, 0],
+    arraigo: ficha.arraigoMin + mundo.azar() * (ficha.arraigoMax - ficha.arraigoMin),
+    ultimaPuesta: -1, madura: edadAnios >= ficha.madurez, emigra: false, fuera: false, muertaEn: 0,
   };
-  nuevoSitio(m, r);
-  m.ranas.push(r);
-  return r;
+  nuevoSitio(mundo, rana);
+  mundo.ranas.push(rana);
+  return rana;
 }
 
 // ---- motor/destino.js ----

@@ -20,6 +20,8 @@ export function alMotor(valor, unidad) {
 }
 
 export const PARAMS_LUGAR = [
+  ['anchoDelMapa', 96, 'Ancho del lugar', 'supuesto', 'una elección: el tamaño de un grupo pequeño de charcas', 'm'],
+  ['altoDelMapa', 56, 'Alto del lugar', 'supuesto', '', 'm'],
   ['metrosPorUnidad', METROS_POR_UNIDAD, 'Metros que mide una unidad del mapa', 'supuesto', 'el lugar mide 96 × 56 m; así las charcas quedan a 27 y 53 m del estanque, dentro de lo que se mueve esta rana en época de cría (49 ± 41 m de media, estudio)'],
   ['mmPorDiaDeLluvia', 5.8, 'Lluvia media de un día lluvioso, en mm', 'estudio', 'enero en Madrid: 33 mm en 5,7 días; aplicarlo a todos los meses es un supuesto'],
   ['lluviaHoras', 4, 'Horas que dura la lluvia un día lluvioso, de media', 'supuesto', ''],
@@ -46,4 +48,4 @@ export const PARAMS_LUGAR = [
 // Los mismos números, accesibles por nombre y ya en unidades del mapa: L.secaPorDia, L.llegaInsecto…
 export const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], alMotor(p[1], p[5])]));
 
-export const VERSION_MODELO = '0.8.0';
+export const VERSION_MODELO = '0.8.1';

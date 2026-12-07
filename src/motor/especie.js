@@ -10,17 +10,18 @@ const CLAVES = {
     // agua del cuerpo
     'evapora', 'bebe', 'bebeLluvia', 'noche', 'bajoRoca', 'entrePlantas', 'letargo', 'umbralLetargo', 'torpe', 'letal',
     // energía
-    'ayuno', 'letargoEnergia', 'bocado', 'lengua', 'energiaPuesta', 'costePuesta',
+    'ayuno', 'letargoEnergia', 'bocado', 'lengua', 'energiaPuesta', 'costePuesta', 'energiaInicial', 'energiaAlNacer',
     // conducta: cuánto pesa cada cosa
     'pesoAguaBase', 'pesoAguaSed', 'pesoRefugioDia', 'pesoRefugioNoche', 'refugioSiHayAgua', 'pesoComer',
     'irsePorDiaSinAgua', 'irsePorDiaSinComida', 'hambreParaIrse', 'pesoIrseTope', 'pesoPasear', 'pesoPasearLluvia',
     'sedParaEntrar', 'arraigoMin', 'arraigoMax', 'pesoIrseSinSitio', 'probCambiarDeSitio',
+    'sedMaxima', 'pesoMinimo', 'dentroConSed', 'sitioMin', 'sitioMax', 'giroAlPasear', 'bienDentro',
     // invierno
-    'tempActividad', 'inviernoEnergia',
+    'tempActividad', 'inviernoEnergia', 'pesoInvernar',
     // miedo
-    'distanciaHuida', 'pesoHuir', 'minutosEscondida',
+    'distanciaHuida', 'pesoHuir', 'minutosEscondida', 'frenoEscondida',
     // movimiento
-    'velocidad', 'agilidad', 'saltoCiclo', 'saltoActivo', 'saltoImpulso', 'saltoFuerza', 'frenoAlDescansar', 'velocidadParaGirar', 'giroPorMinuto',
+    'velocidad', 'agilidad', 'distanciaDeFrenado', 'rendimientoMinimo', 'saltoCiclo', 'saltoActivo', 'saltoImpulso', 'saltoFuerza', 'frenoAlDescansar', 'velocidadParaGirar', 'giroPorMinuto',
     // ciclo de vida
     'puestaDesde', 'puestaHasta', 'probPuesta', 'perdidaMaxPuesta', 'huevos', 'eclosion', 'larva',
     'madurez', 'vejez', 'probMorirDeVieja', 'orillaParaCriar', 'criasMin', 'criasMax', 'radioPorAdulto',
