@@ -105,7 +105,7 @@ function pintarEstado(r) {
     frases.push('Quedan ranas, pero ' + (r.sinHembras ? 'ninguna hembra' : 'ningún macho') + ': no habrá más crías' + (M.inmigracion ? ' si no llega ' + (r.sinHembras ? 'una' : 'uno') + ' de otro estanque.' : '.'));
   }
   frases.push(r.anios < generacion
-    ? 'Este mundo tiene ' + textoEdad(r.anios) + '. Es pronto para sacar conclusiones: una rana tarda ' + M.especie.p.madurez + ' años en ser adulta, así que hasta los ' + generacion + ' años no se ve si las nacidas aquí llegan a criar.'
+    ? 'Este mundo tiene ' + textoEdad(r.anios) + '. Es pronto para sacar conclusiones: una rana tarda ' + M.especie.numeros.madurez + ' años en ser adulta, así que hasta los ' + generacion + ' años no se ve si las nacidas aquí llegan a criar.'
     : 'Este mundo tiene ' + textoEdad(r.anios) + ': ya ha pasado al menos una generación.');
   if (M.historia.dia0 > diaDe(0)) frases.push('El censo empieza el ' + textoDia(M.historia.dia0) + ': lo de antes no quedó apuntado.');
   frases.push('Es la historia de un solo mundo. Otro con las mismas reglas tendría otra distinta.');
@@ -220,7 +220,7 @@ function pintarGraficas(h, ancho) {
 // ¿Qué días del año hace demasiado frío para estar activa? (los mismos todos los años)
 function diasDeFrio() {
   const frio = [];
-  for (let d = 0; d < 365; d++) frio.push(temperaturaDe(fechaDelDia(d)) < M.especie.p.tempActividad);
+  for (let d = 0; d < 365; d++) frio.push(temperaturaDe(fechaDelDia(d)) < M.especie.numeros.tempActividad);
   return frio;
 }
 

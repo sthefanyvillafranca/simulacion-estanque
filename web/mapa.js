@@ -237,7 +237,7 @@ function pintarPlantas(g, e, escena) {
 // ---------- los animales ----------
 // Una rana vista desde arriba, mirando hacia la derecha. Quien la llama ya la ha colocado, girado y escalado.
 function pintarRana(g, r) {
-  const E = r.especie.p, muerta = r.estado === 'muerta', dormida = r.estado === 'aletargada' || r.estado === 'invernando';
+  const E = r.especie.numeros, muerta = r.estado === 'muerta', dormida = r.estado === 'aletargada' || r.estado === 'invernando';
   const seca = entre01(r.perdida / E.letal);
   // estirada: 0 agachada y quieta, 1 en pleno salto
   const estirada = muerta ? 0.8 : r.estado === 'activa' ? entre01(Math.hypot(r.vx, r.vy) / (E.velocidad * 1.3)) : 0;
@@ -290,7 +290,7 @@ function pintarOjo(g, s, parpado, muerta, dormida) {
 }
 
 // Cuánto se dibuja de grande una rana: las crías van creciendo, y las hembras adultas son algo mayores.
-const tamanoDeRana = r => (r.madura ? 1.4 : 0.5 + 0.9 * Math.min(1, edad(M, r) / r.especie.p.madurez)) * (r.sexo === 'h' && r.madura ? 1.08 : 1);
+const tamanoDeRana = r => (r.madura ? 1.4 : 0.5 + 0.9 * Math.min(1, edad(M, r) / r.especie.numeros.madurez)) * (r.sexo === 'h' && r.madura ? 1.08 : 1);
 // Enterrada en el fango o hibernando bajo el agua: solo asoman los ojos.
 const estaSumergida = r => r.estado !== 'muerta' && (M.t < r.escondidaHasta || (r.estado === 'invernando' && r.enAgua));
 
@@ -368,7 +368,7 @@ function pintarPuestas(g, f, escena) {
         g.fillStyle = PINTURA.huevo; g.beginPath(); g.arc(x, y, 1, 0, DOS_PI); g.fill(); }
       continue;
     }
-    const E = p.especie.p, crecido = entre01((f.diaAbs - p.dia - E.eclosion) / E.larva), cuantos = Math.round(16 - 11 * crecido), gordo = 1.6 + 2 * crecido;
+    const E = p.especie.numeros, crecido = entre01((f.diaAbs - p.dia - E.eclosion) / E.larva), cuantos = Math.round(16 - 11 * crecido), gordo = 1.6 + 2 * crecido;
     g.fillStyle = PINTURA.renacuajo; g.strokeStyle = PINTURA.renacuajo; g.lineCap = 'round';
     for (let k = 0; k < cuantos; k++) {
       const a = k * 0.52 + M.t * 0.0025 * (k % 2 ? 1 : -1) + hr(k) * 6, d = e.r * (0.25 + hr(k + 3) * 0.55), x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d;

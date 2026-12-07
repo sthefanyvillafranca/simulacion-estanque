@@ -1,5 +1,5 @@
 // Una rana, un minuto: balance de agua → energía → pesos → fuerzas.
-// Todos los números salen de la ficha de su especie (rana.especie.p).
+// Todos los números salen de la ficha de su especie (rana.especie.numeros).
 import { UNA_VUELTA } from './azar.js';
 import { L } from './lugar.js';
 import { MIN_DIA, esDeDia, calor } from './calendario.js';
@@ -15,7 +15,7 @@ const estaDentroDe = (rana, cosa) => Math.hypot(cosa.x - rana.x, cosa.y - rana.y
 // ---------- el agua del cuerpo ----------
 // Dentro del agua o bajo la lluvia recupera; fuera, pierde por la piel.
 export function balanceDeAgua(mundo, rana, fechaYHora) {
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   // dónde está ahora mismo. Se mira siempre, también en el agua o lloviendo: si no, se quedaría con lo de antes
   rana.enAgua = mundo.cosas.some(cosa => cosa.tipo === 'agua' && estaDentroDe(rana, cosa));
   rana.cobijo = cobijoDe(mundo, rana);
@@ -52,7 +52,7 @@ function cobijoDe(mundo, rana) {
 // ---------- la energía ----------
 // Vivir gasta energía: la rana la repone comiendo insectos.
 export function gastarEnergia(mundo, rana) {
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   const gastoPorMinuto = 1 / (ficha.ayuno * MIN_DIA);            // reservas llenas ÷ minutos que aguanta sin comer
   const ahorro = rana.estado === 'aletargada' ? ficha.letargoEnergia : rana.estado === 'invernando' ? ficha.inviernoEnergia : 1;
   rana.energia -= gastoPorMinuto * ahorro;
@@ -61,7 +61,7 @@ export function gastarEnergia(mundo, rana) {
 // ---------- el miedo ----------
 // ¿Hay cerca un depredador despierto que coma animales como este? Devuelve el más cercano, o null.
 export function peligroCerca(mundo, rana) {
-  let masCercano = null, distanciaMinima = rana.especie.p.distanciaHuida;
+  let masCercano = null, distanciaMinima = rana.especie.numeros.distanciaHuida;
   for (const depredador of mundo.depredadores) {
     const leCome = depredador.especie.presas.includes(rana.especie.id);
     if (!depredador.acecha || !leCome) continue;
@@ -84,7 +84,7 @@ export function aSalvo(mundo, rana) {
 // ---------- lo que quiere: los pesos ----------
 // Cuánto le tira cada cosa ahora mismo, según su sed, su hambre, la hora y lo que hay en el lugar.
 export function calcularPesos(mundo, rana, fechaYHora) {
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   rana.peligro = peligroCerca(mundo, rana);
   // la sed va de 0 (hidratada) a 1 (en el umbral en que empieza a moverse peor)
   const sed = Math.min(ficha.sedMaxima, rana.perdida / ficha.torpe);
@@ -146,7 +146,7 @@ function tirarHacia(rana, x, y, peso) {
 
 // Por debajo de su temperatura de actividad, hiberna. Devuelve true si el invierno decide por ella.
 function pasaElInvierno(mundo, rana, fechaYHora) {
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   const haceFrio = mundo.temperatura < ficha.tempActividad;
   if (rana.estado === 'invernando') {
     if (haceFrio) {
@@ -182,7 +182,7 @@ function pasaElInvierno(mundo, rana, fechaYHora) {
 
 // El letargo de la sequía. Devuelve true si la rana está (o acaba de quedar) aletargada.
 function estaAletargada(mundo, rana, hayAgua) {
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   if (rana.estado === 'aletargada') {
     if (!hayAgua) {
       rana.hace = 'aletargada, esperando agua';
@@ -204,7 +204,7 @@ function estaAletargada(mundo, rana, hayAgua) {
 // Enterrada en el fango: no se mueve hasta que se le pasa el susto.
 function sigueEscondida(mundo, rana) {
   if (mundo.t >= rana.escondidaHasta) return false;
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   rana.hace = 'escondida en el fango';
   rana.vx *= ficha.frenoEscondida;
   rana.vy *= ficha.frenoEscondida;
@@ -214,7 +214,7 @@ function sigueEscondida(mundo, rana) {
 // Con un depredador cerca solo huye: al agua si la hay, y si no, lejos de él.
 function huye(mundo, rana) {
   if (!(rana.pesos.huir > 0)) return false;
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   rana.hace = 'huir de la culebra';
   const charca = masCercana(mundo, rana, 'agua');
   if (charca) {
@@ -235,7 +235,7 @@ function huye(mundo, rana) {
 // Lo normal: cada peso se convierte en una fuerza hacia su destino, y todas se suman.
 // Devuelve el refugio hacia el que tira, si hay alguno (hace falta para contar qué quiere).
 function irHaciaLoQueQuiere(mundo, rana) {
-  const ficha = rana.especie.p, pesos = rana.pesos;
+  const ficha = rana.especie.numeros, pesos = rana.pesos;
 
   const agua = masCercana(mundo, rana, 'agua');
   if (agua && pesos.agua > 0) {
@@ -267,7 +267,7 @@ function irHaciaLoQueQuiere(mundo, rana) {
 function comer(mundo, rana, insecto) {
   insecto.comido = true;
   mundo.avisar('bocado', rana.x, rana.y);
-  rana.energia = Math.min(1, rana.energia + rana.especie.p.bocado);
+  rana.energia = Math.min(1, rana.energia + rana.especie.numeros.bocado);
   rana.comidas++;
 }
 
@@ -287,17 +287,17 @@ function loQueMasLeTira(rana, refugio) {
 
 // Cuánto rinde según la sed: hasta el umbral se mueve normal; después cae deprisa hasta un mínimo.
 export function rendimiento(rana) {
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   if (rana.perdida < ficha.torpe) return 1;
   const caminoHastaMorir = (rana.perdida - ficha.torpe) / (ficha.letal - ficha.torpe);      // 0 en el umbral, 1 al morir
   return Math.max(ficha.rendimientoMinimo, 1 - caminoHastaMorir * (1 - ficha.rendimientoMinimo));
 }
 
-export const velocidadMaxima = rana => rana.especie.p.velocidad * rendimiento(rana);
+export const velocidadMaxima = rana => rana.especie.numeros.velocidad * rendimiento(rana);
 
 // Ir hacia un punto: quiere ir a su velocidad máxima, y frena al acercarse.
 export function buscar(rana, x, y, peso) {
-  const ficha = rana.especie.p, tope = velocidadMaxima(rana);
+  const ficha = rana.especie.numeros, tope = velocidadMaxima(rana);
   const haciaX = x - rana.x, haciaY = y - rana.y, lejos = Math.hypot(haciaX, haciaY) || 1;
   const rapidez = lejos < ficha.distanciaDeFrenado ? (tope * lejos) / ficha.distanciaDeFrenado : tope;
   const quieroX = (haciaX / lejos) * rapidez, quieroY = (haciaY / lejos) * rapidez;
@@ -306,14 +306,14 @@ export function buscar(rana, x, y, peso) {
 
 // Pasear sin rumbo: el rumbo cambia un poco cada minuto, al azar.
 export function deambular(mundo, rana, peso) {
-  rana.rumbo += (mundo.azar() - 0.5) * rana.especie.p.giroAlPasear;
+  rana.rumbo += (mundo.azar() - 0.5) * rana.especie.numeros.giroAlPasear;
   const tope = velocidadMaxima(rana);
   empujar(rana, Math.cos(rana.rumbo) * tope - rana.vx, Math.sin(rana.rumbo) * tope - rana.vy, peso);
 }
 
 // Suma una fuerza a la aceleración de la rana. La fuerza tiene un tope (agilidad): no puede girar en seco.
 function empujar(rana, fuerzaX, fuerzaY, peso) {
-  const fuerza = Math.hypot(fuerzaX, fuerzaY), tope = rana.especie.p.agilidad;
+  const fuerza = Math.hypot(fuerzaX, fuerzaY), tope = rana.especie.numeros.agilidad;
   if (fuerza > tope) {
     fuerzaX *= tope / fuerza;
     fuerzaY *= tope / fuerza;
@@ -360,7 +360,7 @@ export function adultosQueCaben(mundo, ficha) {
 // ---------- nacer ----------
 // Cada rana tiene un sitio preferido en la orilla: un punto alrededor del centro de la charca.
 export function nuevoSitio(mundo, rana) {
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   const angulo = mundo.azar() * UNA_VUELTA;
   const aCuantosRadios = ficha.sitioMin + mundo.azar() * (ficha.sitioMax - ficha.sitioMin);
   rana.sitio = [Math.cos(angulo) * aCuantosRadios, Math.sin(angulo) * aCuantosRadios];
@@ -371,7 +371,7 @@ export const edad = (mundo, rana) => (mundo.t - rana.nacio) / (365 * MIN_DIA);
 // Crea una rana y la mete en el mundo. El azar se consulta en este orden: hacia dónde mira,
 // en qué momento de su ciclo de salto está, su temperamento y su sitio preferido.
 export function nuevaRana(mundo, especie, nombre, sexo, x, y, edadAnios) {
-  const ficha = especie.p;
+  const ficha = especie.numeros;
   const haciaDondeMira = mundo.azar() * UNA_VUELTA;
   const rana = {
     id: mundo.sig++, especie, nombre, sexo,

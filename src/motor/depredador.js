@@ -1,5 +1,5 @@
 // El depredador: una culebra que llega al lugar, caza ranas que no estén a salvo y se marcha.
-// Sus números salen de la ficha de su especie (culebra.especie.p).
+// Sus números salen de la ficha de su especie (culebra.especie.numeros).
 import { UNA_VUELTA } from './azar.js';
 import { puntoDeEntrada, xDelAviso } from './lugar.js';
 import { MIN_DIA, esDeDia } from './calendario.js';
@@ -9,7 +9,7 @@ import { morir } from './destino.js';
 // Una vez al día: ¿llega alguna?
 export function llegadaDeDepredadores(mundo, hoy) {
   for (const especie of mundo.especiesDepredadoras) {
-    const ficha = especie.p;
+    const ficha = especie.numeros;
     const esTemporada = hoy.mes >= ficha.mesDesde && hoy.mes <= ficha.mesHasta;
     const hayAgua = mundo.cosas.some(cosa => cosa.tipo === 'agua');                 // sin agua no viene
     const yaHayUna = mundo.depredadores.some(otra => otra.especie === especie);
@@ -53,13 +53,13 @@ export function pasoCulebra(mundo, culebra, fechaYHora) {
 
 // Se marcha cuando acaba su estancia, se acaba el agua o se acaba la temporada.
 function debeMarcharse(mundo, culebra, charca, fechaYHora) {
-  const ficha = culebra.especie.p;
+  const ficha = culebra.especie.numeros;
   const diasAqui = (mundo.t - culebra.llego) / MIN_DIA;
   return diasAqui > ficha.estancia || !charca || fechaYHora.mes > ficha.mesHasta;
 }
 
 function marcharse(culebra) {
-  const ficha = culebra.especie.p;
+  const ficha = culebra.especie.numeros;
   culebra.acecha = false;
   culebra.hace = 'se marcha';
   const destinoX = culebra.x < ANCHO / 2 ? -ficha.salidaDestino : ANCHO + ficha.salidaDestino;      // el borde que le queda más cerca
@@ -68,7 +68,7 @@ function marcharse(culebra) {
 
 // De noche y mientras digiere no se mueve ni acecha: las ranas no le temen.
 function quedarseQuieta(culebra, queHace) {
-  const ficha = culebra.especie.p;
+  const ficha = culebra.especie.numeros;
   culebra.acecha = false;
   culebra.hace = queHace;
   culebra.vx *= ficha.frenoAlDescansar;
@@ -77,7 +77,7 @@ function quedarseQuieta(culebra, queHace) {
 
 // Acecha: va a por la rana expuesta más cercana, y si no ve ninguna, ronda la orilla.
 function cazar(mundo, culebra, charca) {
-  const ficha = culebra.especie.p;
+  const ficha = culebra.especie.numeros;
   culebra.acecha = true;
   const { presa, aCuanto } = presaALaVista(mundo, culebra);
   if (!presa) {
@@ -97,7 +97,7 @@ function cazar(mundo, culebra, charca) {
 
 // La rana más cercana que come esta culebra, que esté a la vista y no esté a salvo.
 function presaALaVista(mundo, culebra) {
-  let presa = null, aCuanto = culebra.especie.p.vista;
+  let presa = null, aCuanto = culebra.especie.numeros.vista;
   for (const rana of mundo.ranas) {
     const laCome = culebra.especie.presas.includes(rana.especie.id);
     if (!laCome || aSalvo(mundo, rana)) continue;
@@ -112,7 +112,7 @@ function presaALaVista(mundo, culebra) {
 
 // Un ataque: si acierta, la rana muere y la culebra pasa días digiriendo. Si falla, tarda en volver a intentarlo.
 function atacar(mundo, culebra, presa) {
-  const ficha = culebra.especie.p;
+  const ficha = culebra.especie.numeros;
   const acierta = mundo.azar() < ficha.acierto;
   if (acierta) {
     morir(mundo, presa, 'cazada por una culebra', 'La culebra viperina cazó a ' + presa.nombre + '.');
@@ -126,7 +126,7 @@ function atacar(mundo, culebra, presa) {
 
 // Una fuerza hacia un punto: lo que quiere − lo que lleva, como en los demás animales.
 function tirarDeLaCulebra(culebra, x, y, peso) {
-  const ficha = culebra.especie.p;
+  const ficha = culebra.especie.numeros;
   const haciaX = x - culebra.x, haciaY = y - culebra.y, lejos = Math.hypot(haciaX, haciaY) || 1;
   const rapidez = lejos < ficha.distanciaDeFrenado ? (ficha.velocidad * lejos) / ficha.distanciaDeFrenado : ficha.velocidad;      // frena al acercarse
   let fuerzaX = (haciaX / lejos) * rapidez - culebra.vx, fuerzaY = (haciaY / lejos) * rapidez - culebra.vy;
@@ -141,7 +141,7 @@ function tirarDeLaCulebra(culebra, x, y, peso) {
 
 // La aceleración cambia la velocidad, y la velocidad cambia la posición. Sin saltos: repta.
 function moverCulebra(culebra) {
-  const ficha = culebra.especie.p;
+  const ficha = culebra.especie.numeros;
   culebra.vx += culebra.ax;
   culebra.vy += culebra.ay;
   const velocidad = Math.hypot(culebra.vx, culebra.vy);
@@ -162,7 +162,7 @@ function moverCulebra(culebra) {
 
 // Cuando ha decidido irse y cruza el borde, ya no está: queda anotado si cazó algo.
 function anotarSiSeHaMarchado(mundo, culebra) {
-  const ficha = culebra.especie.p;
+  const ficha = culebra.especie.numeros;
   const estaFuera = culebra.x < -ficha.salidaFuera || culebra.x > ANCHO + ficha.salidaFuera;
   if (!culebra.seVa || !estaFuera) return;
   culebra.fuera = true;

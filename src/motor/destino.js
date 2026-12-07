@@ -1,10 +1,19 @@
-// Qué fue de cada animal que ya no está: lo usan el mundo y los depredadores.
-export function registrarDestino(m, r, que) {
-  m.destinos.push({ nombre: r.nombre, sexo: r.sexo, que, t: m.t, arraigo: r.arraigo, perdidaMax: r.perdidaMax, letargos: r.letargos, comidas: r.comidas });
+// Qué fue de cada animal que ya no está. Lo usan el mundo (hambre, sed, vejez, irse) y los depredadores.
+
+// Deja apuntado qué fue de una rana: 'murió: …' o 'se fue: …', cuándo, y cómo le había ido.
+export function registrarDestino(mundo, rana, queFueDeElla) {
+  mundo.destinos.push({
+    nombre: rana.nombre, sexo: rana.sexo, que: queFueDeElla, t: mundo.t,
+    // lo que la distinguía y lo que le pasó en vida: sirve para analizar después quién aguanta y quién no
+    arraigo: rana.arraigo, perdidaMax: rana.perdidaMax, letargos: rana.letargos, comidas: rana.comidas,
+  });
 }
 
-export function morir(m, r, causa, texto) {
-  r.estado = 'muerta'; r.muertaEn = m.t; r.vx = r.vy = 0;
-  registrarDestino(m, r, 'murió: ' + causa);
-  m.anotar(texto, 'muerte', r.x, r.y);
+// Una rana muere. Su cuerpo sigue unos días en el mapa (rana.estado = 'muerta'), pero ya no cuenta como viva.
+export function morir(mundo, rana, causa, textoParaElDiario) {
+  rana.estado = 'muerta';
+  rana.muertaEn = mundo.t;
+  rana.vx = rana.vy = 0;
+  registrarDestino(mundo, rana, 'murió: ' + causa);
+  mundo.anotar(textoParaElDiario, 'muerte', rana.x, rana.y);
 }

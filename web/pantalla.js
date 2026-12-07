@@ -1,7 +1,6 @@
 // La pantalla: dibuja el mundo y traduce tus gestos en cambios del lugar.
 // No contiene ninguna regla del modelo: todas vienen del motor.
 let M;
-const EP = RANA_COMUN.p;   // los números de la especie que vive en este mundo
 // =====================================================================
 //  LA PANTALLA
 // =====================================================================
@@ -20,14 +19,14 @@ const GUIA=['Míralas un rato. El hambre las saca del agua a cazar insectos; la 
 function lado(){
   const f=fecha(M.t),h=M.hechos,e=h.vuelveAgua||M.puestas.length||M.ranas.length>2?3:h.sinAgua?2:M.t>18*60?1:0;$('g-do').textContent=GUIA[e];
   $('k-fecha').textContent=f.dia+' de '+MESES[f.mes]+' · año '+f.anio;const estacion=estacionDe(f);
-  const grados=M.clima?' · '+Math.round(M.temperatura)+' °C'+(M.temperatura<EP.tempActividad?' · hace frío: hibernan':''):'';
+  const grados=M.clima?' · '+Math.round(M.temperatura)+' °C'+(M.temperatura<M.especie.numeros.tempActividad?' · hace frío: hibernan':''):'';
   if(speed>=24)$('k-hora').textContent=estacion+grados+' · los días pasan deprisa';else $('k-hora').textContent=String(f.hora).padStart(2,'0')+':00 · '+(llueve(M)?'llueve · no pierden agua':esDeDia(f)?'de día · pierden más agua':'de noche · pierden menos agua')+' · '+estacion+grados;
   const lista=M.ranas.slice(0,4);
   $('frogs').innerHTML=lista.map(r=>{const p=Math.round(r.perdida*100),ed=edad(M,r),tx=ed<1?Math.max(1,Math.round(ed*12))+' meses':Math.floor(ed)+' años',pe=r.pesos,bar=(n,v)=>'<span>'+n+'</span><div><i style="width:'+Math.min(100,v/3*100).toFixed(0)+'%"></i></div><span>'+v.toFixed(1).replace('.',',')+'</span>';
-    return '<button class="f'+(r===elegida?' sel':'')+'" data-id="'+r.id+'"><h3><span>'+r.nombre+' '+(r.sexo==='h'?'♀':'♂')+'</span><small>'+tx+' · '+(r.madura?'adult'+(r.sexo==='h'?'a':'o'):'cría, '+Math.round(Math.min(1,ed/EP.madurez)*100)+' % crecida')+' · '+(r.arraigo>1?'caser':'viajer')+(r.sexo==='h'?'a':'o')+(r.forastera?' · de fuera':'')+'</small></h3>'+
+    return '<button class="f'+(r===elegida?' sel':'')+'" data-id="'+r.id+'"><h3><span>'+r.nombre+' '+(r.sexo==='h'?'♀':'♂')+'</span><small>'+tx+' · '+(r.madura?'adult'+(r.sexo==='h'?'a':'o'):'cría, '+Math.round(Math.min(1,ed/M.especie.numeros.madurez)*100)+' % crecida')+' · '+(r.arraigo>1?'caser':'viajer')+(r.sexo==='h'?'a':'o')+(r.forastera?' · de fuera':'')+'</small></h3>'+
       '<p>'+(r.estado==='muerta'?'Ha muerto.':r.estado==='invernando'?'Hibernando, hasta que vuelva el calor.':r.estado==='aletargada'?'Aletargada, esperando agua.':(r.hace.startsWith('está')?'Está en el agua, tranquil'+(r.sexo==='h'?'a':'o')+'.':r.hace.startsWith('escondida')?'Escondida en el fango, esperando a que pase el peligro.':'Quiere: '+r.hace+'.'))+'</p>'+
-      '<div class="sed"><i style="width:'+Math.min(100,p/45*100).toFixed(0)+'%"></i><u style="left:'+(EP.torpe/0.45*100).toFixed(0)+'%"></u><u style="left:'+(EP.letal/0.45*100).toFixed(0)+'%"></u></div>'+
-      '<div class="sedtxt"><span>agua perdida: '+p+' %</span><span>'+Math.round(EP.torpe*100)+' % torpe · '+Math.round(EP.letal*100)+' % muere</span></div>'+
+      '<div class="sed"><i style="width:'+Math.min(100,p/45*100).toFixed(0)+'%"></i><u style="left:'+(M.especie.numeros.torpe/0.45*100).toFixed(0)+'%"></u><u style="left:'+(M.especie.numeros.letal/0.45*100).toFixed(0)+'%"></u></div>'+
+      '<div class="sedtxt"><span>agua perdida: '+p+' %</span><span>'+Math.round(M.especie.numeros.torpe*100)+' % torpe · '+Math.round(M.especie.numeros.letal*100)+' % muere</span></div>'+
       '<div class="sed ene"><i style="width:'+Math.round(r.energia*100)+'%"></i></div>'+
       '<div class="sedtxt"><span>energía: '+Math.round(r.energia*100)+' %</span><span>ha comido '+r.comidas+' insectos</span></div>'+
       (r.estado==='activa'?'<div class="pesos">'+bar('agua',pe.agua)+bar('comer',pe.comer)+bar('refugio',pe.refugio)+bar('irse',pe.irse)+(pe.huir?bar('huir',pe.huir):'')+'</div>':'')+'</button>'}).join('')+(M.ranas.length>4?'<p class="hint">…y '+(M.ranas.length-4)+' más. Toca una en el mapa para verla.</p>':'')+(M.ranas.length?'':'<p class="hint">Ya no queda ninguna rana aquí.</p>');

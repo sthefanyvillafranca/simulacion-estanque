@@ -191,12 +191,12 @@ function elTiempoDeHoy(mundo, hoy) {
 }
 
 // «Junto a una charca»: a menos de `orillaParaCriar` radios de su centro.
-const estaJuntoA = (animal, charca) => Math.hypot(charca.x - animal.x, charca.y - animal.y) < charca.r * animal.especie.p.orillaParaCriar;
+const estaJuntoA = (animal, charca) => Math.hypot(charca.x - animal.x, charca.y - animal.y) < charca.r * animal.especie.numeros.orillaParaCriar;
 
 // ¿Puede esta rana hacer una puesta hoy? Tiene que ser época, y ella una hembra adulta,
 // activa, que no haya criado este año, hidratada y con reservas.
 function puedeCriarHoy(rana, hoy) {
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   const esEpoca = hoy.mes >= ficha.puestaDesde && hoy.mes <= ficha.puestaHasta;
   const esHembraAdulta = rana.sexo === 'h' && rana.madura;
   const yaCrioEsteAnio = rana.ultimaPuesta === hoy.anio;
@@ -207,7 +207,7 @@ function puedeCriarHoy(rana, hoy) {
 
 // ¿Sirve este macho de pareja? Adulto, activo, hidratado, de su especie y junto a la misma charca.
 function esParejaPosible(macho, hembra, charca) {
-  const ficha = hembra.especie.p;
+  const ficha = hembra.especie.numeros;
   return macho.especie === hembra.especie && macho.sexo === 'm' && macho.madura && macho.estado === 'activa'
     && macho.perdida < ficha.perdidaMaxPuesta && estaJuntoA(macho, charca);
 }
@@ -220,7 +220,7 @@ function hacerPuestas(mundo, hoy, vivas) {
     if (!charca) continue;
     const macho = vivas.find(rana => esParejaPosible(rana, hembra, charca));
     if (!macho) continue;
-    const ficha = hembra.especie.p;
+    const ficha = hembra.especie.numeros;
     const hayPuesta = mundo.azar() < ficha.probPuesta;
     if (!hayPuesta) continue;
 
@@ -234,7 +234,7 @@ function hacerPuestas(mundo, hoy, vivas) {
 // Cada puesta avanza con los días: se pierde si se queda sin agua, eclosiona, y al final salen las crías.
 function avanzarPuestas(mundo, hoy, vivas) {
   for (const puesta of mundo.puestas) {
-    const ficha = puesta.especie.p;
+    const ficha = puesta.especie.numeros;
     const diasDesdeLaPuesta = hoy.diaAbs - puesta.dia;
     const sigueHabiendoAgua = mundo.cosas.includes(puesta.charca) && puesta.charca.tipo === 'agua';
     if (!sigueHabiendoAgua) {
@@ -256,7 +256,7 @@ function avanzarPuestas(mundo, hoy, vivas) {
 
 // De miles de renacuajos salen del agua unas pocas ranitas: se sortea cuántas, y el sexo de cada una.
 function salirDelAgua(mundo, puesta, vivas) {
-  const ficha = puesta.especie.p, charca = puesta.charca;
+  const ficha = puesta.especie.numeros, charca = puesta.charca;
   const adultosEnEstaCharca = Math.round(charca.r / ficha.radioPorAdulto);
   const sitioLibre = adultosEnEstaCharca * ficha.ranasPorAdultoQueCabe - vivas.length;
   const sorteadas = ficha.criasMin + Math.floor(mundo.azar() * (ficha.criasMax - ficha.criasMin + 1));
@@ -277,7 +277,7 @@ function salirDelAgua(mundo, puesta, vivas) {
 // Cada rana viva: ¿se hace adulta hoy? ¿muere de vieja?
 function cumplirAnios(mundo, vivas) {
   for (const rana of vivas) {
-    const ficha = rana.especie.p, terminacion = rana.sexo === 'h' ? 'a' : 'o';
+    const ficha = rana.especie.numeros, terminacion = rana.sexo === 'h' ? 'a' : 'o';
     const aniosCumplidos = edad(mundo, rana);
     if (!rana.madura && aniosCumplidos >= ficha.madurez) {
       rana.madura = true;
@@ -334,7 +334,7 @@ function minutoDeUnaRana(mundo, rana, fechaYHora) {
     if (minutosMuerta > L.diasQueSeVeUnCuerpo * MIN_DIA) rana.fuera = true;
     return;
   }
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
 
   // 1. agua: pierde o recupera. Si llega al límite, muere
   balanceDeAgua(mundo, rana, fechaYHora);
@@ -372,7 +372,7 @@ function caminarHaciaFuera(rana) {
   rana.hace = 'irse a buscar su propia charca';
   rana.tira = [];
   const destinoX = rana.x < ANCHO / 2 ? -L.destinoAlIrse : ANCHO + L.destinoAlIrse;
-  buscar(rana, destinoX, rana.y, rana.especie.p.pesoIrseSinSitio);
+  buscar(rana, destinoX, rana.y, rana.especie.numeros.pesoIrseSinSitio);
 }
 
 // Los bordes del mapa la devuelven al lugar, salvo que haya decidido irse.
@@ -389,7 +389,7 @@ function empujarDesdeLosBordes(rana) {
 // Las ranas se mueven a saltos: un rato quietas, un rato deprisa.
 // Devuelve la velocidad máxima que puede llevar en este minuto.
 function saltarODescansar(mundo, rana) {
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   const minutoDelCiclo = (mundo.t + rana.fase) % ficha.saltoCiclo;
   const huye = rana.pesos.huir !== 0;                 // una rana que huye no descansa: salta sin parar
   const descansa = !huye && minutoDelCiclo > ficha.saltoActivo;
@@ -417,7 +417,7 @@ function avanzarUnMinuto(rana, velocidadTope) {
   rana.x += rana.vx;
   rana.y += rana.vy;
   // gira poco a poco hacia donde se mueve
-  const ficha = rana.especie.p;
+  const ficha = rana.especie.numeros;
   if (velocidad > ficha.velocidadParaGirar) {
     let giro = Math.atan2(rana.vy, rana.vx) - rana.ang;
     while (giro > Math.PI) giro -= 2 * Math.PI;

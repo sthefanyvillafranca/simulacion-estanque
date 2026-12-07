@@ -17,7 +17,7 @@ function diasActivosDelAnio(especie, hayClima) {
     let dias = 0;
     for (let dia = 0; dia < 365; dia++) {
       const temperatura = temperaturaDe(fecha(dia * MIN_DIA));
-      if (temperatura >= especie.p.tempActividad) dias++;
+      if (temperatura >= especie.numeros.tempActividad) dias++;
     }
     diasActivosGuardados.set(especie.id, dias);
   }
@@ -34,7 +34,7 @@ function nombreDeForastera(cuantasHanLlegado) {
 // Una vez al día, a medianoche: ¿llega alguna rana de otro estanque?
 export function llegadaDeForasteros(mundo, hoy) {
   if (!mundo.inmigracion) return;
-  const especie = mundo.especie, ficha = especie.p;
+  const especie = mundo.especie, ficha = especie.numeros;
   const haceFrio = mundo.temperatura < ficha.tempActividad;       // con frío nadie viaja: hibernan
   const hayAgua = mundo.cosas.some(cosa => cosa.tipo === 'agua'); // sin agua no hay nada que las atraiga
   if (haceFrio || !hayAgua) return;

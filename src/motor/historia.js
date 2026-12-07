@@ -3,66 +3,72 @@
 import { MIN_DIA, INICIO } from './calendario.js';
 import { aMetros } from './lugar.js';
 
-// Lo que se apunta cada día.
+// Lo que se apunta cada día. De cada cosa se guarda una lista con un número por día.
 export const SERIES_HISTORIA = ['hembras', 'machos', 'crias', 'agua', 'insectos'];
 
 // Número de día desde el 1 de enero del año 1 (el mundo empieza en el día 90: 1 de abril).
-export const diaDe = t => Math.floor((INICIO + t) / MIN_DIA);
+export const diaDe = minutosDesdeElInicio => Math.floor((INICIO + minutosDesdeElInicio) / MIN_DIA);
 
-export function nuevaHistoria(m) {
-  const h = { dia0: diaDe(m.t) };            // el primer día apuntado
-  for (const serie of SERIES_HISTORIA) h[serie] = [];
-  return h;
+// Un censo vacío, que empieza hoy.
+export function nuevaHistoria(mundo) {
+  const historia = { dia0: diaDe(mundo.t) };            // el primer día apuntado
+  for (const serie of SERIES_HISTORIA) historia[serie] = [];
+  return historia;
 }
 
 // Cuántas ranas hay ahora mismo, por tipo. Las muertas no cuentan.
-export function contarRanas(m) {
-  const c = { hembras: 0, machos: 0, crias: 0 };
-  for (const r of m.ranas) {
-    if (r.estado === 'muerta') continue;
-    if (!r.madura) c.crias++;
-    else if (r.sexo === 'h') c.hembras++;
-    else c.machos++;
+export function contarRanas(mundo) {
+  const cuenta = { hembras: 0, machos: 0, crias: 0 };
+  for (const rana of mundo.ranas) {
+    if (rana.estado === 'muerta') continue;
+    if (!rana.madura) cuenta.crias++;
+    else if (rana.sexo === 'h') cuenta.hembras++;
+    else cuenta.machos++;
   }
-  return c;
+  return cuenta;
 }
 
-// Superficie de agua del lugar, en metros cuadrados.
-export function superficieDeAgua(m) {
-  let s = 0;
-  for (const e of m.cosas) if (e.tipo === 'agua') s += Math.PI * aMetros(e.r) ** 2;
-  return s;
+// Superficie de agua del lugar, en metros cuadrados: la suma del área de cada charca (π × radio²).
+export function superficieDeAgua(mundo) {
+  let metrosCuadrados = 0;
+  for (const cosa of mundo.cosas) {
+    if (cosa.tipo === 'agua') metrosCuadrados += Math.PI * aMetros(cosa.r) ** 2;
+  }
+  return metrosCuadrados;
 }
 
 // Una vez al día: apunta el censo en la posición que le toca a ese día.
-export function apuntarCenso(m) {
-  const h = m.historia, i = diaDe(m.t) - h.dia0;
-  const hoy = { ...contarRanas(m), agua: Math.round(superficieDeAgua(m)), insectos: m.insectos.length };
+export function apuntarCenso(mundo) {
+  const historia = mundo.historia;
+  const posicionDeHoy = diaDe(mundo.t) - historia.dia0;
+  const hoy = { ...contarRanas(mundo), agua: Math.round(superficieDeAgua(mundo)), insectos: mundo.insectos.length };
   for (const serie of SERIES_HISTORIA) {
-    const lista = h[serie];
-    while (lista.length < i) lista.push(lista.length ? lista[lista.length - 1] : hoy[serie]);   // un día sin apuntar repite el anterior
-    lista[i] = hoy[serie];
+    const lista = historia[serie];
+    // si algún día se quedó sin apuntar, se rellena repitiendo el anterior
+    while (lista.length < posicionDeHoy) lista.push(lista.length ? lista[lista.length - 1] : hoy[serie]);
+    lista[posicionDeHoy] = hoy[serie];
   }
 }
 
 // Años que tarda en verse una generación entera: nacer, hacerse adulta y criar.
-export const aniosDeUnaGeneracion = especie => especie.p.madurez + 1;
+export const aniosDeUnaGeneracion = especie => especie.numeros.madurez + 1;
 
 // El mundo en unos pocos números, para leerlo de un vistazo.
-export function resumenDelMundo(m) {
-  const destinos = new Map();
-  for (const d of m.destinos) destinos.set(d.que, (destinos.get(d.que) || 0) + 1);
-  const vivas = contarRanas(m);
+export function resumenDelMundo(mundo) {
+  const cuantasPorDestino = new Map();
+  for (const destino of mundo.destinos) cuantasPorDestino.set(destino.que, (cuantasPorDestino.get(destino.que) || 0) + 1);
+  const vivas = contarRanas(mundo);
+  const quedaAlguna = sexo => mundo.ranas.some(rana => rana.estado !== 'muerta' && rana.sexo === sexo);
   return {
-    anios: m.t / (365 * MIN_DIA),
+    anios: mundo.t / (365 * MIN_DIA),
     vivas,
     totalVivas: vivas.hembras + vivas.machos + vivas.crias,
-    nacidas: m.nombres.m + m.nombres.h,              // las que han salido del agua aquí
-    llegadas: m.nombres.f,                           // las que han venido de otros estanques
-    yaNoEstan: m.destinos.length,
-    destinos: [...destinos].sort((a, b) => b[1] - a[1]),    // de la causa más frecuente a la menos
-    sinRanasDesde: m.sinRanasDesde,
-    sinHembras: !m.ranas.some(r => r.estado !== 'muerta' && r.sexo === 'h'),
-    sinMachos: !m.ranas.some(r => r.estado !== 'muerta' && r.sexo === 'm'),
+    nacidas: mundo.nombres.m + mundo.nombres.h,          // las que han salido del agua aquí
+    llegadas: mundo.nombres.f,                           // las que han venido de otros estanques
+    yaNoEstan: mundo.destinos.length,
+    destinos: [...cuantasPorDestino].sort((una, otra) => otra[1] - una[1]),      // de la causa más frecuente a la menos
+    sinRanasDesde: mundo.sinRanasDesde,
+    sinHembras: !quedaAlguna('h'),
+    sinMachos: !quedaAlguna('m'),
   };
 }
