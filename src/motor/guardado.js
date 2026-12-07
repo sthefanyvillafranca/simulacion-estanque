@@ -7,6 +7,8 @@ import { variarEspecie } from './especie.js';
 import { ESPECIES } from '../especies/todas.js';
 import { conectar } from './mundo.js';
 import { nuevaHistoria, apuntarCenso, SERIES_HISTORIA } from './historia.js';
+import { fecha } from './calendario.js';
+import { ponerElAire } from './clima.js';
 
 // Sube este número cuando cambie la forma de los datos: un guardado antiguo ya no se podría leer bien.
 export const FORMATO_GUARDADO = 1;
@@ -28,7 +30,7 @@ export function exportarMundo(mundo) {
     especie: mundo.especie.id, cambiosDeEspecie: mundo.especie.cambios ? { ...mundo.especie.cambios } : null,
     especiesDepredadoras: mundo.especiesDepredadoras.map(especie => especie.id),
     clima: mundo.clima, inmigracion: mundo.inmigracion,
-    temperatura: mundo.temperatura, inviernoAnunciado: mundo.inviernoAnunciado,
+    temperatura: mundo.temperatura, aire: { ...mundo.aire }, inviernoAnunciado: mundo.inviernoAnunciado,
     lluviaDesde: mundo.lluviaDesde, lluviaHasta: mundo.lluviaHasta, lluviaTotal: mundo.lluviaTotal,
     lluviaPorCaer: mundo.lluviaPorCaer, lluviaPorMinuto: mundo.lluviaPorMinuto,
     sinAguaDesde: mundo.sinAguaDesde, sinComidaDesde: mundo.sinComidaDesde, sinRanasDesde: mundo.sinRanasDesde,
@@ -93,6 +95,10 @@ export function importarMundo(datos) {
     mundo.historia = nuevaHistoria(mundo);
     apuntarCenso(mundo);
   }
+
+  // el aire: un guardado antiguo no lo traía. Se calcula para el día en que está (o el primero, si no tiene clima)
+  if (datos.aire) mundo.aire = { ...datos.aire };
+  else ponerElAire(mundo, fecha(mundo.clima ? mundo.t : 0));
 
   conectar(mundo);
   // si se guardó con otra versión del modelo, queda dicho en su diario: desde hoy sigue con las reglas de ahora

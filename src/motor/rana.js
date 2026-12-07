@@ -2,8 +2,8 @@
 // Todos los números salen de la ficha de su especie (rana.especie.numeros).
 import { UNA_VUELTA } from './azar.js';
 import { L } from './lugar.js';
-import { MIN_DIA, esDeDia, calor } from './calendario.js';
-import { llueve } from './clima.js';
+import { MIN_DIA, esDeDia } from './calendario.js';
+import { llueve, presionDeSaturacion } from './clima.js';
 
 // El tamaño del mapa, en unidades del motor (960 × 560: con la escala, 96 × 56 m).
 export const ANCHO = L.anchoDelMapa;
@@ -28,14 +28,35 @@ export function balanceDeAgua(mundo, rana, fechaYHora) {
     rana.perdida = Math.max(0, rana.perdida - ficha.bebeLluvia);
     return;
   }
-  // fuera del agua pierde por la piel: menos de noche, a cubierto o aletargada
-  let ritmo = ficha.evapora * calor(fechaYHora) * (esDeDia(fechaYHora) ? 1 : ficha.noche);
+  // fuera del agua pierde por la piel: según lo seco que esté el aire y su tamaño, y menos a cubierto o aletargada
+  let ritmo = perdidaPorLaPiel(mundo, rana, fechaYHora);
   if (rana.cobijo === 'rocas') ritmo *= ficha.bajoRoca;
   if (rana.cobijo === 'plantas') ritmo *= ficha.entrePlantas;
   const duerme = rana.estado === 'aletargada' || rana.estado === 'invernando';
   if (duerme) ritmo *= ficha.letargo;
   rana.perdida += ritmo;
   if (rana.perdida > rana.perdidaMax) rana.perdidaMax = rana.perdida;      // se recuerda la mayor pérdida que ha tenido
+}
+
+// Cuánto pesa una rana, en gramos: crece en línea recta desde que sale del agua hasta que es adulta.
+export function masaDe(mundo, rana) {
+  const ficha = rana.especie.numeros;
+  const loQueHaCrecido = Math.min(1, edad(mundo, rana) / ficha.madurez);
+  return ficha.masaAlNacer + (ficha.masaAdulta - ficha.masaAlNacer) * loQueHaCrecido;
+}
+
+// Parte de su masa que pierde por la piel en un minuto, al aire y sin nada que la cubra.
+// Sale de una medida: los gramos de agua que pierde cada 100 cm² de piel en una hora, con un aire conocido.
+// Con un aire más seco pierde en proporción más, y una rana pequeña pierde más deprisa
+// porque tiene más piel por cada gramo de cuerpo.
+export function perdidaPorLaPiel(mundo, rana, fechaYHora) {
+  const ficha = rana.especie.numeros;
+  const masa = masaDe(mundo, rana);                                                                    // gramos
+  const pielAlAire = ficha.superficieCoef * Math.pow(masa, ficha.superficieExp) * ficha.pielExpuesta;  // cm²
+  const sequedadAhora = esDeDia(fechaYHora) ? mundo.aire.dia : mundo.aire.noche;                       // kPa
+  const sequedadDeLaMedida = presionDeSaturacion(ficha.pielMedidaTemp) * (1 - ficha.pielMedidaHumedad / 100);
+  const gramosPorHora = (ficha.pielPierde / 100) * pielAlAire * (sequedadAhora / sequedadDeLaMedida);
+  return gramosPorHora / masa / 60;
 }
 
 // Bajo qué está: 'rocas', 'plantas' o nada (null). Si está bajo las dos cosas, mandan las rocas.
@@ -312,7 +333,7 @@ export function deambular(mundo, rana, peso) {
 }
 
 // Suma una fuerza a la aceleración de la rana. La fuerza tiene un tope (agilidad): no puede girar en seco.
-function empujar(rana, fuerzaX, fuerzaY, peso) {
+export function empujar(rana, fuerzaX, fuerzaY, peso) {
   const fuerza = Math.hypot(fuerzaX, fuerzaY), tope = rana.especie.numeros.agilidad;
   if (fuerza > tope) {
     fuerzaX *= tope / fuerza;

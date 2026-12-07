@@ -33,9 +33,6 @@ export const esDeDia = fechaYHora => fechaYHora.hora >= L.amanece && fechaYHora.
 const esVerano = hoy => hoy.mes >= L.veranoDesde && hoy.mes <= L.veranoHasta;
 const esInvierno = hoy => hoy.mes >= L.inviernoDesde || hoy.mes <= L.inviernoHasta;      // de diciembre a febrero: cruza el cambio de año
 
-// Cuánto aprieta el calor según la época. Multiplica lo que se evapora: de las charcas y de las ranas.
-export const calor = hoy => (esVerano(hoy) ? L.calorVerano : esInvierno(hoy) ? L.calorInvierno : L.calorResto);
-
 // La estación, en una palabra. Primavera y otoño son los meses que quedan antes y después del verano.
 export const estacionDe = hoy => (esVerano(hoy) ? 'verano' : esInvierno(hoy) ? 'invierno' : hoy.mes < L.veranoDesde ? 'primavera' : 'otoño');
 

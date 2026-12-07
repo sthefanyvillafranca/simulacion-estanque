@@ -10,8 +10,8 @@ import { llegadaDeForasteros } from './inmigracion.js';
 import { nuevaHistoria, apuntarCenso, aniosDeUnaGeneracion } from './historia.js';
 import { crearAzar, UNA_VUELTA } from './azar.js';
 import { MIN_DIA, INICIO, fecha, textoFecha } from './calendario.js';
-import { climaDelDia, caerLluvia, radioSegunNivel, temperaturaDe } from './clima.js';
-import { ANCHO, ALTO, balanceDeAgua, gastarEnergia, decidir, buscar, velocidadMaxima, nuevaRana, nuevoSitio, edad, adultosQueCaben } from './rana.js';
+import { climaDelDia, caerLluvia, radioSegunNivel, temperaturaDe, ponerElAire } from './clima.js';
+import { ANCHO, ALTO, balanceDeAgua, gastarEnergia, decidir, buscar, velocidadMaxima, nuevaRana, nuevoSitio, edad, adultosQueCaben, empujar } from './rana.js';
 
 // Los nombres de las crías, por orden de nacimiento. Cuando se acaban, se llaman «Rana» y un número.
 const NOMBRES = {
@@ -43,7 +43,7 @@ export function conectar(mundo) {
 // ---------- el mundo el primer día ----------
 // Crea el mundo de partida: el lugar, la pareja y sus insectos. Lo que se le pide:
 //   refugio       si hay rocas y plantas
-//   clima         si llueve, hay estaciones y las charcas suben y bajan
+//   clima         si llueve, hay estaciones y las charcas suben y bajan. Sin clima: siempre el mismo día de abril
 //   depredadores  si puede llegar la culebra
 //   inmigracion   si llegan ranas de otros estanques. Sin ella, el lugar es una isla
 //   especie       la ficha con la que nacen las ranas
@@ -59,7 +59,7 @@ export function crearMundo(semilla, { refugio = true, clima = true, depredadores
     depredadores: [],        // los que están ahora mismo en el lugar
     especiesDepredadoras: depredadores ? [CULEBRA_VIPERINA] : [],
     // el tiempo que hace
-    temperatura: L.temperaturaSinClima,
+    temperatura: 0, aire: null,   // se ponen justo debajo: la temperatura media de hoy y lo seco que está el aire
     lluviaDesde: -1, lluviaHasta: -1, lluviaTotal: 0,
     lluviaPorCaer: 0, lluviaPorMinuto: 0,   // el agua de la lluvia de hoy que aún no ha caído, y a qué ritmo cae
     // lo que se va apuntando
@@ -75,7 +75,9 @@ export function crearMundo(semilla, { refugio = true, clima = true, depredadores
   };
   mundo.historia = nuevaHistoria(mundo);   // el censo diario
   conectar(mundo);
-  if (clima) mundo.temperatura = temperaturaDe(fecha(0));
+  // el tiempo del primer día. En un mundo sin clima se queda así para siempre: es siempre el mismo día de abril
+  mundo.temperatura = temperaturaDe(fecha(0));
+  ponerElAire(mundo, fecha(0));
 
   // el lugar. El orden importa: cada cosa que se pone consulta el azar
   const lugar = ESCENARIO;
@@ -359,7 +361,7 @@ function minutoDeUnaRana(mundo, rana, fechaYHora) {
   if (mundo.azar() < ficha.probCambiarDeSitio) nuevoSitio(mundo, rana);
 
   // 4. se mueve
-  empujarDesdeLosBordes(rana);
+  noSalirseDelMapa(rana);
   const velocidadTope = saltarODescansar(mundo, rana);
   avanzarUnMinuto(rana, velocidadTope);
 
@@ -375,15 +377,22 @@ function caminarHaciaFuera(rana) {
   buscar(rana, destinoX, rana.y, rana.especie.numeros.pesoIrseSinSitio);
 }
 
-// Los bordes del mapa la devuelven al lugar, salvo que haya decidido irse.
-function empujarDesdeLosBordes(rana) {
+// No salirse del mapa, salvo que haya decidido irse. Es la conducta «stay within walls» de The Nature of Code:
+// cerca de un borde quiere ir a su velocidad máxima en dirección contraria a ese borde,
+// conservando lo que lleve en la otra dirección. La fuerza sale de la fórmula de siempre.
+function noSalirseDelMapa(rana) {
   const pesos = rana.pesos;
   const quiereIrse = rana.emigra || pesos.irse > Math.max(pesos.agua, pesos.refugio, pesos.comer, pesos.pasear);
   if (quiereIrse) return;
-  if (rana.x < L.margenDelBorde) rana.ax += L.empujeDelBorde;
-  if (rana.x > ANCHO - L.margenDelBorde) rana.ax -= L.empujeDelBorde;
-  if (rana.y < L.margenDelBorde) rana.ay += L.empujeDelBorde;
-  if (rana.y > ALTO - L.margenDelBorde) rana.ay -= L.empujeDelBorde;
+  const tope = velocidadMaxima(rana);
+  let quieroX = rana.vx, quieroY = rana.vy, cercaDeUnBorde = false;
+  if (rana.x < L.margenDelBorde) { quieroX = tope; cercaDeUnBorde = true; }
+  else if (rana.x > ANCHO - L.margenDelBorde) { quieroX = -tope; cercaDeUnBorde = true; }
+  if (rana.y < L.margenDelBorde) { quieroY = tope; cercaDeUnBorde = true; }
+  else if (rana.y > ALTO - L.margenDelBorde) { quieroY = -tope; cercaDeUnBorde = true; }
+  if (!cercaDeUnBorde) return;
+  const largo = Math.hypot(quieroX, quieroY);        // se ajusta para que la velocidad deseada sea justo la máxima
+  empujar(rana, (quieroX / largo) * tope - rana.vx, (quieroY / largo) * tope - rana.vy, L.pesoDelBorde);
 }
 
 // Las ranas se mueven a saltos: un rato quietas, un rato deprisa.

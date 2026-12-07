@@ -8,7 +8,8 @@ import { alMotor } from './lugar.js';
 const NUMEROS_NECESARIOS = {
   anfibio: [
     // agua del cuerpo
-    'evapora', 'bebe', 'bebeLluvia', 'noche', 'bajoRoca', 'entrePlantas', 'letargo', 'umbralLetargo', 'torpe', 'letal',
+    'pielPierde', 'pielMedidaTemp', 'pielMedidaHumedad', 'superficieCoef', 'superficieExp', 'pielExpuesta', 'masaAdulta', 'masaAlNacer',
+    'bebe', 'bebeLluvia', 'bajoRoca', 'entrePlantas', 'letargo', 'umbralLetargo', 'torpe', 'letal',
     // energía
     'ayuno', 'letargoEnergia', 'bocado', 'lengua', 'energiaPuesta', 'costePuesta', 'energiaInicial', 'energiaAlNacer',
     // conducta: cuánto pesa cada cosa
@@ -58,7 +59,7 @@ export function definirEspecie(ficha) {
 
 // Una copia de una ficha con algunos números cambiados. La ficha original no se toca.
 // Sirve para preguntar «¿y si este número fuera otro?» sin editar la ficha de la especie.
-// Ejemplo: variarEspecie(RANA_COMUN, { evapora: 0.0005 })
+// Ejemplo: variarEspecie(RANA_COMUN, { pielPierde: 0.46 })
 // La copia recuerda qué se le cambió (`cambios`), para poder guardar y recuperar un mundo que la use.
 export function variarEspecie(ficha, cambios) {
   const desconocidos = Object.keys(cambios).filter(nombre => !(nombre in ficha.numeros));

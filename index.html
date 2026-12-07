@@ -267,7 +267,7 @@ td.num{font-variant-numeric:tabular-nums}
         <tr><td>3 · Qué ocurre en cada paso</td><td>Cada rana: pierde o recupera agua → gasta energía → recalcula sus pesos → suma las fuerzas → se mueve y, si puede, come. Mientras llueve, las charcas suben. Una vez al día: temperatura, sorteo de la lluvia, evaporación de cada charca, llegadas de otros estanques, puestas, eclosiones, metamorfosis y maduración.</td></tr>
         <tr><td>4 · Conceptos de diseño</td><td><b>Emerge</b> (no está programado): cuál de los desenlaces le toca a cada rana. Las reglas dicen cuándo se aletarga y cuándo muere; que a esta le pase una cosa, otra, o que se vaya, sale de dónde está, de la hora y de su temperamento. <b>Percibe</b>: dónde hay agua y refugio, y si es de día. <b>Azar</b>: el paseo, el día de la puesta, cuántas crías sobreviven y cuándo llega una rana de otro estanque.</td></tr>
         <tr><td>5 · Estado inicial</td><td>1 de abril del año 1, 08:00. Adán y Eva, adultos de 3 años, en un estanque. Unas rocas y unas plantas.</td></tr>
-        <tr><td>6 · Datos de entrada</td><td>La lluvia y la temperatura medias de cada mes en Madrid (Retiro, 1981–2010).</td></tr>
+        <tr><td>6 · Datos de entrada</td><td>De cada mes en Madrid (Retiro, 1981–2010): la lluvia, la temperatura media, máxima y mínima, y la humedad.</td></tr>
         <tr><td>7 · Submodelos</td><td>Balance de agua, energía y caza, pesos y movimiento, lluvia y estanque, ciclo de vida y llegadas de otros estanques. Sus números están abajo.</td></tr>
       </table></div>
       <p class="especie" id="especie"></p>
@@ -296,6 +296,7 @@ td.num{font-variant-numeric:tabular-nums}
         <li>Tolerancia a la deshidratación según el hábitat: Thorson y Svihla, 1943, <i>Ecology</i> 24: 374–381 (citado por fuentes secundarias; no he visto el original).</li>
         <li>Llegar de otros estanques: las ranas verdes cambian de charca a menudo; en Suiza, el 12 % de los adultos en un año, en cualquier época, y menos cuanto más lejos está la otra charca (<a href="https://www.zora.uzh.ch/entities/publication/844f59c6-3fa4-46a1-b97c-50f9ff6b8661">Holenweg Peter, 2001</a>). La rana común se mueve entre charcas cercanas, a veces a cientos de metros (<a href="https://link.springer.com/article/10.1007/s10980-022-01520-x">Reyes-Moya, Sánchez-Montes y Martínez-Solano, 2022</a>), y en Andalucía apareció en 7 de 15 charcas nuevas en su primer año (<a href="https://www.andaluciabirdsociety.org/abs-conservation-projects/sources-for-life/restoring-water-points-creating-sources-for-life-2e-part-conclusions/">proyecto «Fuentes de vida»</a>). En los anfibios no hay una regla general sobre si se dispersan más las hembras o los machos (<a href="https://orbi.uliege.be/bitstream/2268/244844/1/Q_Rev_Biol_2020_Author_Version.pdf">Cayuela et al., 2020</a>). Estas fuentes las he leído por su resumen.</li>
         <li>Escala: en época de cría la rana común se mueve unos 49 m de media entre capturas, con un máximo de 168 m (<a href="https://digital.csic.es/handle/10261/132808">Sánchez-Montes y Martínez-Solano, 2011</a>), y mide hasta 8 cm (<a href="https://academic.oup.com/cz/article/66/4/417/5671696">Moreno-Rueda et al., 2020</a>). La culebra viperina caza al acecho (<a href="https://www.thebhs.org/publications/the-herpetological-journal/volume-1-number-2-june-1986/1124-04-diet-and-foraging-behaviour-of-natrix-maura">Hailey y Davies, 1986</a>). Leídas por su resumen. Un paso del modelo es un minuto: la caza y la huida, que duran menos de un segundo, están estiradas.</li>
+        <li>Pérdida de agua por la piel: una rana verde del mismo género pierde 0,23 g por cada 100 cm² de piel y hora, a 25 °C y 80 % de humedad (<a href="https://www.sciencedirect.com/science/article/abs/pii/0300962980902704">estudio de 1980, leído por su resumen</a>). El modelo parte de esa medida: la multiplica por lo seco que esté el aire cada día en Madrid (temperatura máxima, mínima y humedad de <a href="https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos?l=3195">AEMET</a>) y por la piel que tiene la rana según su masa (<a href="https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2018.00159/full">fórmula usada en Roznik et al., 2018</a>). Una adulta pierde entre un 0,2 y un 1,5 % de su masa por hora; una cría, hasta cuatro veces más.</li>
         <li>Movimiento: Reynolds, 1999, tal como lo explica <a href="https://natureofcode.com/autonomous-agents/"><i>The Nature of Code</i>, capítulo 5</a>. Protocolo ODD: <a href="https://www.jasss.org/23/2/7.html">Grimm et al., 2020</a>.</li>
       </ul>
     </div>
@@ -357,20 +358,16 @@ const PARAMS_LUGAR = [
   ['metrosPorUnidad', METROS_POR_UNIDAD, 'Metros que mide una unidad del mapa', 'supuesto', 'el lugar mide 96 × 56 m; así las charcas quedan a 27 y 53 m del estanque, dentro de lo que se mueve esta rana en época de cría (49 ± 41 m de media, estudio)'],
   ['amanece', 7, 'Hora a la que empieza el día', 'supuesto', 'la misma todo el año'],
   ['anochece', 21, 'Hora a la que empieza la noche', 'supuesto', ''],
-  ['veranoDesde', 5, 'Mes en que empieza el calor fuerte (0 = enero; 5 = junio)', 'supuesto', ''],
+  ['veranoDesde', 5, 'Mes en que empieza el verano (0 = enero; 5 = junio)', 'supuesto', 'solo sirve para nombrar la estación'],
   ['veranoHasta', 8, 'Mes en que termina (8 = septiembre)', 'supuesto', ''],
-  ['inviernoDesde', 11, 'Mes en que empieza el frío (11 = diciembre)', 'supuesto', ''],
+  ['inviernoDesde', 11, 'Mes en que empieza el invierno (11 = diciembre)', 'supuesto', 'solo sirve para nombrar la estación'],
   ['inviernoHasta', 1, 'Mes en que termina (1 = febrero)', 'supuesto', ''],
-  ['calorVerano', 1.3, 'En verano se evapora esta cantidad de veces lo normal: el agua de las charcas y la de las ranas', 'supuesto', ''],
-  ['calorInvierno', 0.5, 'En invierno', 'supuesto', ''],
-  ['calorResto', 0.8, 'En primavera y otoño', 'supuesto', ''],
-  ['temperaturaSinClima', 20, 'Temperatura fija de un mundo sin clima, en °C', 'supuesto', 'templado: nadie hiberna'],
   ['mmPorDiaDeLluvia', 5.8, 'Lluvia media de un día lluvioso, en mm', 'estudio', 'enero en Madrid: 33 mm en 5,7 días; aplicarlo a todos los meses es un supuesto'],
   ['lluviaHoras', 4, 'Horas que dura la lluvia un día lluvioso, de media', 'supuesto', ''],
   ['lluviaEmpiezaAntesDe', 20, 'La lluvia empieza a una hora cualquiera del día, antes de esta', 'supuesto', ''],
   ['lluviaDuracionMinima', 0.5, 'Un día lluvioso dura como poco esta fracción de `lluviaHoras`', 'supuesto', 'dura entre 0,5 y 1,5 veces esa media'],
   ['llenaPorMm', 0.012, 'Cuánto llena el estanque cada mm de lluvia (1 = lleno)', 'supuesto', ''],
-  ['secaPorDia', 0.009, 'Cuánto baja el estanque cada día por evaporación', 'supuesto', 'se multiplica por el calor de la época'],
+  ['secaPorDia', 0.0064, 'Cuánto baja el estanque en un día, de media en el año', 'supuesto', 'cada día baja más o menos que eso según lo seco que esté el aire. Ajustado para que el estanque sea permanente: se seca unos 8 días al año de media'],
   ['nivelSeco', 0.03, 'Nivel por debajo del cual el estanque se seca', 'supuesto', ''],
   ['nivelVuelve', 0.15, 'Nivel con el que un lecho seco vuelve a ser estanque', 'supuesto', ''],
   ['radioCasiVacio', 0.35, 'Radio con que se ve una charca casi vacía, respecto a cuando está llena', 'supuesto', 'el resto lo gana según la raíz cuadrada del nivel'],
@@ -382,8 +379,8 @@ const PARAMS_LUGAR = [
   ['esperaInsectoEnAgua', 2, 'Sobre el agua tardan en llegar esta cantidad de veces más', 'supuesto', ''],
   ['velocidadInsecto', 0.09, 'Lo que avanza un insecto cada minuto', 'supuesto', 'revolotea sin alejarse; no es su velocidad de vuelo', 'm/min'],
   ['giroDelInsecto', 1.2, 'Cuánto puede cambiar de rumbo un insecto cada minuto, en radianes', 'supuesto', ''],
-  ['margenDelBorde', 2.4, 'Distancia al borde del mapa a la que algo empuja a la rana hacia dentro', 'supuesto', 'el borde es un artificio del mapa, no algo del campo', 'm'],
-  ['empujeDelBorde', 0.02, 'Fuerza de ese empujón', 'supuesto', '', 'm/min²'],
+  ['margenDelBorde', 2.4, 'Distancia al borde del mapa a la que la rana quiere volver hacia dentro', 'supuesto', 'el borde es un artificio del mapa, no algo del campo', 'm'],
+  ['pesoDelBorde', 2, 'Cuánto le tira volver hacia dentro cuando está en ese margen', 'supuesto', ''],
   ['fueraDelMapa', 3, 'Distancia más allá del borde a la que una rana se da por ida', 'supuesto', '', 'm'],
   ['destinoAlIrse', 6, 'Distancia más allá del borde hacia la que camina la que se va', 'supuesto', '', 'm'],
   ['diasQueSeVeUnCuerpo', 4, 'Días que una rana muerta sigue en el mapa', 'supuesto', 'no cambia ningún resultado: solo lo que se ve'],
@@ -408,7 +405,7 @@ const ESCENARIO = {
   pareja: [{ nombre: 'Adán', sexo: 'm', anios: 3, x: -3, y: 1 }, { nombre: 'Eva', sexo: 'h', anios: 3, x: 3.5, y: -2 }],
 };
 
-const VERSION_MODELO = '0.8.1';
+const VERSION_MODELO = '0.9.0';
 
 // Por dónde entra quien llega de fuera (una culebra, una rana de otro estanque):
 // por el borde izquierdo o el derecho, a cara o cruz, y a una altura cualquiera.
@@ -457,30 +454,25 @@ const esDeDia = fechaYHora => fechaYHora.hora >= L.amanece && fechaYHora.hora < 
 const esVerano = hoy => hoy.mes >= L.veranoDesde && hoy.mes <= L.veranoHasta;
 const esInvierno = hoy => hoy.mes >= L.inviernoDesde || hoy.mes <= L.inviernoHasta;      // de diciembre a febrero: cruza el cambio de año
 
-// Cuánto aprieta el calor según la época. Multiplica lo que se evapora: de las charcas y de las ranas.
-const calor = hoy => (esVerano(hoy) ? L.calorVerano : esInvierno(hoy) ? L.calorInvierno : L.calorResto);
-
 // La estación, en una palabra. Primavera y otoño son los meses que quedan antes y después del verano.
 const estacionDe = hoy => (esVerano(hoy) ? 'verano' : esInvierno(hoy) ? 'invierno' : hoy.mes < L.veranoDesde ? 'primavera' : 'otoño');
 
 const textoFecha = hoy => hoy.dia + ' de ' + MESES[hoy.mes] + ' · año ' + hoy.anio;
 
 // ---- motor/clima.js ----
-// El tiempo atmosférico: llueve según el clima real de Madrid, y el estanque sube y baja.
+// El tiempo atmosférico: la temperatura y la humedad de Madrid, la lluvia, y cómo suben y bajan las charcas.
 
-// Lluvia media de cada mes en Madrid (Retiro, 1981–2010), en mm. De enero a diciembre.
-const LLUVIA_MM = [33, 35, 25, 45, 51, 21, 12, 10, 22, 60, 58, 51];
+// ---------- los datos: Madrid (Retiro), medias de 1981–2010 según AEMET. De enero a diciembre ----------
+// Comprobado de enero a octubre. Noviembre y diciembre de la temperatura y la humedad quedan sin comprobar.
+const LLUVIA_MM = [33, 35, 25, 45, 51, 21, 12, 10, 22, 60, 58, 51];                              // lluvia del mes, en mm
+const TEMPERATURA = [6.3, 7.9, 11.2, 12.9, 16.7, 22.2, 25.6, 25.1, 20.9, 15.1, 9.9, 6.9];       // temperatura media, en °C
+const TEMP_MAXIMA = [9.8, 12.0, 16.3, 18.2, 22.2, 28.2, 32.1, 31.3, 26.4, 19.4, 13.5, 10.0];    // media de las máximas de cada día
+const TEMP_MINIMA = [2.7, 3.7, 6.2, 7.7, 11.3, 16.1, 19.0, 18.8, 15.4, 10.7, 6.3, 3.6];         // media de las mínimas de cada día
+const HUMEDAD = [71, 65, 55, 56, 53, 44, 38, 41, 50, 64, 71, 74];                               // humedad relativa media, en %
 
-// Temperatura media de cada mes en Madrid (Retiro, 1981–2010), en °C. De enero a diciembre.
-// De enero a mayo está comprobado en AEMET; de junio a diciembre, pendiente de comprobar.
-const TEMPERATURA = [6.3, 7.9, 11.2, 12.9, 16.7, 22.2, 25.6, 25.1, 20.9, 15.1, 9.9, 6.9];
-
-// Cuántos días de lluvia se guardan para dibujar las rayitas del año. No es un número del modelo: solo ocupa memoria.
-const DIAS_DE_LLUVIA_QUE_SE_RECUERDAN = 400;
-
-// Temperatura de un día. Los datos son la media de cada mes, que se toma como la del día central.
-// Para cualquier otro día se traza una línea recta entre el centro de un mes y el del siguiente.
-function temperaturaDe(hoy) {
+// El valor de un día cualquiera a partir de una tabla de medias mensuales. La media de un mes se toma
+// como la de su día central; para los demás días se traza una línea recta entre el centro de un mes y el del siguiente.
+function valorDelDia(tabla, hoy) {
   const mitadDelMes = diasDelMes(hoy.mes) / 2;
   const diasPasadosDelMes = hoy.dia - 1;
   let mesDeAntes, mesDeDespues, parteRecorrida;      // parteRecorrida: 0 en el centro de un mes, 1 en el del siguiente
@@ -495,8 +487,51 @@ function temperaturaDe(hoy) {
     mesDeDespues = (hoy.mes + 1) % 12;
     parteRecorrida = (diasPasadosDelMes - mitadDelMes) / (mitadDelMes + diasDelMes(mesDeDespues) / 2);
   }
-  return TEMPERATURA[mesDeAntes] + (TEMPERATURA[mesDeDespues] - TEMPERATURA[mesDeAntes]) * parteRecorrida;
+  return tabla[mesDeAntes] + (tabla[mesDeDespues] - tabla[mesDeAntes]) * parteRecorrida;
 }
+
+// Temperatura media de un día, en °C.
+const temperaturaDe = hoy => valorDelDia(TEMPERATURA, hoy);
+
+// ---------- lo seco que está el aire ----------
+// Cuánta agua cabe en el aire a una temperatura, en kPa (presión de vapor de saturación, fórmula de Tetens).
+// Cuanto más caliente está el aire, más agua admite.
+const presionDeSaturacion = grados => 0.6108 * Math.exp((17.27 * grados) / (grados + 237.3));
+
+// Lo que le falta al aire para estar lleno de agua, en kPa (déficit de presión de vapor).
+// De eso depende cuánto se evapora: de una charca y de la piel de una rana.
+// El vapor que hay en el aire sale de la humedad y la temperatura medias del día, y se supone el mismo a todas horas.
+// De día se toma una temperatura a medio camino entre la media y la máxima; de noche, entre la media y la mínima.
+function sequedadDelAire(hoy, deDia) {
+  const media = valorDelDia(TEMPERATURA, hoy);
+  const vaporQueHay = (valorDelDia(HUMEDAD, hoy) / 100) * presionDeSaturacion(media);
+  const extremo = valorDelDia(deDia ? TEMP_MAXIMA : TEMP_MINIMA, hoy);
+  const temperaturaAEsaHora = (media + extremo) / 2;
+  return Math.max(0, presionDeSaturacion(temperaturaAEsaHora) - vaporQueHay);
+}
+
+// La sequedad del aire de un día entero, de media.
+const sequedadMediaDelDia = hoy => presionDeSaturacion(valorDelDia(TEMPERATURA, hoy)) * (1 - valorDelDia(HUMEDAD, hoy) / 100);
+
+// La media de todo el año. Se calcula una vez: sirve para repartir la evaporación de las charcas entre los días.
+let sequedadMediaDelAnio = null;
+function sequedadDeUnDiaMedio() {
+  if (sequedadMediaDelAnio === null) {
+    let suma = 0;
+    for (let mes = 0; mes < 12; mes++) for (let dia = 1; dia <= diasDelMes(mes); dia++) suma += sequedadMediaDelDia({ mes, dia });
+    sequedadMediaDelAnio = suma / 365;
+  }
+  return sequedadMediaDelAnio;
+}
+
+// Deja apuntado en el mundo cómo está el aire hoy: lo seco que está de día y de noche.
+// En un mundo con clima se llama cada medianoche. En uno sin clima, una vez: el aire es siempre el del día en que empieza.
+function ponerElAire(mundo, hoy) {
+  mundo.aire = { dia: sequedadDelAire(hoy, true), noche: sequedadDelAire(hoy, false), media: sequedadMediaDelDia(hoy) };
+}
+
+// Cuántos días de lluvia se guardan para dibujar las rayitas del año. No es un número del modelo: solo ocupa memoria.
+const DIAS_DE_LLUVIA_QUE_SE_RECUERDAN = 400;
 
 // ¿Está lloviendo en este minuto?
 const llueve = mundo => mundo.t >= mundo.lluviaDesde && mundo.t < mundo.lluviaHasta;
@@ -510,6 +545,7 @@ const tieneNivel = cosa => cosa.tipo === 'agua' || cosa.tipo === 'lecho';
 // Una vez al día, a medianoche: se decide si hoy llueve, y cada charca pierde lo que se evapora.
 // El agua de la lluvia no entra aquí: va entrando minuto a minuto mientras llueve (caerLluvia).
 function climaDelDia(mundo, hoy) {
+  ponerElAire(mundo, hoy);
   sortearLluviaDeHoy(mundo, hoy);
   for (const cosa of mundo.cosas) if (tieneNivel(cosa)) evaporar(mundo, cosa, hoy);
 }
@@ -563,10 +599,12 @@ function repartirEntreLasCharcas(mundo, milimetros) {
   }
 }
 
-// Lo que pierde hoy una charca por evaporación. Si baja demasiado se seca y queda el lecho.
+// Lo que pierde hoy una charca por evaporación: más cuanto más seco esté el aire.
+// `secaPorDia` es lo que baja un día medio del año. Si baja demasiado se seca y queda el lecho.
 function evaporar(mundo, charca, hoy) {
+  const cuantoMasSecoQueLaMedia = mundo.aire.media / sequedadDeUnDiaMedio();
   // se divide entre el fondo: una charca de poco fondo se vacía mucho más deprisa
-  const baja = (L.secaPorDia * calor(hoy)) / charca.fondo;
+  const baja = (L.secaPorDia * cuantoMasSecoQueLaMedia) / charca.fondo;
   charca.nivel = Math.max(0, charca.nivel - baja);
   if (charca.tipo === 'agua' && charca.nivel <= L.nivelSeco) {
     const esTemporal = charca.fondo < 1;
@@ -588,7 +626,8 @@ function evaporar(mundo, charca, hoy) {
 const NUMEROS_NECESARIOS = {
   anfibio: [
     // agua del cuerpo
-    'evapora', 'bebe', 'bebeLluvia', 'noche', 'bajoRoca', 'entrePlantas', 'letargo', 'umbralLetargo', 'torpe', 'letal',
+    'pielPierde', 'pielMedidaTemp', 'pielMedidaHumedad', 'superficieCoef', 'superficieExp', 'pielExpuesta', 'masaAdulta', 'masaAlNacer',
+    'bebe', 'bebeLluvia', 'bajoRoca', 'entrePlantas', 'letargo', 'umbralLetargo', 'torpe', 'letal',
     // energía
     'ayuno', 'letargoEnergia', 'bocado', 'lengua', 'energiaPuesta', 'costePuesta', 'energiaInicial', 'energiaAlNacer',
     // conducta: cuánto pesa cada cosa
@@ -638,7 +677,7 @@ function definirEspecie(ficha) {
 
 // Una copia de una ficha con algunos números cambiados. La ficha original no se toca.
 // Sirve para preguntar «¿y si este número fuera otro?» sin editar la ficha de la especie.
-// Ejemplo: variarEspecie(RANA_COMUN, { evapora: 0.0005 })
+// Ejemplo: variarEspecie(RANA_COMUN, { pielPierde: 0.46 })
 // La copia recuerda qué se le cambió (`cambios`), para poder guardar y recuperar un mundo que la use.
 function variarEspecie(ficha, cambios) {
   const desconocidos = Object.keys(cambios).filter(nombre => !(nombre in ficha.numeros));
@@ -667,10 +706,16 @@ const RANA_COMUN = definirEspecie({
   descripcion: 'Rana muy ligada al agua, de charcas, ríos y acequias de la península ibérica. Come sobre todo insectos. Cría en primavera y verano.',
   grupos: [
     { titulo: 'El agua del cuerpo', parametros: [
-      ['evapora', 0.00025, 'Agua que pierde por minuto, de día y al sol (parte de su masa)', 'supuesto', ''],
+      ['pielPierde', 0.23, 'Agua que pierde por la piel: gramos por cada 100 cm² y hora, con el aire de la medida', 'estudio', 'medido en la rana verde europea, del mismo género'],
+      ['pielMedidaTemp', 25, 'Temperatura del aire en esa medida, en °C', 'estudio', ''],
+      ['pielMedidaHumedad', 80, 'Humedad del aire en esa medida, en %', 'estudio', 'aire quieto. Con aire más seco pierde en proporción más: eso es un supuesto'],
+      ['superficieCoef', 9.9, 'La piel de una rana, en cm², es este número por su masa elevada al siguiente', 'estudio', 'fórmula habitual en anfibios'],
+      ['superficieExp', 0.56, 'El exponente de esa fórmula', 'estudio', 'por eso una rana pequeña tiene más piel por gramo'],
+      ['pielExpuesta', 0.67, 'Parte de la piel que queda al aire, con la rana recogida sobre sí misma', 'estudio', 'dos tercios; que esté siempre recogida es un supuesto'],
+      ['masaAdulta', 30, 'Masa de una rana adulta, en gramos', 'supuesto', 'dos bases de datos dan 32 g y 70 g; no hay una medida fiable'],
+      ['masaAlNacer', 1, 'Masa de una cría al salir del agua, en gramos', 'supuesto', 'crece en línea recta hasta la adulta'],
       ['bebe', 0.004, 'Agua que recupera por minuto dentro del estanque', 'supuesto', ''],
       ['bebeLluvia', 0.001, 'Agua que recupera por minuto bajo la lluvia', 'supuesto', ''],
-      ['noche', 0.3, 'De noche pierde esta fracción de lo que pierde de día', 'supuesto', ''],
       ['bajoRoca', 0.25, 'Bajo las rocas pierde esta fracción', 'supuesto', ''],
       ['entrePlantas', 0.5, 'Entre las plantas pierde esta fracción', 'supuesto', ''],
       ['letargo', 0.04, 'Aletargada pierde esta fracción', 'supuesto', 'las ranas que estivan aguantan meses'],
@@ -838,14 +883,35 @@ function balanceDeAgua(mundo, rana, fechaYHora) {
     rana.perdida = Math.max(0, rana.perdida - ficha.bebeLluvia);
     return;
   }
-  // fuera del agua pierde por la piel: menos de noche, a cubierto o aletargada
-  let ritmo = ficha.evapora * calor(fechaYHora) * (esDeDia(fechaYHora) ? 1 : ficha.noche);
+  // fuera del agua pierde por la piel: según lo seco que esté el aire y su tamaño, y menos a cubierto o aletargada
+  let ritmo = perdidaPorLaPiel(mundo, rana, fechaYHora);
   if (rana.cobijo === 'rocas') ritmo *= ficha.bajoRoca;
   if (rana.cobijo === 'plantas') ritmo *= ficha.entrePlantas;
   const duerme = rana.estado === 'aletargada' || rana.estado === 'invernando';
   if (duerme) ritmo *= ficha.letargo;
   rana.perdida += ritmo;
   if (rana.perdida > rana.perdidaMax) rana.perdidaMax = rana.perdida;      // se recuerda la mayor pérdida que ha tenido
+}
+
+// Cuánto pesa una rana, en gramos: crece en línea recta desde que sale del agua hasta que es adulta.
+function masaDe(mundo, rana) {
+  const ficha = rana.especie.numeros;
+  const loQueHaCrecido = Math.min(1, edad(mundo, rana) / ficha.madurez);
+  return ficha.masaAlNacer + (ficha.masaAdulta - ficha.masaAlNacer) * loQueHaCrecido;
+}
+
+// Parte de su masa que pierde por la piel en un minuto, al aire y sin nada que la cubra.
+// Sale de una medida: los gramos de agua que pierde cada 100 cm² de piel en una hora, con un aire conocido.
+// Con un aire más seco pierde en proporción más, y una rana pequeña pierde más deprisa
+// porque tiene más piel por cada gramo de cuerpo.
+function perdidaPorLaPiel(mundo, rana, fechaYHora) {
+  const ficha = rana.especie.numeros;
+  const masa = masaDe(mundo, rana);                                                                    // gramos
+  const pielAlAire = ficha.superficieCoef * Math.pow(masa, ficha.superficieExp) * ficha.pielExpuesta;  // cm²
+  const sequedadAhora = esDeDia(fechaYHora) ? mundo.aire.dia : mundo.aire.noche;                       // kPa
+  const sequedadDeLaMedida = presionDeSaturacion(ficha.pielMedidaTemp) * (1 - ficha.pielMedidaHumedad / 100);
+  const gramosPorHora = (ficha.pielPierde / 100) * pielAlAire * (sequedadAhora / sequedadDeLaMedida);
+  return gramosPorHora / masa / 60;
 }
 
 // Bajo qué está: 'rocas', 'plantas' o nada (null). Si está bajo las dos cosas, mandan las rocas.
@@ -1566,7 +1632,7 @@ function conectar(mundo) {
 // ---------- el mundo el primer día ----------
 // Crea el mundo de partida: el lugar, la pareja y sus insectos. Lo que se le pide:
 //   refugio       si hay rocas y plantas
-//   clima         si llueve, hay estaciones y las charcas suben y bajan
+//   clima         si llueve, hay estaciones y las charcas suben y bajan. Sin clima: siempre el mismo día de abril
 //   depredadores  si puede llegar la culebra
 //   inmigracion   si llegan ranas de otros estanques. Sin ella, el lugar es una isla
 //   especie       la ficha con la que nacen las ranas
@@ -1582,7 +1648,7 @@ function crearMundo(semilla, { refugio = true, clima = true, depredadores = true
     depredadores: [],        // los que están ahora mismo en el lugar
     especiesDepredadoras: depredadores ? [CULEBRA_VIPERINA] : [],
     // el tiempo que hace
-    temperatura: L.temperaturaSinClima,
+    temperatura: 0, aire: null,   // se ponen justo debajo: la temperatura media de hoy y lo seco que está el aire
     lluviaDesde: -1, lluviaHasta: -1, lluviaTotal: 0,
     lluviaPorCaer: 0, lluviaPorMinuto: 0,   // el agua de la lluvia de hoy que aún no ha caído, y a qué ritmo cae
     // lo que se va apuntando
@@ -1598,7 +1664,9 @@ function crearMundo(semilla, { refugio = true, clima = true, depredadores = true
   };
   mundo.historia = nuevaHistoria(mundo);   // el censo diario
   conectar(mundo);
-  if (clima) mundo.temperatura = temperaturaDe(fecha(0));
+  // el tiempo del primer día. En un mundo sin clima se queda así para siempre: es siempre el mismo día de abril
+  mundo.temperatura = temperaturaDe(fecha(0));
+  ponerElAire(mundo, fecha(0));
 
   // el lugar. El orden importa: cada cosa que se pone consulta el azar
   const lugar = ESCENARIO;
@@ -1882,7 +1950,7 @@ function minutoDeUnaRana(mundo, rana, fechaYHora) {
   if (mundo.azar() < ficha.probCambiarDeSitio) nuevoSitio(mundo, rana);
 
   // 4. se mueve
-  empujarDesdeLosBordes(rana);
+  noSalirseDelMapa(rana);
   const velocidadTope = saltarODescansar(mundo, rana);
   avanzarUnMinuto(rana, velocidadTope);
 
@@ -1898,15 +1966,22 @@ function caminarHaciaFuera(rana) {
   buscar(rana, destinoX, rana.y, rana.especie.numeros.pesoIrseSinSitio);
 }
 
-// Los bordes del mapa la devuelven al lugar, salvo que haya decidido irse.
-function empujarDesdeLosBordes(rana) {
+// No salirse del mapa, salvo que haya decidido irse. Es la conducta «stay within walls» de The Nature of Code:
+// cerca de un borde quiere ir a su velocidad máxima en dirección contraria a ese borde,
+// conservando lo que lleve en la otra dirección. La fuerza sale de la fórmula de siempre.
+function noSalirseDelMapa(rana) {
   const pesos = rana.pesos;
   const quiereIrse = rana.emigra || pesos.irse > Math.max(pesos.agua, pesos.refugio, pesos.comer, pesos.pasear);
   if (quiereIrse) return;
-  if (rana.x < L.margenDelBorde) rana.ax += L.empujeDelBorde;
-  if (rana.x > ANCHO - L.margenDelBorde) rana.ax -= L.empujeDelBorde;
-  if (rana.y < L.margenDelBorde) rana.ay += L.empujeDelBorde;
-  if (rana.y > ALTO - L.margenDelBorde) rana.ay -= L.empujeDelBorde;
+  const tope = velocidadMaxima(rana);
+  let quieroX = rana.vx, quieroY = rana.vy, cercaDeUnBorde = false;
+  if (rana.x < L.margenDelBorde) { quieroX = tope; cercaDeUnBorde = true; }
+  else if (rana.x > ANCHO - L.margenDelBorde) { quieroX = -tope; cercaDeUnBorde = true; }
+  if (rana.y < L.margenDelBorde) { quieroY = tope; cercaDeUnBorde = true; }
+  else if (rana.y > ALTO - L.margenDelBorde) { quieroY = -tope; cercaDeUnBorde = true; }
+  if (!cercaDeUnBorde) return;
+  const largo = Math.hypot(quieroX, quieroY);        // se ajusta para que la velocidad deseada sea justo la máxima
+  empujar(rana, (quieroX / largo) * tope - rana.vx, (quieroY / largo) * tope - rana.vy, L.pesoDelBorde);
 }
 
 // Las ranas se mueven a saltos: un rato quietas, un rato deprisa.
@@ -2023,7 +2098,7 @@ function exportarMundo(mundo) {
     especie: mundo.especie.id, cambiosDeEspecie: mundo.especie.cambios ? { ...mundo.especie.cambios } : null,
     especiesDepredadoras: mundo.especiesDepredadoras.map(especie => especie.id),
     clima: mundo.clima, inmigracion: mundo.inmigracion,
-    temperatura: mundo.temperatura, inviernoAnunciado: mundo.inviernoAnunciado,
+    temperatura: mundo.temperatura, aire: { ...mundo.aire }, inviernoAnunciado: mundo.inviernoAnunciado,
     lluviaDesde: mundo.lluviaDesde, lluviaHasta: mundo.lluviaHasta, lluviaTotal: mundo.lluviaTotal,
     lluviaPorCaer: mundo.lluviaPorCaer, lluviaPorMinuto: mundo.lluviaPorMinuto,
     sinAguaDesde: mundo.sinAguaDesde, sinComidaDesde: mundo.sinComidaDesde, sinRanasDesde: mundo.sinRanasDesde,
@@ -2088,6 +2163,10 @@ function importarMundo(datos) {
     mundo.historia = nuevaHistoria(mundo);
     apuntarCenso(mundo);
   }
+
+  // el aire: un guardado antiguo no lo traía. Se calcula para el día en que está (o el primero, si no tiene clima)
+  if (datos.aire) mundo.aire = { ...datos.aire };
+  else ponerElAire(mundo, fecha(mundo.clima ? mundo.t : 0));
 
   conectar(mundo);
   // si se guardó con otra versión del modelo, queda dicho en su diario: desde hoy sigue con las reglas de ahora

@@ -25,20 +25,16 @@ export const PARAMS_LUGAR = [
   ['metrosPorUnidad', METROS_POR_UNIDAD, 'Metros que mide una unidad del mapa', 'supuesto', 'el lugar mide 96 × 56 m; así las charcas quedan a 27 y 53 m del estanque, dentro de lo que se mueve esta rana en época de cría (49 ± 41 m de media, estudio)'],
   ['amanece', 7, 'Hora a la que empieza el día', 'supuesto', 'la misma todo el año'],
   ['anochece', 21, 'Hora a la que empieza la noche', 'supuesto', ''],
-  ['veranoDesde', 5, 'Mes en que empieza el calor fuerte (0 = enero; 5 = junio)', 'supuesto', ''],
+  ['veranoDesde', 5, 'Mes en que empieza el verano (0 = enero; 5 = junio)', 'supuesto', 'solo sirve para nombrar la estación'],
   ['veranoHasta', 8, 'Mes en que termina (8 = septiembre)', 'supuesto', ''],
-  ['inviernoDesde', 11, 'Mes en que empieza el frío (11 = diciembre)', 'supuesto', ''],
+  ['inviernoDesde', 11, 'Mes en que empieza el invierno (11 = diciembre)', 'supuesto', 'solo sirve para nombrar la estación'],
   ['inviernoHasta', 1, 'Mes en que termina (1 = febrero)', 'supuesto', ''],
-  ['calorVerano', 1.3, 'En verano se evapora esta cantidad de veces lo normal: el agua de las charcas y la de las ranas', 'supuesto', ''],
-  ['calorInvierno', 0.5, 'En invierno', 'supuesto', ''],
-  ['calorResto', 0.8, 'En primavera y otoño', 'supuesto', ''],
-  ['temperaturaSinClima', 20, 'Temperatura fija de un mundo sin clima, en °C', 'supuesto', 'templado: nadie hiberna'],
   ['mmPorDiaDeLluvia', 5.8, 'Lluvia media de un día lluvioso, en mm', 'estudio', 'enero en Madrid: 33 mm en 5,7 días; aplicarlo a todos los meses es un supuesto'],
   ['lluviaHoras', 4, 'Horas que dura la lluvia un día lluvioso, de media', 'supuesto', ''],
   ['lluviaEmpiezaAntesDe', 20, 'La lluvia empieza a una hora cualquiera del día, antes de esta', 'supuesto', ''],
   ['lluviaDuracionMinima', 0.5, 'Un día lluvioso dura como poco esta fracción de `lluviaHoras`', 'supuesto', 'dura entre 0,5 y 1,5 veces esa media'],
   ['llenaPorMm', 0.012, 'Cuánto llena el estanque cada mm de lluvia (1 = lleno)', 'supuesto', ''],
-  ['secaPorDia', 0.009, 'Cuánto baja el estanque cada día por evaporación', 'supuesto', 'se multiplica por el calor de la época'],
+  ['secaPorDia', 0.0064, 'Cuánto baja el estanque en un día, de media en el año', 'supuesto', 'cada día baja más o menos que eso según lo seco que esté el aire. Ajustado para que el estanque sea permanente: se seca unos 8 días al año de media'],
   ['nivelSeco', 0.03, 'Nivel por debajo del cual el estanque se seca', 'supuesto', ''],
   ['nivelVuelve', 0.15, 'Nivel con el que un lecho seco vuelve a ser estanque', 'supuesto', ''],
   ['radioCasiVacio', 0.35, 'Radio con que se ve una charca casi vacía, respecto a cuando está llena', 'supuesto', 'el resto lo gana según la raíz cuadrada del nivel'],
@@ -50,8 +46,8 @@ export const PARAMS_LUGAR = [
   ['esperaInsectoEnAgua', 2, 'Sobre el agua tardan en llegar esta cantidad de veces más', 'supuesto', ''],
   ['velocidadInsecto', 0.09, 'Lo que avanza un insecto cada minuto', 'supuesto', 'revolotea sin alejarse; no es su velocidad de vuelo', 'm/min'],
   ['giroDelInsecto', 1.2, 'Cuánto puede cambiar de rumbo un insecto cada minuto, en radianes', 'supuesto', ''],
-  ['margenDelBorde', 2.4, 'Distancia al borde del mapa a la que algo empuja a la rana hacia dentro', 'supuesto', 'el borde es un artificio del mapa, no algo del campo', 'm'],
-  ['empujeDelBorde', 0.02, 'Fuerza de ese empujón', 'supuesto', '', 'm/min²'],
+  ['margenDelBorde', 2.4, 'Distancia al borde del mapa a la que la rana quiere volver hacia dentro', 'supuesto', 'el borde es un artificio del mapa, no algo del campo', 'm'],
+  ['pesoDelBorde', 2, 'Cuánto le tira volver hacia dentro cuando está en ese margen', 'supuesto', ''],
   ['fueraDelMapa', 3, 'Distancia más allá del borde a la que una rana se da por ida', 'supuesto', '', 'm'],
   ['destinoAlIrse', 6, 'Distancia más allá del borde hacia la que camina la que se va', 'supuesto', '', 'm'],
   ['diasQueSeVeUnCuerpo', 4, 'Días que una rana muerta sigue en el mapa', 'supuesto', 'no cambia ningún resultado: solo lo que se ve'],
@@ -76,7 +72,7 @@ export const ESCENARIO = {
   pareja: [{ nombre: 'Adán', sexo: 'm', anios: 3, x: -3, y: 1 }, { nombre: 'Eva', sexo: 'h', anios: 3, x: 3.5, y: -2 }],
 };
 
-export const VERSION_MODELO = '0.8.1';
+export const VERSION_MODELO = '0.9.0';
 
 // Por dónde entra quien llega de fuera (una culebra, una rana de otro estanque):
 // por el borde izquierdo o el derecho, a cara o cruz, y a una altura cualquiera.

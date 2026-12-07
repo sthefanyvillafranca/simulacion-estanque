@@ -11,10 +11,16 @@ export const RANA_COMUN = definirEspecie({
   descripcion: 'Rana muy ligada al agua, de charcas, ríos y acequias de la península ibérica. Come sobre todo insectos. Cría en primavera y verano.',
   grupos: [
     { titulo: 'El agua del cuerpo', parametros: [
-      ['evapora', 0.00025, 'Agua que pierde por minuto, de día y al sol (parte de su masa)', 'supuesto', ''],
+      ['pielPierde', 0.23, 'Agua que pierde por la piel: gramos por cada 100 cm² y hora, con el aire de la medida', 'estudio', 'medido en la rana verde europea, del mismo género'],
+      ['pielMedidaTemp', 25, 'Temperatura del aire en esa medida, en °C', 'estudio', ''],
+      ['pielMedidaHumedad', 80, 'Humedad del aire en esa medida, en %', 'estudio', 'aire quieto. Con aire más seco pierde en proporción más: eso es un supuesto'],
+      ['superficieCoef', 9.9, 'La piel de una rana, en cm², es este número por su masa elevada al siguiente', 'estudio', 'fórmula habitual en anfibios'],
+      ['superficieExp', 0.56, 'El exponente de esa fórmula', 'estudio', 'por eso una rana pequeña tiene más piel por gramo'],
+      ['pielExpuesta', 0.67, 'Parte de la piel que queda al aire, con la rana recogida sobre sí misma', 'estudio', 'dos tercios; que esté siempre recogida es un supuesto'],
+      ['masaAdulta', 30, 'Masa de una rana adulta, en gramos', 'supuesto', 'dos bases de datos dan 32 g y 70 g; no hay una medida fiable'],
+      ['masaAlNacer', 1, 'Masa de una cría al salir del agua, en gramos', 'supuesto', 'crece en línea recta hasta la adulta'],
       ['bebe', 0.004, 'Agua que recupera por minuto dentro del estanque', 'supuesto', ''],
       ['bebeLluvia', 0.001, 'Agua que recupera por minuto bajo la lluvia', 'supuesto', ''],
-      ['noche', 0.3, 'De noche pierde esta fracción de lo que pierde de día', 'supuesto', ''],
       ['bajoRoca', 0.25, 'Bajo las rocas pierde esta fracción', 'supuesto', ''],
       ['entrePlantas', 0.5, 'Entre las plantas pierde esta fracción', 'supuesto', ''],
       ['letargo', 0.04, 'Aletargada pierde esta fracción', 'supuesto', 'las ranas que estivan aguantan meses'],

@@ -1,20 +1,18 @@
-// El tiempo atmosférico: llueve según el clima real de Madrid, y el estanque sube y baja.
+// El tiempo atmosférico: la temperatura y la humedad de Madrid, la lluvia, y cómo suben y bajan las charcas.
 import { L } from './lugar.js';
-import { calor, diasDelMes } from './calendario.js';
+import { diasDelMes } from './calendario.js';
 
-// Lluvia media de cada mes en Madrid (Retiro, 1981–2010), en mm. De enero a diciembre.
-export const LLUVIA_MM = [33, 35, 25, 45, 51, 21, 12, 10, 22, 60, 58, 51];
+// ---------- los datos: Madrid (Retiro), medias de 1981–2010 según AEMET. De enero a diciembre ----------
+// Comprobado de enero a octubre. Noviembre y diciembre de la temperatura y la humedad quedan sin comprobar.
+export const LLUVIA_MM = [33, 35, 25, 45, 51, 21, 12, 10, 22, 60, 58, 51];                              // lluvia del mes, en mm
+export const TEMPERATURA = [6.3, 7.9, 11.2, 12.9, 16.7, 22.2, 25.6, 25.1, 20.9, 15.1, 9.9, 6.9];       // temperatura media, en °C
+export const TEMP_MAXIMA = [9.8, 12.0, 16.3, 18.2, 22.2, 28.2, 32.1, 31.3, 26.4, 19.4, 13.5, 10.0];    // media de las máximas de cada día
+export const TEMP_MINIMA = [2.7, 3.7, 6.2, 7.7, 11.3, 16.1, 19.0, 18.8, 15.4, 10.7, 6.3, 3.6];         // media de las mínimas de cada día
+export const HUMEDAD = [71, 65, 55, 56, 53, 44, 38, 41, 50, 64, 71, 74];                               // humedad relativa media, en %
 
-// Temperatura media de cada mes en Madrid (Retiro, 1981–2010), en °C. De enero a diciembre.
-// De enero a mayo está comprobado en AEMET; de junio a diciembre, pendiente de comprobar.
-export const TEMPERATURA = [6.3, 7.9, 11.2, 12.9, 16.7, 22.2, 25.6, 25.1, 20.9, 15.1, 9.9, 6.9];
-
-// Cuántos días de lluvia se guardan para dibujar las rayitas del año. No es un número del modelo: solo ocupa memoria.
-const DIAS_DE_LLUVIA_QUE_SE_RECUERDAN = 400;
-
-// Temperatura de un día. Los datos son la media de cada mes, que se toma como la del día central.
-// Para cualquier otro día se traza una línea recta entre el centro de un mes y el del siguiente.
-export function temperaturaDe(hoy) {
+// El valor de un día cualquiera a partir de una tabla de medias mensuales. La media de un mes se toma
+// como la de su día central; para los demás días se traza una línea recta entre el centro de un mes y el del siguiente.
+function valorDelDia(tabla, hoy) {
   const mitadDelMes = diasDelMes(hoy.mes) / 2;
   const diasPasadosDelMes = hoy.dia - 1;
   let mesDeAntes, mesDeDespues, parteRecorrida;      // parteRecorrida: 0 en el centro de un mes, 1 en el del siguiente
@@ -29,8 +27,51 @@ export function temperaturaDe(hoy) {
     mesDeDespues = (hoy.mes + 1) % 12;
     parteRecorrida = (diasPasadosDelMes - mitadDelMes) / (mitadDelMes + diasDelMes(mesDeDespues) / 2);
   }
-  return TEMPERATURA[mesDeAntes] + (TEMPERATURA[mesDeDespues] - TEMPERATURA[mesDeAntes]) * parteRecorrida;
+  return tabla[mesDeAntes] + (tabla[mesDeDespues] - tabla[mesDeAntes]) * parteRecorrida;
 }
+
+// Temperatura media de un día, en °C.
+export const temperaturaDe = hoy => valorDelDia(TEMPERATURA, hoy);
+
+// ---------- lo seco que está el aire ----------
+// Cuánta agua cabe en el aire a una temperatura, en kPa (presión de vapor de saturación, fórmula de Tetens).
+// Cuanto más caliente está el aire, más agua admite.
+export const presionDeSaturacion = grados => 0.6108 * Math.exp((17.27 * grados) / (grados + 237.3));
+
+// Lo que le falta al aire para estar lleno de agua, en kPa (déficit de presión de vapor).
+// De eso depende cuánto se evapora: de una charca y de la piel de una rana.
+// El vapor que hay en el aire sale de la humedad y la temperatura medias del día, y se supone el mismo a todas horas.
+// De día se toma una temperatura a medio camino entre la media y la máxima; de noche, entre la media y la mínima.
+export function sequedadDelAire(hoy, deDia) {
+  const media = valorDelDia(TEMPERATURA, hoy);
+  const vaporQueHay = (valorDelDia(HUMEDAD, hoy) / 100) * presionDeSaturacion(media);
+  const extremo = valorDelDia(deDia ? TEMP_MAXIMA : TEMP_MINIMA, hoy);
+  const temperaturaAEsaHora = (media + extremo) / 2;
+  return Math.max(0, presionDeSaturacion(temperaturaAEsaHora) - vaporQueHay);
+}
+
+// La sequedad del aire de un día entero, de media.
+export const sequedadMediaDelDia = hoy => presionDeSaturacion(valorDelDia(TEMPERATURA, hoy)) * (1 - valorDelDia(HUMEDAD, hoy) / 100);
+
+// La media de todo el año. Se calcula una vez: sirve para repartir la evaporación de las charcas entre los días.
+let sequedadMediaDelAnio = null;
+function sequedadDeUnDiaMedio() {
+  if (sequedadMediaDelAnio === null) {
+    let suma = 0;
+    for (let mes = 0; mes < 12; mes++) for (let dia = 1; dia <= diasDelMes(mes); dia++) suma += sequedadMediaDelDia({ mes, dia });
+    sequedadMediaDelAnio = suma / 365;
+  }
+  return sequedadMediaDelAnio;
+}
+
+// Deja apuntado en el mundo cómo está el aire hoy: lo seco que está de día y de noche.
+// En un mundo con clima se llama cada medianoche. En uno sin clima, una vez: el aire es siempre el del día en que empieza.
+export function ponerElAire(mundo, hoy) {
+  mundo.aire = { dia: sequedadDelAire(hoy, true), noche: sequedadDelAire(hoy, false), media: sequedadMediaDelDia(hoy) };
+}
+
+// Cuántos días de lluvia se guardan para dibujar las rayitas del año. No es un número del modelo: solo ocupa memoria.
+const DIAS_DE_LLUVIA_QUE_SE_RECUERDAN = 400;
 
 // ¿Está lloviendo en este minuto?
 export const llueve = mundo => mundo.t >= mundo.lluviaDesde && mundo.t < mundo.lluviaHasta;
@@ -44,6 +85,7 @@ const tieneNivel = cosa => cosa.tipo === 'agua' || cosa.tipo === 'lecho';
 // Una vez al día, a medianoche: se decide si hoy llueve, y cada charca pierde lo que se evapora.
 // El agua de la lluvia no entra aquí: va entrando minuto a minuto mientras llueve (caerLluvia).
 export function climaDelDia(mundo, hoy) {
+  ponerElAire(mundo, hoy);
   sortearLluviaDeHoy(mundo, hoy);
   for (const cosa of mundo.cosas) if (tieneNivel(cosa)) evaporar(mundo, cosa, hoy);
 }
@@ -97,10 +139,12 @@ function repartirEntreLasCharcas(mundo, milimetros) {
   }
 }
 
-// Lo que pierde hoy una charca por evaporación. Si baja demasiado se seca y queda el lecho.
+// Lo que pierde hoy una charca por evaporación: más cuanto más seco esté el aire.
+// `secaPorDia` es lo que baja un día medio del año. Si baja demasiado se seca y queda el lecho.
 function evaporar(mundo, charca, hoy) {
+  const cuantoMasSecoQueLaMedia = mundo.aire.media / sequedadDeUnDiaMedio();
   // se divide entre el fondo: una charca de poco fondo se vacía mucho más deprisa
-  const baja = (L.secaPorDia * calor(hoy)) / charca.fondo;
+  const baja = (L.secaPorDia * cuantoMasSecoQueLaMedia) / charca.fondo;
   charca.nivel = Math.max(0, charca.nivel - baja);
   if (charca.tipo === 'agua' && charca.nivel <= L.nivelSeco) {
     const esTemporal = charca.fondo < 1;
