@@ -1,7 +1,7 @@
 // Puerta de entrada al motor. No toca la pantalla ni el reloj real:
 // por eso se puede usar igual con pantalla que sin ella.
 export { crearAzar } from './azar.js';
-export { PARAMS_LUGAR, L, VERSION_MODELO } from './lugar.js';
+export { PARAMS_LUGAR, L, VERSION_MODELO, METROS_POR_UNIDAD, aMetros, aUnidades, alMotor } from './lugar.js';
 export { definirEspecie } from './especie.js';
 export { RANA_COMUN } from '../especies/rana-comun.js';
 export { CULEBRA_VIPERINA } from '../especies/culebra-viperina.js';

@@ -3,6 +3,7 @@
 import { MIN_DIA, esDeDia, calor } from './calendario.js';
 import { llueve } from './clima.js';
 
+// El mapa, en unidades del motor. Con la escala de lugar.js (1 unidad = 10 cm) son 96 × 56 m.
 export const ANCHO = 960;
 export const ALTO = 560;
 

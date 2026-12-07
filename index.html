@@ -166,7 +166,7 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
     <div>
       <div class="momento" id="momento" role="status" hidden><b>Momento</b><span id="momento-txt"></span></div>
       <div class="worldbox"><canvas id="world" aria-label="El lugar: agua, rocas y plantas que puedes arrastrar, y las ranas moviéndose solas"></canvas></div>
-      <p class="hint">Arrastra el agua, las rocas o las plantas. Pulsa la × de una para quitarla. Las líneas amarillas son lo que tira de cada rana: cuanto más gruesa, más fuerte. Los puntos con alas son insectos. Si aparece una culebra, las ranas huyen al agua y se entierran en el fango.</p>
+      <p class="hint">Arrastra el agua, las rocas o las plantas. Pulsa la × de una para quitarla. Las líneas amarillas son lo que tira de cada rana: cuanto más gruesa, más fuerte. Los puntos con alas son insectos. Si aparece una culebra, las ranas huyen al agua y se entierran en el fango. El mapa mide 96 × 56 m; los animales están dibujados mucho más grandes de lo que son, porque a esa escala una rana sería un punto.</p>
       <div class="anio" aria-label="El año en curso, mes a mes">
         <div class="aniotop"><span class="lab" id="anio-n">Año 1</span><span class="lab">○ puesta · ● nacen · ▲ ya es adulta · × muere · z letargo · → se va · ← llega de fuera · ≈ estanque · ∿ culebra · ✱ invierno · rayitas: lluvia</span></div>
         <div class="meses"><span>ene</span><span>feb</span><span>mar</span><span>abr</span><span>may</span><span>jun</span><span>jul</span><span>ago</span><span>sep</span><span>oct</span><span>nov</span><span>dic</span></div>
@@ -189,7 +189,7 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
       <div class="tablebox"><table>
         <tr><th>Apartado</th><th>En este modelo</th></tr>
         <tr><td>1 · Propósito</td><td>Ver qué hace una rana cuando cambia el agua de su lugar, y si una pareja llega a criar.</td></tr>
-        <tr><td>2 · Entidades y variables</td><td>Rana: posición, velocidad, sexo, edad, agua perdida, energía, estado (activa, aletargada, muerta). Culebra: llega, ronda, caza y se marcha. Lugar: un estanque y charcas temporales de poco fondo (cada una con su nivel), rocas, plantas. Insectos: viven en las plantas y sobre el agua. Puesta: huevos o renacuajos dentro de un estanque. Un paso = 1 minuto simulado.</td></tr>
+        <tr><td>2 · Entidades y variables</td><td>Rana: posición, velocidad, sexo, edad, agua perdida, energía, estado (activa, aletargada, muerta). Culebra: llega, ronda, caza y se marcha. Lugar: un estanque y charcas temporales de poco fondo (cada una con su nivel), rocas, plantas. Insectos: viven en las plantas y sobre el agua. Puesta: huevos o renacuajos dentro de un estanque. Un paso = 1 minuto simulado. Una unidad del mapa = 10 cm: el lugar mide 96 × 56 m.</td></tr>
         <tr><td>3 · Qué ocurre en cada paso</td><td>Cada rana: pierde o recupera agua → gasta energía → recalcula sus pesos → suma las fuerzas → se mueve y, si puede, come. Una vez al día: temperatura, lluvia, nivel de cada charca, llegadas de otros estanques, puestas, eclosiones, metamorfosis y maduración.</td></tr>
         <tr><td>4 · Conceptos de diseño</td><td><b>Emerge</b> (no está programado): si una rana se aletarga, se va o muere. <b>Percibe</b>: dónde hay agua y refugio, y si es de día. <b>Azar</b>: el paseo, el día de la puesta, cuántas crías sobreviven y cuándo llega una rana de otro estanque.</td></tr>
         <tr><td>5 · Estado inicial</td><td>1 de abril del año 1, 08:00. Adán y Eva, adultos de 3 años, en un estanque. Unas rocas y unas plantas.</td></tr>
@@ -221,6 +221,7 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
         <li>Caída del rendimiento tras perder un 20–30 % de la masa: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11406161/">estudio con tres ranas tropicales</a>. No es la misma especie.</li>
         <li>Tolerancia a la deshidratación según el hábitat: Thorson y Svihla, 1943, <i>Ecology</i> 24: 374–381 (citado por fuentes secundarias; no he visto el original).</li>
         <li>Llegar de otros estanques: las ranas verdes cambian de charca a menudo; en Suiza, el 12 % de los adultos en un año, en cualquier época, y menos cuanto más lejos está la otra charca (<a href="https://www.zora.uzh.ch/entities/publication/844f59c6-3fa4-46a1-b97c-50f9ff6b8661">Holenweg Peter, 2001</a>). La rana común se mueve entre charcas cercanas, a veces a cientos de metros (<a href="https://link.springer.com/article/10.1007/s10980-022-01520-x">Reyes-Moya, Sánchez-Montes y Martínez-Solano, 2022</a>), y en Andalucía apareció en 7 de 15 charcas nuevas en su primer año (<a href="https://www.andaluciabirdsociety.org/abs-conservation-projects/sources-for-life/restoring-water-points-creating-sources-for-life-2e-part-conclusions/">proyecto «Fuentes de vida»</a>). En los anfibios no hay una regla general sobre si se dispersan más las hembras o los machos (<a href="https://orbi.uliege.be/bitstream/2268/244844/1/Q_Rev_Biol_2020_Author_Version.pdf">Cayuela et al., 2020</a>). Estas fuentes las he leído por su resumen.</li>
+        <li>Escala: en época de cría la rana común se mueve unos 49 m de media entre capturas, con un máximo de 168 m (<a href="https://digital.csic.es/handle/10261/132808">Sánchez-Montes y Martínez-Solano, 2011</a>), y mide hasta 8 cm (<a href="https://academic.oup.com/cz/article/66/4/417/5671696">Moreno-Rueda et al., 2020</a>). La culebra viperina caza al acecho (<a href="https://www.thebhs.org/publications/the-herpetological-journal/volume-1-number-2-june-1986/1124-04-diet-and-foraging-behaviour-of-natrix-maura">Hailey y Davies, 1986</a>). Leídas por su resumen. Un paso del modelo es un minuto: la caza y la huida, que duran menos de un segundo, están estiradas.</li>
         <li>Movimiento: Reynolds, 1999, tal como lo explica <a href="https://natureofcode.com/autonomous-agents/"><i>The Nature of Code</i>, capítulo 5</a>. Protocolo ODD: <a href="https://www.jasss.org/23/2/7.html">Grimm et al., 2020</a>.</li>
       </ul>
     </div>
@@ -247,10 +248,29 @@ function crearAzar(semilla) {
 }
 
 // ---- motor/lugar.js ----
-// Los números del lugar: el clima, el estanque y los insectos.
+// Los números del lugar: la escala, el clima, el estanque y los insectos.
 // No dependen de la especie que viva en él.
-// "estudio": sale de una fuente publicada (ver docs/ODD.md). "supuesto": valor provisional.
+// "estudio": sale de una fuente publicada (están en la página, en «Fuentes»). "supuesto": valor provisional.
+
+// La escala: cuánto mide en la realidad una unidad del mapa.
+// El motor calcula en unidades del mapa; las fichas hablan en metros.
+const METROS_POR_UNIDAD = 0.1;
+
+const sinRuido = v => Number(v.toPrecision(12));      // 2.6 / 0.1 da 26.000000000000004; esto lo deja en 26
+const aUnidades = metros => sinRuido(metros / METROS_POR_UNIDAD);
+const aMetros = unidades => sinRuido(unidades * METROS_POR_UNIDAD);
+
+// Traduce un número de una ficha a lo que usa el motor.
+// La unidad es el sexto dato de la fila; si no trae, el número no depende de la escala.
+function alMotor(valor, unidad) {
+  if (unidad === 'm' || unidad === 'm/min' || unidad === 'm/min²') return aUnidades(valor);   // distancias, velocidades y fuerzas
+  if (unidad === 'por m') return sinRuido(valor * METROS_POR_UNIDAD);                          // cosas por cada metro
+  if (unidad) throw new Error('Unidad desconocida: «' + unidad + '». Valen: m, m/min, m/min², por m.');
+  return valor;
+}
+
 const PARAMS_LUGAR = [
+  ['metrosPorUnidad', METROS_POR_UNIDAD, 'Metros que mide una unidad del mapa', 'supuesto', 'el lugar mide 96 × 56 m; así las charcas quedan a 27 y 53 m del estanque, dentro de lo que se mueve esta rana en época de cría (49 ± 41 m de media, estudio)'],
   ['mmPorDiaDeLluvia', 5.8, 'Lluvia media de un día lluvioso, en mm', 'estudio', 'enero en Madrid: 33 mm en 5,7 días; aplicarlo a todos los meses es un supuesto'],
   ['lluviaHoras', 4, 'Horas que dura la lluvia un día lluvioso, de media', 'supuesto', ''],
   ['llenaPorMm', 0.012, 'Cuánto llena el estanque cada mm de lluvia (1 = lleno)', 'supuesto', ''],
@@ -259,16 +279,16 @@ const PARAMS_LUGAR = [
   ['nivelVuelve', 0.15, 'Nivel con el que un lecho seco vuelve a ser estanque', 'supuesto', ''],
   ['fondoTemporal', 0.35, 'Profundidad de una charca temporal respecto al estanque (1 = igual)', 'supuesto', 'cuanto menos fondo, antes se llena y antes se seca'],
   ['tempInsectos', 10, 'Temperatura por debajo de la cual no hay insectos, en °C', 'supuesto', ''],
-  ['insectosPorPlanta', 0.1, 'Insectos que caben en una mata, por unidad de radio', 'supuesto', ''],
-  ['insectosPorAgua', 0.02, 'Insectos que caben sobre un estanque, por unidad de radio', 'supuesto', ''],
+  ['insectosPorPlanta', 1, 'Insectos que caben en una mata, por cada metro de radio', 'supuesto', '', 'por m'],
+  ['insectosPorAgua', 0.2, 'Insectos que caben sobre un estanque, por cada metro de radio', 'supuesto', '', 'por m'],
   ['llegaInsecto', 180, 'Minutos que tarda en llegar un insecto nuevo a una mata', 'supuesto', ''],
   ['forasterosPorAnio', 0.63, 'Ranas que llegan de otros estanques en un año, de media', 'estudio', 'derivado: la rana común apareció en 7 de 15 charcas nuevas en su primer año (Andalucía); si las llegadas son al azar, 1 − e^−0,63 ≈ 7/15. Que este lugar tenga vecinos como esas charcas es un supuesto'],
 ];
 
-// Los mismos números, accesibles por nombre: L.secaPorDia, L.llegaInsecto…
-const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], p[1]]));
+// Los mismos números, accesibles por nombre y ya en unidades del mapa: L.secaPorDia, L.llegaInsecto…
+const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], alMotor(p[1], p[5])]));
 
-const VERSION_MODELO = '0.7.0';
+const VERSION_MODELO = '0.7.1';
 
 // ---- motor/calendario.js ----
 // El tiempo del modelo. Un paso (tic) = 1 minuto simulado.
@@ -362,6 +382,7 @@ function climaDelDia(m, f) {
 // ---- motor/especie.js ----
 // Qué es una especie para el motor: una ficha con todos sus números.
 // El motor no sabe nada de ranas concretas; solo lee la ficha de cada animal.
+// La ficha habla en metros; aquí se traduce una sola vez a unidades del mapa.
 
 // Todo lo que una ficha tiene que traer, según cómo se comporta el animal.
 // Si falta algo, el programa se para y lo dice.
@@ -398,7 +419,8 @@ function definirEspecie(ficha) {
   const claves = CLAVES[ficha.conducta];
   if (!claves) throw new Error('La especie «' + ficha.id + '» no dice cómo se comporta (conducta: anfibio o culebra).');
   const p = {};
-  for (const grupo of ficha.grupos) for (const fila of grupo.parametros) p[fila[0]] = fila[1];
+  // cada fila: nombre, valor, qué es, origen, nota y, si es una distancia o una velocidad, su unidad
+  for (const grupo of ficha.grupos) for (const fila of grupo.parametros) p[fila[0]] = alMotor(fila[1], fila[5]);
   const faltan = claves.filter(clave => typeof p[clave] !== 'number');
   if (faltan.length) throw new Error('A la especie «' + ficha.id + '» le faltan estos números: ' + faltan.join(', '));
   return Object.freeze({ ...ficha, p: Object.freeze(p) });
@@ -406,7 +428,8 @@ function definirEspecie(ficha) {
 
 // ---- especies/rana-comun.js ----
 // Ficha de la rana común ibérica. Todo su carácter son estos números.
-// Cada fila: nombre, valor, qué es, origen ('estudio' o 'supuesto') y una nota.
+// Cada fila: nombre, valor, qué es, origen ('estudio' o 'supuesto'), una nota y, si mide algo en el espacio, su unidad.
+// Las distancias van en metros y las velocidades en metros por minuto.
 
 const RANA_COMUN = definirEspecie({
   id: 'rana-comun',
@@ -431,7 +454,7 @@ const RANA_COMUN = definirEspecie({
       ['ayuno', 90, 'Días que aguanta activa sin comer, con las reservas llenas', 'supuesto', 'no hay un dato para esta especie; más de un mes seguro: 31 días de ayuno no agotan las reservas de grasa de la rana toro'],
       ['letargoEnergia', 0.25, 'Aletargada gasta esta fracción de energía', 'estudio', 'el metabolismo baja al 20–30 % en ranas que estivan'],
       ['bocado', 0.008, 'Energía que le da un insecto (1 = reservas llenas)', 'supuesto', 'ajustado para que necesite algo más de un insecto al día'],
-      ['lengua', 26, 'Distancia a la que atrapa un insecto', 'supuesto', ''],
+      ['lengua', 2.6, 'Distancia a la que atrapa un insecto en un minuto: acercarse a saltos y lanzar la lengua', 'supuesto', 'una rana adulta mide hasta 8 cm (estudio): la lengua sola no llega tan lejos; el resto es el acercamiento', 'm'],
       ['energiaPuesta', 0.5, 'Energía mínima de la hembra para hacer la puesta', 'supuesto', ''],
       ['costePuesta', 0.3, 'Energía que le cuesta la puesta a la hembra', 'supuesto', 'producir huevos es costoso'],
     ] },
@@ -457,7 +480,7 @@ const RANA_COMUN = definirEspecie({
       ['inviernoEnergia', 0.15, 'Hibernando gasta esta fracción de energía', 'supuesto', ''],
     ] },
     { titulo: 'El miedo', parametros: [
-      ['distanciaHuida', 80, 'Distancia a la que huye de un depredador', 'supuesto', 'no huye en cuanto lo ve, espera a tenerlo cerca (estudio); la distancia es un supuesto'],
+      ['distanciaHuida', 8, 'Distancia a la que huye de un depredador', 'supuesto', 'no huye en cuanto lo ve, espera a tenerlo cerca (estudio); la distancia es un supuesto', 'm'],
       ['pesoHuir', 5, 'Cuánto le tira huir cuando tiene cerca a un depredador', 'supuesto', ''],
       ['minutosEscondida', 90, 'Minutos que pasa enterrada en el fango después de huir', 'supuesto', ''],
     ] },
@@ -469,8 +492,8 @@ const RANA_COMUN = definirEspecie({
       ['energiaAlLlegar', 0.5, 'Energía con la que llega', 'supuesto', ''],
     ] },
     { titulo: 'El movimiento', parametros: [
-      ['velocidad', 1.7, 'Velocidad máxima, en unidades por minuto', 'supuesto', 'la escala en metros no está definida'],
-      ['agilidad', 0.09, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', ''],
+      ['velocidad', 0.17, 'Velocidad de viaje, contando las pausas', 'supuesto', 'no es la de un salto, que dura menos de un segundo: es lo que avanza de media', 'm/min'],
+      ['agilidad', 0.009, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', '', 'm/min²'],
       ['saltoCiclo', 70, 'Minutos que dura un ciclo de salto y descanso', 'supuesto', ''],
       ['saltoActivo', 24, 'Minutos de cada ciclo en los que se mueve', 'supuesto', ''],
       ['saltoImpulso', 1.9, 'Cuánto más rápido va mientras salta', 'supuesto', ''],
@@ -487,14 +510,15 @@ const RANA_COMUN = definirEspecie({
       ['vejez', 6, 'Años de vida', 'supuesto', ''],
       ['criasMin', 1, 'Crías que llegan a salir del agua, como mínimo', 'supuesto', 'de miles de huevos sobreviven muy pocas'],
       ['criasMax', 3, 'Crías que llegan a salir del agua, como máximo', 'supuesto', ''],
-      ['radioPorAdulto', 16, 'Unidades de radio de estanque que necesita cada adulto', 'supuesto', ''],
+      ['radioPorAdulto', 1.6, 'Radio de estanque que necesita cada adulto', 'supuesto', '', 'm'],
     ] },
   ],
 });
 
 // ---- especies/culebra-viperina.js ----
 // Ficha de la culebra viperina: el depredador de este estanque.
-// Cada fila: nombre, valor, qué es, origen ('estudio' o 'supuesto') y una nota.
+// Cada fila: nombre, valor, qué es, origen ('estudio' o 'supuesto'), una nota y, si mide algo en el espacio, su unidad.
+// Las distancias van en metros y las velocidades en metros por minuto.
 
 const CULEBRA_VIPERINA = definirEspecie({
   id: 'culebra-viperina',
@@ -511,15 +535,15 @@ const CULEBRA_VIPERINA = definirEspecie({
       ['estancia', 8, 'Días que se queda, como mucho', 'supuesto', ''],
     ] },
     { titulo: 'Cómo caza', parametros: [
-      ['vista', 110, 'Distancia a la que ve una rana que no está escondida', 'supuesto', ''],
-      ['alcance', 16, 'Distancia a la que puede atacar', 'supuesto', ''],
+      ['vista', 11, 'Distancia a la que ve una rana que no está escondida', 'supuesto', '', 'm'],
+      ['alcance', 1.6, 'Distancia a la que puede atacar en un minuto: acercarse y lanzarse', 'supuesto', 'el lanzamiento solo cubre una parte de su cuerpo; el resto es el acercamiento', 'm'],
       ['acierto', 0.15, 'Probabilidad de que un ataque tenga éxito', 'supuesto', ''],
       ['esperaAtaque', 40, 'Minutos que tarda en volver a atacar tras fallar', 'supuesto', ''],
       ['digestion', 8, 'Días que pasa sin cazar después de comer', 'supuesto', 'las culebras comen de tarde en tarde'],
     ] },
     { titulo: 'El movimiento', parametros: [
-      ['velocidad', 1.5, 'Velocidad máxima, en unidades por minuto', 'supuesto', 'la escala en metros no está definida'],
-      ['agilidad', 0.07, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', ''],
+      ['velocidad', 0.15, 'Velocidad de viaje, contando las pausas', 'supuesto', 'caza al acecho: pasa casi todo el tiempo quieta (estudio); el valor es un supuesto', 'm/min'],
+      ['agilidad', 0.007, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', '', 'm/min²'],
     ] },
   ],
 });
@@ -528,6 +552,7 @@ const CULEBRA_VIPERINA = definirEspecie({
 // Un animal, un minuto: balance de agua → energía → pesos → fuerzas.
 // Todos los números salen de la ficha de su especie (r.especie.p).
 
+// El mapa, en unidades del motor. Con la escala de lugar.js (1 unidad = 10 cm) son 96 × 56 m.
 const ANCHO = 960;
 const ALTO = 560;
 
@@ -985,10 +1010,12 @@ function crearMundo(semilla, { refugio = true, clima = true, depredadores = true
     hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0, f: 0 },
   };
   conectar(m);
+  // posiciones y radios en unidades del mapa (1 unidad = 10 cm): el estanque mide 19 m de ancho
   const estanque = poner(m, 'agua', 330, 300, 96);
   if (clima) {
     m.temperatura = temperaturaDe(fecha(0));
-    // dos charcas temporales: poco fondo, se llenan con las lluvias y se secan en verano
+    // dos charcas temporales de 10 y 9 m de ancho, a 27 y 53 m del estanque:
+    // poco fondo, se llenan con las lluvias y se secan en verano
     poner(m, 'agua', 140, 110, 50, { fondo: L.fondoTemporal, nivel: 0.7 });
     poner(m, 'agua', 850, 400, 44, { fondo: L.fondoTemporal, nivel: 0.5 });
   }
@@ -1334,6 +1361,8 @@ function dibujar(){
     else if(e.x!=null){g.lineWidth=2.500;g.globalAlpha=Math.min(1,(1-q)*2);g.beginPath();g.arc(e.x,e.y,34+Math.sin(ahora/180)*6,0,7);g.stroke();g.lineWidth=1;g.beginPath();g.arc(e.x,e.y,48+Math.sin(ahora/180)*6,0,7);g.stroke();g.globalAlpha=1}}
   // lluvia: rayas finas que caen en diagonal
   if(!deprisa&&llueve(M)){g.strokeStyle=col['ink-2'];g.lineWidth=1;g.globalAlpha=0.55;g.beginPath();for(let k=0;k<110;k++){const x=(hr(k)*ANCHO+M.t*3+cuadro*2)%ANCHO,y=(hr(k+300)*ALTO+cuadro*9+k*7)%ALTO;g.moveTo(x,y);g.lineTo(x-4,y+11)}g.stroke();g.globalAlpha=1}
+  // la regla del mapa: cuánto son 10 metros
+  {const largo=aUnidades(10),x=ANCHO-18-largo,y=ALTO-16;g.strokeStyle=col['ink-2'];g.fillStyle=col['ink-2'];g.lineWidth=1.200;g.setLineDash([]);g.beginPath();g.moveTo(x,y-4);g.lineTo(x,y);g.lineTo(x+largo,y);g.lineTo(x+largo,y-4);g.stroke();g.font='10px "Martian Mono", ui-monospace, monospace';g.fillText('10 m',x+largo/2-12,y-6)}
   if(deprisa)return;
   // el sol o la luna cruzan por arriba: así se ve pasar el día
   const h=f.hora+((INICIO+M.t)%60)/60,dia=h>=7&&h<21,pr=dia?(h-7)/14:((h-21+24)%24)/10,ax=50+pr*(ANCHO-100),ay=58-Math.sin(pr*3.1416)*30;
@@ -1365,7 +1394,7 @@ function lado(){
   $('diary').innerHTML=M.diario.slice(-6).reverse().map(d=>'<p><small>'+d.cuando+'</small>'+d.texto+'</p>').join('');
 }
 function montar(){
-  const fila=p=>'<tr><td>'+p[2]+'</td><td>'+String(p[1]).replace('.',',')+'</td><td><span class="tag'+(p[3]==='estudio'?' est':'')+'">'+p[3]+'</span>'+(p[4]?' '+p[4]:'')+'</td></tr>',titulo=t=>'<tr><th colspan="3" class="grupo">'+t+'</th></tr>';
+  const fila=p=>'<tr><td>'+p[2]+'</td><td>'+String(p[1]).replace('.',',')+(p[5]?' '+p[5]:'')+'</td><td><span class="tag'+(p[3]==='estudio'?' est':'')+'">'+p[3]+'</span>'+(p[4]?' '+p[4]:'')+'</td></tr>',titulo=t=>'<tr><th colspan="3" class="grupo">'+t+'</th></tr>';
   $('especie').innerHTML=[RANA_COMUN,CULEBRA_VIPERINA].map(E=>'<b>'+E.nombreComun+'</b> · <i>'+E.nombreCientifico+'</i><br>'+E.descripcion).join('<br><br>');
   $('t-param').innerHTML='<tr><th>Número</th><th>Valor</th><th>Origen</th></tr>'+[RANA_COMUN,CULEBRA_VIPERINA].map(E=>E.grupos.map(g=>titulo(E.nombreComun+' · '+g.titulo)+g.parametros.map(fila).join('')).join('')).join('')+titulo('El lugar · clima, estanque e insectos')+PARAMS_LUGAR.map(fila).join('');
   const lim=fn=>fn.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;');

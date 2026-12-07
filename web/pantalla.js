@@ -88,6 +88,8 @@ function dibujar(){
     else if(e.x!=null){g.lineWidth=2.500;g.globalAlpha=Math.min(1,(1-q)*2);g.beginPath();g.arc(e.x,e.y,34+Math.sin(ahora/180)*6,0,7);g.stroke();g.lineWidth=1;g.beginPath();g.arc(e.x,e.y,48+Math.sin(ahora/180)*6,0,7);g.stroke();g.globalAlpha=1}}
   // lluvia: rayas finas que caen en diagonal
   if(!deprisa&&llueve(M)){g.strokeStyle=col['ink-2'];g.lineWidth=1;g.globalAlpha=0.55;g.beginPath();for(let k=0;k<110;k++){const x=(hr(k)*ANCHO+M.t*3+cuadro*2)%ANCHO,y=(hr(k+300)*ALTO+cuadro*9+k*7)%ALTO;g.moveTo(x,y);g.lineTo(x-4,y+11)}g.stroke();g.globalAlpha=1}
+  // la regla del mapa: cuánto son 10 metros
+  {const largo=aUnidades(10),x=ANCHO-18-largo,y=ALTO-16;g.strokeStyle=col['ink-2'];g.fillStyle=col['ink-2'];g.lineWidth=1.200;g.setLineDash([]);g.beginPath();g.moveTo(x,y-4);g.lineTo(x,y);g.lineTo(x+largo,y);g.lineTo(x+largo,y-4);g.stroke();g.font='10px "Martian Mono", ui-monospace, monospace';g.fillText('10 m',x+largo/2-12,y-6)}
   if(deprisa)return;
   // el sol o la luna cruzan por arriba: así se ve pasar el día
   const h=f.hora+((INICIO+M.t)%60)/60,dia=h>=7&&h<21,pr=dia?(h-7)/14:((h-21+24)%24)/10,ax=50+pr*(ANCHO-100),ay=58-Math.sin(pr*3.1416)*30;
@@ -119,7 +121,7 @@ function lado(){
   $('diary').innerHTML=M.diario.slice(-6).reverse().map(d=>'<p><small>'+d.cuando+'</small>'+d.texto+'</p>').join('');
 }
 function montar(){
-  const fila=p=>'<tr><td>'+p[2]+'</td><td>'+String(p[1]).replace('.',',')+'</td><td><span class="tag'+(p[3]==='estudio'?' est':'')+'">'+p[3]+'</span>'+(p[4]?' '+p[4]:'')+'</td></tr>',titulo=t=>'<tr><th colspan="3" class="grupo">'+t+'</th></tr>';
+  const fila=p=>'<tr><td>'+p[2]+'</td><td>'+String(p[1]).replace('.',',')+(p[5]?' '+p[5]:'')+'</td><td><span class="tag'+(p[3]==='estudio'?' est':'')+'">'+p[3]+'</span>'+(p[4]?' '+p[4]:'')+'</td></tr>',titulo=t=>'<tr><th colspan="3" class="grupo">'+t+'</th></tr>';
   $('especie').innerHTML=[RANA_COMUN,CULEBRA_VIPERINA].map(E=>'<b>'+E.nombreComun+'</b> · <i>'+E.nombreCientifico+'</i><br>'+E.descripcion).join('<br><br>');
   $('t-param').innerHTML='<tr><th>Número</th><th>Valor</th><th>Origen</th></tr>'+[RANA_COMUN,CULEBRA_VIPERINA].map(E=>E.grupos.map(g=>titulo(E.nombreComun+' · '+g.titulo)+g.parametros.map(fila).join('')).join('')).join('')+titulo('El lugar · clima, estanque e insectos')+PARAMS_LUGAR.map(fila).join('');
   const lim=fn=>fn.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;');

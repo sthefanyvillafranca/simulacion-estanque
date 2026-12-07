@@ -1,5 +1,6 @@
 // Ficha de la rana común ibérica. Todo su carácter son estos números.
-// Cada fila: nombre, valor, qué es, origen ('estudio' o 'supuesto') y una nota.
+// Cada fila: nombre, valor, qué es, origen ('estudio' o 'supuesto'), una nota y, si mide algo en el espacio, su unidad.
+// Las distancias van en metros y las velocidades en metros por minuto.
 import { definirEspecie } from '../motor/especie.js';
 
 export const RANA_COMUN = definirEspecie({
@@ -25,7 +26,7 @@ export const RANA_COMUN = definirEspecie({
       ['ayuno', 90, 'Días que aguanta activa sin comer, con las reservas llenas', 'supuesto', 'no hay un dato para esta especie; más de un mes seguro: 31 días de ayuno no agotan las reservas de grasa de la rana toro'],
       ['letargoEnergia', 0.25, 'Aletargada gasta esta fracción de energía', 'estudio', 'el metabolismo baja al 20–30 % en ranas que estivan'],
       ['bocado', 0.008, 'Energía que le da un insecto (1 = reservas llenas)', 'supuesto', 'ajustado para que necesite algo más de un insecto al día'],
-      ['lengua', 26, 'Distancia a la que atrapa un insecto', 'supuesto', ''],
+      ['lengua', 2.6, 'Distancia a la que atrapa un insecto en un minuto: acercarse a saltos y lanzar la lengua', 'supuesto', 'una rana adulta mide hasta 8 cm (estudio): la lengua sola no llega tan lejos; el resto es el acercamiento', 'm'],
       ['energiaPuesta', 0.5, 'Energía mínima de la hembra para hacer la puesta', 'supuesto', ''],
       ['costePuesta', 0.3, 'Energía que le cuesta la puesta a la hembra', 'supuesto', 'producir huevos es costoso'],
     ] },
@@ -51,7 +52,7 @@ export const RANA_COMUN = definirEspecie({
       ['inviernoEnergia', 0.15, 'Hibernando gasta esta fracción de energía', 'supuesto', ''],
     ] },
     { titulo: 'El miedo', parametros: [
-      ['distanciaHuida', 80, 'Distancia a la que huye de un depredador', 'supuesto', 'no huye en cuanto lo ve, espera a tenerlo cerca (estudio); la distancia es un supuesto'],
+      ['distanciaHuida', 8, 'Distancia a la que huye de un depredador', 'supuesto', 'no huye en cuanto lo ve, espera a tenerlo cerca (estudio); la distancia es un supuesto', 'm'],
       ['pesoHuir', 5, 'Cuánto le tira huir cuando tiene cerca a un depredador', 'supuesto', ''],
       ['minutosEscondida', 90, 'Minutos que pasa enterrada en el fango después de huir', 'supuesto', ''],
     ] },
@@ -63,8 +64,8 @@ export const RANA_COMUN = definirEspecie({
       ['energiaAlLlegar', 0.5, 'Energía con la que llega', 'supuesto', ''],
     ] },
     { titulo: 'El movimiento', parametros: [
-      ['velocidad', 1.7, 'Velocidad máxima, en unidades por minuto', 'supuesto', 'la escala en metros no está definida'],
-      ['agilidad', 0.09, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', ''],
+      ['velocidad', 0.17, 'Velocidad de viaje, contando las pausas', 'supuesto', 'no es la de un salto, que dura menos de un segundo: es lo que avanza de media', 'm/min'],
+      ['agilidad', 0.009, 'Tope de cada fuerza: no puede girar en seco', 'supuesto', '', 'm/min²'],
       ['saltoCiclo', 70, 'Minutos que dura un ciclo de salto y descanso', 'supuesto', ''],
       ['saltoActivo', 24, 'Minutos de cada ciclo en los que se mueve', 'supuesto', ''],
       ['saltoImpulso', 1.9, 'Cuánto más rápido va mientras salta', 'supuesto', ''],
@@ -81,7 +82,7 @@ export const RANA_COMUN = definirEspecie({
       ['vejez', 6, 'Años de vida', 'supuesto', ''],
       ['criasMin', 1, 'Crías que llegan a salir del agua, como mínimo', 'supuesto', 'de miles de huevos sobreviven muy pocas'],
       ['criasMax', 3, 'Crías que llegan a salir del agua, como máximo', 'supuesto', ''],
-      ['radioPorAdulto', 16, 'Unidades de radio de estanque que necesita cada adulto', 'supuesto', ''],
+      ['radioPorAdulto', 1.6, 'Radio de estanque que necesita cada adulto', 'supuesto', '', 'm'],
     ] },
   ],
 });

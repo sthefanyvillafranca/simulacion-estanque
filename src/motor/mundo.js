@@ -50,10 +50,12 @@ export function crearMundo(semilla, { refugio = true, clima = true, depredadores
     hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0, f: 0 },
   };
   conectar(m);
+  // posiciones y radios en unidades del mapa (1 unidad = 10 cm): el estanque mide 19 m de ancho
   const estanque = poner(m, 'agua', 330, 300, 96);
   if (clima) {
     m.temperatura = temperaturaDe(fecha(0));
-    // dos charcas temporales: poco fondo, se llenan con las lluvias y se secan en verano
+    // dos charcas temporales de 10 y 9 m de ancho, a 27 y 53 m del estanque:
+    // poco fondo, se llenan con las lluvias y se secan en verano
     poner(m, 'agua', 140, 110, 50, { fondo: L.fondoTemporal, nivel: 0.7 });
     poner(m, 'agua', 850, 400, 44, { fondo: L.fondoTemporal, nivel: 0.5 });
   }

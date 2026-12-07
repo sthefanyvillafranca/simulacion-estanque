@@ -11,6 +11,7 @@ Una pareja de ranas vive en un estanque. Nadie las dirige: cada una decide en ca
 - Una culebra que caza, y ranas que huyen y se esconden.
 - Ranas que llegan de otros estanques de los alrededores.
 - Un calendario con día, noche y estaciones.
+- Un mapa con escala real: mide 96 × 56 metros.
 - El mundo se guarda solo en tu navegador.
 
 ## Cómo ejecutarla
