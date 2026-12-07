@@ -101,9 +101,12 @@ export const RANA_COMUN = definirEspecie({
       ['madurez', 2, 'Años hasta poder criar', 'estudio', 'entre 1 y 3 según la fuente'],
       ['vejez', 6, 'Años de vida', 'supuesto', ''],
       ['probMorirDeVieja', 0.01, 'Pasados los años de vida, probabilidad de morir cada día', 'supuesto', 'de media vive unos 100 días más'],
+      ['probMachoAlNacer', 0.5, 'Probabilidad de que una cría sea macho', 'supuesto', 'mitad y mitad'],
+      ['orillaAlSalir', 0.8, 'Las crías salen del agua a esta distancia del centro de la charca, en radios', 'supuesto', ''],
       ['criasMin', 1, 'Crías que llegan a salir del agua, como mínimo', 'supuesto', 'de miles de huevos sobreviven muy pocas'],
       ['criasMax', 3, 'Crías que llegan a salir del agua, como máximo', 'supuesto', ''],
       ['radioPorAdulto', 1.6, 'Radio de estanque que necesita cada adulto', 'supuesto', '', 'm'],
+      ['ranasPorAdultoQueCabe', 2, 'Ranas de cualquier edad que admite el lugar por cada adulto que cabe', 'supuesto', 'pasado ese número no salen más crías ni se quedan las forasteras'],
     ] },
   ],
 });

@@ -6,10 +6,10 @@ import { registrarDestino, morir } from './destino.js';
 import { llegadaDeDepredadores, pasoCulebra } from './depredador.js';
 import { llegadaDeForasteros } from './inmigracion.js';
 import { nuevaHistoria, apuntarCenso, aniosDeUnaGeneracion } from './historia.js';
-import { crearAzar } from './azar.js';
+import { crearAzar, UNA_VUELTA } from './azar.js';
 import { MIN_DIA, INICIO, fecha, textoFecha } from './calendario.js';
 import { climaDelDia, caerLluvia, radioSegunNivel, temperaturaDe } from './clima.js';
-import { ANCHO, ALTO, balanceDeAgua, gastarEnergia, decidir, buscar, velocidadMaxima, nuevaRana, nuevoSitio, edad } from './rana.js';
+import { ANCHO, ALTO, balanceDeAgua, gastarEnergia, decidir, buscar, velocidadMaxima, nuevaRana, nuevoSitio, edad, adultosQueCaben } from './rana.js';
 
 const NOMBRES = {
   m: ['Caín', 'Abel', 'Set', 'Noé', 'Isaac', 'Jacob', 'Leví', 'Jonás'],
@@ -89,7 +89,7 @@ export function quitar(m, cosa) {
 const cupoInsectos = e => Math.round(e.r * (e.tipo === 'plantas' ? L.insectosPorPlanta : e.tipo === 'agua' ? L.insectosPorAgua : 0));
 
 function nuevoInsecto(m, casa) {
-  const a = m.azar() * 6.283, d = Math.sqrt(m.azar()) * casa.r;
+  const a = m.azar() * UNA_VUELTA, d = Math.sqrt(m.azar()) * casa.r;
   m.insectos.push({ id: m.sig++, casa, x: casa.x + Math.cos(a) * d, y: casa.y + Math.sin(a) * d, rumbo: a, comido: false });
 }
 
@@ -203,16 +203,17 @@ function avanzarPuestas(mundo, hoy, vivas) {
 // De miles de renacuajos salen del agua unas pocas ranitas: se sortea cuántas, y el sexo de cada una.
 function salirDelAgua(mundo, puesta, vivas) {
   const ficha = puesta.especie.p, charca = puesta.charca;
-  const adultosQueCaben = Math.round(charca.r / ficha.radioPorAdulto);
-  const sitioLibre = adultosQueCaben * 2 - vivas.length;
+  const adultosEnEstaCharca = Math.round(charca.r / ficha.radioPorAdulto);
+  const sitioLibre = adultosEnEstaCharca * ficha.ranasPorAdultoQueCabe - vivas.length;
   const sorteadas = ficha.criasMin + Math.floor(mundo.azar() * (ficha.criasMax - ficha.criasMin + 1));
   const cuantas = Math.max(1, Math.min(sorteadas, sitioLibre));      // al menos una, y no más de las que caben
   const nombres = [];
   for (let cria = 0; cria < cuantas; cria++) {
-    const sexo = mundo.azar() < 0.5 ? 'm' : 'h';
+    const sexo = mundo.azar() < ficha.probMachoAlNacer ? 'm' : 'h';
     const nombre = NOMBRES[sexo][mundo.nombres[sexo]++] || 'Rana ' + mundo.sig;
-    const angulo = mundo.azar() * 6.283;                               // sale por un punto cualquiera de la orilla
-    nuevaRana(mundo, puesta.especie, nombre, sexo, charca.x + Math.cos(angulo) * charca.r * 0.8, charca.y + Math.sin(angulo) * charca.r * 0.8, 0);
+    const angulo = mundo.azar() * UNA_VUELTA;                          // sale por un punto cualquiera de la orilla
+    const aCuanto = charca.r * ficha.orillaAlSalir;
+    nuevaRana(mundo, puesta.especie, nombre, sexo, charca.x + Math.cos(angulo) * aCuanto, charca.y + Math.sin(angulo) * aCuanto, 0);
     nombres.push(nombre);
   }
   const cuantasSalieron = cuantas === 1 ? 'solo una ranita salió del agua: ' : cuantas + ' ranitas salieron del agua: ';
@@ -227,8 +228,8 @@ function cumplirAnios(mundo, vivas) {
     if (!rana.madura && aniosCumplidos >= ficha.madurez) {
       rana.madura = true;
       const adultas = vivas.filter(otra => otra.madura).length;
-      const adultosQueCaben = mundo.cosas.filter(cosa => cosa.tipo === 'agua').reduce((suma, charca) => suma + Math.round(charca.r / ficha.radioPorAdulto), 0);
-      const noCabe = adultas > adultosQueCaben && adultosQueCaben > 0;
+      const caben = adultosQueCaben(mundo, ficha);
+      const noCabe = adultas > caben && caben > 0;
       if (noCabe) {
         rana.emigra = true;
         mundo.anotar(rana.nombre + ' ya es adult' + terminacion + ' y no cabe aquí: se va a buscar su propia charca.', 'adulto', rana.x, rana.y);

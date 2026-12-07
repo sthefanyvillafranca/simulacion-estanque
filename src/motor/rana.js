@@ -1,5 +1,6 @@
 // Una rana, un minuto: balance de agua → energía → pesos → fuerzas.
 // Todos los números salen de la ficha de su especie (rana.especie.p).
+import { UNA_VUELTA } from './azar.js';
 import { L } from './lugar.js';
 import { MIN_DIA, esDeDia, calor } from './calendario.js';
 import { llueve } from './clima.js';
@@ -7,9 +8,6 @@ import { llueve } from './clima.js';
 // El tamaño del mapa, en unidades del motor (960 × 560: con la escala, 96 × 56 m).
 export const ANCHO = L.anchoDelMapa;
 export const ALTO = L.altoDelMapa;
-
-// Una vuelta entera, en radianes. Es 2π redondeado; se deja así para que los mundos ya creados no cambien.
-const UNA_VUELTA = 6.283;
 
 const distancia = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const estaDentroDe = (rana, cosa) => Math.hypot(cosa.x - rana.x, cosa.y - rana.y) < cosa.r;
@@ -350,6 +348,13 @@ export function masCercana(mundo, animal, tipo) {
     }
   }
   return masCercana;
+}
+
+// Cuántos adultos caben en el lugar: uno por cada `radioPorAdulto` de radio de cada charca.
+export function adultosQueCaben(mundo, ficha) {
+  let caben = 0;
+  for (const cosa of mundo.cosas) if (cosa.tipo === 'agua') caben += Math.round(cosa.r / ficha.radioPorAdulto);
+  return caben;
 }
 
 // ---------- nacer ----------

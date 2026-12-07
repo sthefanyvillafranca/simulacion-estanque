@@ -1,5 +1,10 @@
 // Azar reproducible: la misma semilla produce siempre la misma secuencia.
 // Sin esto, un mundo no se podría repetir ni guardar.
+
+// Una vuelta entera, en radianes, para sortear direcciones. Es 2π redondeado;
+// se deja así para que los mundos ya creados no cambien.
+export const UNA_VUELTA = 6.283;
+
 export function crearAzar(semilla) {
   let a = semilla;
   function azar() {

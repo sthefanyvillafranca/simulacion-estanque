@@ -1,55 +1,67 @@
 // La inmigración: ranas que llegan de otros estanques de los alrededores.
 // El lugar no es una isla: fuera del mapa hay más charcas, y de ellas viene gente.
-import { L } from './lugar.js';
+import { L, puntoDeEntrada } from './lugar.js';
 import { MIN_DIA, fecha } from './calendario.js';
 import { temperaturaDe } from './clima.js';
-import { ANCHO, ALTO, nuevaRana } from './rana.js';
+import { nuevaRana, adultosQueCaben } from './rana.js';
 
 // Las que llegan de fuera se llaman como los ríos de los alrededores de Madrid.
 const NOMBRES_FORASTEROS = ['Jarama', 'Henares', 'Lozoya', 'Tajuña', 'Alberche', 'Guadarrama', 'Manzanares', 'Tiétar', 'Cofio', 'Perales'];
 
 // Cuántos días del año puede moverse una especie: los que no hiberna.
-// Las llegadas de un año se reparten entre esos días.
-const diasActivos = new Map();
-function diasActivosDelAnio(especie, clima) {
-  if (!clima) return 365;                       // sin clima siempre es primavera
-  if (!diasActivos.has(especie.id)) {
-    let n = 0;
-    for (let d = 0; d < 365; d++) if (temperaturaDe(fecha(d * MIN_DIA)) >= especie.p.tempActividad) n++;
-    diasActivos.set(especie.id, n);
+// Las llegadas de un año se reparten entre esos días. Se calcula una vez por especie y se guarda.
+const diasActivosGuardados = new Map();
+function diasActivosDelAnio(especie, hayClima) {
+  if (!hayClima) return 365;                     // sin clima siempre es primavera
+  if (!diasActivosGuardados.has(especie.id)) {
+    let dias = 0;
+    for (let dia = 0; dia < 365; dia++) {
+      const temperatura = temperaturaDe(fecha(dia * MIN_DIA));
+      if (temperatura >= especie.p.tempActividad) dias++;
+    }
+    diasActivosGuardados.set(especie.id, dias);
   }
-  return diasActivos.get(especie.id);
+  return diasActivosGuardados.get(especie.id);
+}
+
+// El nombre de la forastera número tal: Jarama, Henares… y al acabarse la lista, Jarama 2, Henares 2…
+function nombreDeForastera(cuantasHanLlegado) {
+  const nombre = NOMBRES_FORASTEROS[cuantasHanLlegado % NOMBRES_FORASTEROS.length];
+  const vuelta = Math.floor(cuantasHanLlegado / NOMBRES_FORASTEROS.length);
+  return vuelta === 0 ? nombre : nombre + ' ' + (1 + vuelta);
 }
 
 // Una vez al día, a medianoche: ¿llega alguna rana de otro estanque?
-export function llegadaDeForasteros(m, f) {
-  if (!m.inmigracion) return;
-  const especie = m.especie, E = especie.p;
-  if (m.temperatura < E.tempActividad) return;                   // con frío nadie viaja: hibernan
-  const aguas = m.cosas.filter(e => e.tipo === 'agua');
-  if (!aguas.length) return;                                     // sin agua no hay nada que las atraiga
-  if (m.azar() >= L.forasterosPorAnio / diasActivosDelAnio(especie, m.clima)) return;
+export function llegadaDeForasteros(mundo, hoy) {
+  if (!mundo.inmigracion) return;
+  const especie = mundo.especie, ficha = especie.p;
+  const haceFrio = mundo.temperatura < ficha.tempActividad;       // con frío nadie viaja: hibernan
+  const hayAgua = mundo.cosas.some(cosa => cosa.tipo === 'agua'); // sin agua no hay nada que las atraiga
+  if (haceFrio || !hayAgua) return;
+  const probabilidadDeHoy = L.forasterosPorAnio / diasActivosDelAnio(especie, mundo.clima);
+  const llegaHoy = mundo.azar() < probabilidadDeHoy;
+  if (!llegaHoy) return;
 
-  const sexo = m.azar() < E.probHembraForastera ? 'h' : 'm';
-  const anios = E.edadForasteraMin + m.azar() * (E.edadForasteraMax - E.edadForasteraMin);
-  const n = m.nombres.f++;
-  const nombre = NOMBRES_FORASTEROS[n % NOMBRES_FORASTEROS.length] + (n >= NOMBRES_FORASTEROS.length ? ' ' + (1 + Math.floor(n / NOMBRES_FORASTEROS.length)) : '');
-  const porLaIzquierda = m.azar() < 0.5;
-  const r = nuevaRana(m, especie, nombre, sexo, porLaIzquierda ? -20 : ANCHO + 20, 40 + m.azar() * (ALTO - 80), anios);
-  r.forastera = true;
-  r.perdida = E.perdidaAlLlegar;
-  r.energia = E.energiaAlLlegar;
+  // quién es: su sexo, su edad y su nombre
+  const sexo = mundo.azar() < ficha.probHembraForastera ? 'h' : 'm';
+  const anios = ficha.edadForasteraMin + mundo.azar() * (ficha.edadForasteraMax - ficha.edadForasteraMin);
+  const nombre = nombreDeForastera(mundo.nombres.f++);
+  const entrada = puntoDeEntrada(mundo);
+  const rana = nuevaRana(mundo, especie, nombre, sexo, entrada.x, entrada.y, anios);
+  rana.forastera = true;
+  rana.perdida = ficha.perdidaAlLlegar;            // llega cansada del viaje: con algo de sed
+  rana.energia = ficha.energiaAlLlegar;
 
   // si el lugar ya está lleno, sigue su camino (el mismo cupo que para las crías)
-  const vivas = m.ranas.filter(x => x.estado !== 'muerta' && x !== r).length;
-  const cupo = aguas.reduce((s, e) => s + Math.round(e.r / E.radioPorAdulto), 0);
-  const o = sexo === 'h' ? 'a' : 'o';
-  const a = Math.floor(anios);
-  const quien = (sexo === 'h' ? 'una hembra' : 'un macho') + (a < 1 ? ' de menos de un año' : ' de ' + a + (a === 1 ? ' año' : ' años')) + (r.madura ? '' : ', todavía joven');
-  if (vivas >= cupo * 2) {
-    r.emigra = true;
-    m.anotar(nombre + ', ' + quien + ', llegó de otro estanque, pero aquí no cabe nadie más: sigue su camino.', 'llegada', porLaIzquierda ? 20 : ANCHO - 20, r.y);
+  const lasDemas = mundo.ranas.filter(otra => otra.estado !== 'muerta' && otra !== rana).length;
+  const cuantasCaben = adultosQueCaben(mundo, ficha) * ficha.ranasPorAdultoQueCabe;
+  const aniosCumplidos = Math.floor(anios);
+  const edadEnPalabras = aniosCumplidos < 1 ? ' de menos de un año' : ' de ' + aniosCumplidos + (aniosCumplidos === 1 ? ' año' : ' años');
+  const quien = (sexo === 'h' ? 'una hembra' : 'un macho') + edadEnPalabras + (rana.madura ? '' : ', todavía joven');
+  if (lasDemas >= cuantasCaben) {
+    rana.emigra = true;
+    mundo.anotar(nombre + ', ' + quien + ', llegó de otro estanque, pero aquí no cabe nadie más: sigue su camino.', 'llegada', entrada.xDelAviso, rana.y);
   } else {
-    m.anotar(nombre + ' llegó de otro estanque: ' + quien + '. Es foraster' + o + '.', 'llegada', porLaIzquierda ? 20 : ANCHO - 20, r.y);
+    mundo.anotar(nombre + ' llegó de otro estanque: ' + quien + '. Es foraster' + (sexo === 'h' ? 'a' : 'o') + '.', 'llegada', entrada.xDelAviso, rana.y);
   }
 }

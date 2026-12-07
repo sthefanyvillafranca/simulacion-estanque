@@ -42,6 +42,8 @@ export const PARAMS_LUGAR = [
   ['fueraDelMapa', 3, 'Distancia más allá del borde a la que una rana se da por ida', 'supuesto', '', 'm'],
   ['destinoAlIrse', 6, 'Distancia más allá del borde hacia la que camina la que se va', 'supuesto', '', 'm'],
   ['diasQueSeVeUnCuerpo', 4, 'Días que una rana muerta sigue en el mapa', 'supuesto', 'no cambia ningún resultado: solo lo que se ve'],
+  ['entradaFuera', 2, 'Quien llega de fuera aparece a esta distancia del borde, por fuera del mapa', 'supuesto', '', 'm'],
+  ['entradaMargen', 4, 'Y nunca a menos de esta distancia del borde de arriba o del de abajo', 'supuesto', '', 'm'],
   ['forasterosPorAnio', 0.63, 'Ranas que llegan de otros estanques en un año, de media', 'estudio', 'derivado: la rana común apareció en 7 de 15 charcas nuevas en su primer año (Andalucía); si las llegadas son al azar, 1 − e^−0,63 ≈ 7/15. Que este lugar tenga vecinos como esas charcas es un supuesto'],
 ];
 
@@ -49,3 +51,15 @@ export const PARAMS_LUGAR = [
 export const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], alMotor(p[1], p[5])]));
 
 export const VERSION_MODELO = '0.8.1';
+
+// Por dónde entra quien llega de fuera (una culebra, una rana de otro estanque):
+// por el borde izquierdo o el derecho, a cara o cruz, y a una altura cualquiera.
+export function puntoDeEntrada(mundo) {
+  const porLaIzquierda = mundo.azar() < 0.5;
+  const x = porLaIzquierda ? -L.entradaFuera : L.anchoDelMapa + L.entradaFuera;
+  const y = L.entradaMargen + mundo.azar() * (L.altoDelMapa - 2 * L.entradaMargen);
+  return { porLaIzquierda, x, y, xDelAviso: xDelAviso(porLaIzquierda) };
+}
+
+// Lo que entra o sale por un borde ocurre fuera del mapa: el aviso se marca justo dentro, para que se vea.
+export const xDelAviso = porLaIzquierda => (porLaIzquierda ? L.entradaFuera : L.anchoDelMapa - L.entradaFuera);

@@ -24,14 +24,14 @@ const CLAVES = {
     'velocidad', 'agilidad', 'distanciaDeFrenado', 'rendimientoMinimo', 'saltoCiclo', 'saltoActivo', 'saltoImpulso', 'saltoFuerza', 'frenoAlDescansar', 'velocidadParaGirar', 'giroPorMinuto',
     // ciclo de vida
     'puestaDesde', 'puestaHasta', 'probPuesta', 'perdidaMaxPuesta', 'huevos', 'eclosion', 'larva',
-    'madurez', 'vejez', 'probMorirDeVieja', 'orillaParaCriar', 'criasMin', 'criasMax', 'radioPorAdulto',
+    'madurez', 'vejez', 'probMorirDeVieja', 'orillaParaCriar', 'probMachoAlNacer', 'orillaAlSalir', 'criasMin', 'criasMax', 'radioPorAdulto', 'ranasPorAdultoQueCabe',
     // llegar de otro estanque
     'probHembraForastera', 'edadForasteraMin', 'edadForasteraMax', 'perdidaAlLlegar', 'energiaAlLlegar',
   ],
   culebra: [
     'mesDesde', 'mesHasta', 'probLlegada', 'estancia',
-    'vista', 'alcance', 'acierto', 'esperaAtaque', 'digestion',
-    'velocidad', 'agilidad',
+    'vista', 'alcance', 'acierto', 'esperaAtaque', 'digestion', 'pesoPerseguir', 'pesoRondar', 'radioDeRonda', 'rondaPorMinuto',
+    'velocidad', 'agilidad', 'distanciaDeFrenado', 'frenoAlDescansar', 'pesoMarcharse', 'salidaDestino', 'salidaFuera', 'velocidadParaGirar', 'giroPorMinuto',
   ],
 };
 
