@@ -12,6 +12,7 @@ Una pareja de ranas vive en un estanque. Nadie las dirige: cada una decide en ca
 - Ranas que llegan de otros estanques de los alrededores.
 - Un calendario con día, noche y estaciones.
 - Un mapa con escala real: mide 96 × 56 metros.
+- La historia de cada mundo en gráficas: cuántas ranas hay cada día, cuánta agua y cuánta comida.
 - El mundo se guarda solo en tu navegador.
 
 ## Cómo ejecutarla
@@ -23,7 +24,7 @@ Abre `index.html` en un navegador. No necesita servidor ni instalar nada.
 ```
 src/motor/      El motor de la simulación. No sabe nada de la pantalla.
 src/especies/   Una ficha por especie, con todos sus números.
-web/            La pantalla: dibuja el mundo y recoge lo que haces.
+web/            La pantalla: el mapa, los paneles y las gráficas de la historia.
 herramientas/   Une el motor y la pantalla en un solo archivo.
 ```
 

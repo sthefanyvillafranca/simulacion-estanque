@@ -38,4 +38,4 @@ export const PARAMS_LUGAR = [
 // Los mismos números, accesibles por nombre y ya en unidades del mapa: L.secaPorDia, L.llegaInsecto…
 export const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], alMotor(p[1], p[5])]));
 
-export const VERSION_MODELO = '0.7.1';
+export const VERSION_MODELO = '0.7.2';

@@ -5,6 +5,7 @@ import { crearAzar } from './azar.js';
 import { VERSION_MODELO } from './lugar.js';
 import { ESPECIES } from '../especies/todas.js';
 import { conectar } from './mundo.js';
+import { nuevaHistoria, apuntarCenso, SERIES_HISTORIA } from './historia.js';
 
 // Sube este número cuando cambie la forma de los datos: un guardado antiguo ya no se podría leer bien.
 export const FORMATO_GUARDADO = 1;
@@ -16,7 +17,8 @@ export function exportarMundo(m) {
     especie: m.especie.id, especiesDepredadoras: m.especiesDepredadoras.map(e => e.id),
     clima: m.clima, inmigracion: m.inmigracion, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal,
     temperatura: m.temperatura, inviernoAnunciado: m.inviernoAnunciado,
-    sinAguaDesde: m.sinAguaDesde, sinComidaDesde: m.sinComidaDesde,
+    sinAguaDesde: m.sinAguaDesde, sinComidaDesde: m.sinComidaDesde, sinRanasDesde: m.sinRanasDesde,
+    historia: Object.fromEntries(Object.entries(m.historia).map(([k, v]) => [k, Array.isArray(v) ? v.slice() : v])),
     hechos: { ...m.hechos }, nombres: { ...m.nombres },
     cosas: m.cosas.map(e => ({ ...e })),
     // de cada animal se guarda todo menos lo que se recalcula solo y lo que solo usa la pantalla
@@ -41,7 +43,7 @@ export function importarMundo(datos) {
     // un guardado de antes de la inmigración la recibe al abrirse: el lugar deja de ser una isla
     clima: datos.clima, inmigracion: datos.inmigracion ?? true, lluviaDesde: datos.lluviaDesde, lluviaHasta: datos.lluviaHasta, lluviaTotal: datos.lluviaTotal,
     temperatura: datos.temperatura, inviernoAnunciado: datos.inviernoAnunciado,
-    sinAguaDesde: datos.sinAguaDesde, sinComidaDesde: datos.sinComidaDesde,
+    sinAguaDesde: datos.sinAguaDesde, sinComidaDesde: datos.sinComidaDesde, sinRanasDesde: datos.sinRanasDesde ?? null,
     hechos: { ...datos.hechos }, nombres: { f: 0, ...datos.nombres },
     cosas,
     ranas: datos.ranas.map(r => ({ ...r, especie: ESPECIES[r.especie], peligro: null })),
@@ -51,5 +53,14 @@ export function importarMundo(datos) {
     diario: datos.diario.slice(), destinos: datos.destinos.slice(), diasDeLluvia: datos.diasDeLluvia.slice(),
     momentos: [],
   };
+  // un guardado de antes del censo empieza a apuntar su historia desde hoy
+  const h = datos.historia;
+  if (h && SERIES_HISTORIA.every(serie => Array.isArray(h[serie]))) {
+    m.historia = { dia0: h.dia0 };
+    for (const serie of SERIES_HISTORIA) m.historia[serie] = h[serie].slice();
+  } else {
+    m.historia = nuevaHistoria(m);
+    apuntarCenso(m);
+  }
   return conectar(m);
 }

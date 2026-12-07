@@ -5,6 +5,7 @@ import { CULEBRA_VIPERINA } from '../especies/culebra-viperina.js';
 import { registrarDestino, morir } from './destino.js';
 import { llegadaDeDepredadores, pasoCulebra } from './depredador.js';
 import { llegadaDeForasteros } from './inmigracion.js';
+import { nuevaHistoria, apuntarCenso, aniosDeUnaGeneracion } from './historia.js';
 import { crearAzar } from './azar.js';
 import { MIN_DIA, INICIO, fecha, textoFecha } from './calendario.js';
 import { climaDelDia, radioSegunNivel, temperaturaDe } from './clima.js';
@@ -48,7 +49,9 @@ export function crearMundo(semilla, { refugio = true, clima = true, depredadores
     temperatura: 20,   // sin clima, siempre templado
     inviernoAnunciado: '',
     hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0, f: 0 },
+    sinRanasDesde: null,   // desde cuándo no queda ninguna rana viva (null: quedan)
   };
+  m.historia = nuevaHistoria(m);   // el censo diario
   conectar(m);
   // posiciones y radios en unidades del mapa (1 unidad = 10 cm): el estanque mide 19 m de ancho
   const estanque = poner(m, 'agua', 330, 300, 96);
@@ -65,6 +68,7 @@ export function crearMundo(semilla, { refugio = true, clima = true, depredadores
   // el lugar empieza con sus insectos ya instalados
   for (const e of m.cosas) for (let k = cupoInsectos(e); k > 0; k--) nuevoInsecto(m, e);
   m.anotar('Adán y Eva viven en el estanque. Es primavera.');
+  apuntarCenso(m);
   return m;
 }
 
@@ -172,6 +176,13 @@ function cadaDia(m, f) {
       morir(m, r, 'vejez', r.nombre + ' murió de viej' + o + ', a los ' + Math.floor(edad(m, r)) + ' años.');
     }
   }
+
+  // el día en que el mundo cumple una generación: nacer, hacerse adulta y criar
+  const generacion = aniosDeUnaGeneracion(m.especie);
+  const pasado = m.t - generacion * 365 * MIN_DIA;
+  if (pasado >= 0 && pasado < MIN_DIA) m.anotar('El mundo cumple ' + generacion + ' años: ya ha pasado una generación entera.', 'hito');
+
+  apuntarCenso(m);
 }
 
 // Un paso del mundo = 1 minuto simulado.
@@ -242,6 +253,13 @@ export function tic(m) {
 
   for (const c of m.depredadores) pasoCulebra(m, c, f);
   m.depredadores = m.depredadores.filter(c => !c.fuera);
+
+  // ¿queda alguna rana viva? Se anota el momento en que el lugar se queda vacío
+  const quedan = m.ranas.some(r => r.estado !== 'muerta');
+  if (!quedan && m.sinRanasDesde === null) {
+    m.sinRanasDesde = m.t;
+    m.anotar('El lugar se ha quedado sin ranas.' + (m.inmigracion ? ' Puede que llegue alguna de otro estanque.' : ''), 'vacio');
+  } else if (quedan) m.sinRanasDesde = null;
 }
 
 // Huella del estado: sirve para comprobar que dos ejecuciones son idénticas.

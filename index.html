@@ -112,6 +112,49 @@ td:first-child{font-weight:500;min-width:170px}
 .codebox{overflow-x:auto;border:1px solid var(--hair);background:var(--soft)}
 pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pre}
 .fuentes{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;max-width:80ch}
+
+/* La historia del mundo: las gráficas. Los tres colores son solo de las series de ranas. */
+.vistas{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.main[hidden],.historia[hidden]{display:none}
+.historia{display:grid;gap:18px;min-width:0;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .historia{--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+:root[data-theme="dark"] .historia{--s1:#338ced;--s2:#e76624;--s3:#00a888}
+.historia h2{margin:0;font:600 12.5px/1.3 var(--font-data)}
+.estado{margin:0;max-width:86ch;font-size:16px}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cifra{border:1px solid var(--ink);padding:10px 12px;display:grid;gap:4px;align-content:start}
+.cifra b{font:600 26px/1.1 var(--font-text)}
+.cifra small{font-size:13px;line-height:1.3;color:var(--ink-2)}
+.graficas{position:relative;display:grid;gap:4px;min-width:0}
+.graficas:focus-visible{outline:2px solid var(--glow);outline-offset:4px}
+.graficas svg{display:block;width:100%;overflow:visible}
+.titulo{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:10px}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px}
+.clave{display:inline-flex;gap:6px;align-items:center}
+.clave i{width:12px;height:12px;border-radius:2px}
+.eje{font:400 10px/1 var(--font-data);fill:var(--ink-2);font-variant-numeric:tabular-nums}
+.eje.fuerte{fill:var(--ink)}
+.rejilla{stroke:var(--hair);stroke-width:1}
+.base{stroke:var(--ink-2);stroke-width:1}
+.frio{fill:var(--soft)}
+.banda{fill-opacity:.62;stroke:var(--paper);stroke-width:1.5;stroke-linejoin:round}
+.linea{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.velo{fill:var(--ink);fill-opacity:.1}
+.punto{fill:var(--ink);stroke:var(--paper);stroke-width:2}
+.cruz{stroke:var(--ink);stroke-width:1}
+.tip{position:absolute;z-index:2;pointer-events:none;background:var(--paper);border:1px solid var(--ink);padding:8px 10px;display:grid;gap:3px;font-size:13.5px;line-height:1.3;white-space:nowrap}
+.tip[hidden]{display:none}
+.tip .cuando{font:600 11px/1.3 var(--font-data);margin-bottom:2px}
+.tip .dato{display:flex;gap:6px;align-items:center;color:var(--ink-2)}
+.tip .dato b{color:var(--ink);font-weight:600;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.tip .dato i{width:10px;height:3px;border-radius:2px}
+.tip .dato i.tinta{background:var(--ink)}
+.destinos{display:grid;gap:8px;max-width:640px}
+.destino{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px}
+.destino div{display:flex;gap:8px;align-items:center}
+.destino i{display:block;height:12px;min-width:2px;background:var(--ink);border-radius:0 4px 4px 0}
+.destino b{font:600 12px/1 var(--font-data);font-variant-numeric:tabular-nums}
+td.num{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -162,7 +205,38 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
     <label class="check" for="c-auto"><input type="checkbox" id="c-auto" checked> ir despacio en los momentos importantes</label>
   </section>
 
-  <section class="main">
+  <nav class="vistas" aria-label="Qué mirar">
+    <div class="group">
+      <button id="v-lugar" aria-pressed="true">el lugar</button>
+      <button id="v-historia" aria-pressed="false">la historia de este mundo</button>
+    </div>
+    <span class="lab" id="v-aviso" role="status"></span>
+  </nav>
+
+  <section class="historia" id="vista-historia" hidden>
+    <p class="estado" id="h-estado"></p>
+    <div class="cifras" id="h-cifras"></div>
+    <div class="graficas" id="h-graficas" tabindex="0" aria-label="Gráficas del censo diario: ranas vivas, superficie de agua e insectos. Con las flechas se recorre día a día; los mismos datos están en la tabla de más abajo.">
+      <div class="titulo"><h2>Ranas vivas</h2><div class="leyenda" id="h-leyenda"></div></div>
+      <svg id="g-ranas" role="img" aria-label="Ranas vivas cada día: hembras adultas, machos adultos y crías"></svg>
+      <div class="titulo"><h2>Superficie de agua, en m²</h2></div>
+      <svg id="g-agua" role="img" aria-label="Superficie de agua del lugar cada día, en metros cuadrados"></svg>
+      <div class="titulo"><h2>Insectos: la comida que hay</h2></div>
+      <svg id="g-insectos" role="img" aria-label="Insectos que hay en el lugar cada día"></svg>
+      <div class="tip" id="h-tip" hidden></div>
+    </div>
+    <p class="hint">Cada punto es un día: el motor cuenta a medianoche cuántas ranas hay, cuánta agua y cuántos insectos. Las franjas grises son el frío: por debajo de 10 °C las ranas hibernan y no hay insectos. Pasa el cursor por encima para leer un día.</p>
+    <div class="destinos">
+      <h2>Qué fue de las ranas que ya no están</h2>
+      <div class="destinos" id="h-destinos"></div>
+    </div>
+    <details id="h-datos">
+      <summary>Ver los mismos datos en una tabla</summary>
+      <div class="fold"><div class="tablebox"><table id="h-tabla"></table></div></div>
+    </details>
+  </section>
+
+  <section class="main" id="vista-lugar">
     <div>
       <div class="momento" id="momento" role="status" hidden><b>Momento</b><span id="momento-txt"></span></div>
       <div class="worldbox"><canvas id="world" aria-label="El lugar: agua, rocas y plantas que puedes arrastrar, y las ranas moviéndose solas"></canvas></div>
@@ -288,7 +362,7 @@ const PARAMS_LUGAR = [
 // Los mismos números, accesibles por nombre y ya en unidades del mapa: L.secaPorDia, L.llegaInsecto…
 const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], alMotor(p[1], p[5])]));
 
-const VERSION_MODELO = '0.7.1';
+const VERSION_MODELO = '0.7.2';
 
 // ---- motor/calendario.js ----
 // El tiempo del modelo. Un paso (tic) = 1 minuto simulado.
@@ -967,6 +1041,74 @@ function llegadaDeForasteros(m, f) {
   }
 }
 
+// ---- motor/historia.js ----
+// La historia del mundo: un censo diario, para poder mirar atrás.
+// Solo observa. No cambia nada ni gasta azar: el mundo es el mismo con censo o sin él.
+
+// Lo que se apunta cada día.
+const SERIES_HISTORIA = ['hembras', 'machos', 'crias', 'agua', 'insectos'];
+
+// Número de día desde el 1 de enero del año 1 (el mundo empieza en el día 90: 1 de abril).
+const diaDe = t => Math.floor((INICIO + t) / MIN_DIA);
+
+function nuevaHistoria(m) {
+  const h = { dia0: diaDe(m.t) };            // el primer día apuntado
+  for (const serie of SERIES_HISTORIA) h[serie] = [];
+  return h;
+}
+
+// Cuántas ranas hay ahora mismo, por tipo. Las muertas no cuentan.
+function contarRanas(m) {
+  const c = { hembras: 0, machos: 0, crias: 0 };
+  for (const r of m.ranas) {
+    if (r.estado === 'muerta') continue;
+    if (!r.madura) c.crias++;
+    else if (r.sexo === 'h') c.hembras++;
+    else c.machos++;
+  }
+  return c;
+}
+
+// Superficie de agua del lugar, en metros cuadrados.
+function superficieDeAgua(m) {
+  let s = 0;
+  for (const e of m.cosas) if (e.tipo === 'agua') s += Math.PI * aMetros(e.r) ** 2;
+  return s;
+}
+
+// Una vez al día: apunta el censo en la posición que le toca a ese día.
+function apuntarCenso(m) {
+  const h = m.historia, i = diaDe(m.t) - h.dia0;
+  const hoy = { ...contarRanas(m), agua: Math.round(superficieDeAgua(m)), insectos: m.insectos.length };
+  for (const serie of SERIES_HISTORIA) {
+    const lista = h[serie];
+    while (lista.length < i) lista.push(lista.length ? lista[lista.length - 1] : hoy[serie]);   // un día sin apuntar repite el anterior
+    lista[i] = hoy[serie];
+  }
+}
+
+// Años que tarda en verse una generación entera: nacer, hacerse adulta y criar.
+const aniosDeUnaGeneracion = especie => especie.p.madurez + 1;
+
+// El mundo en unos pocos números, para leerlo de un vistazo.
+function resumenDelMundo(m) {
+  const destinos = new Map();
+  for (const d of m.destinos) destinos.set(d.que, (destinos.get(d.que) || 0) + 1);
+  const vivas = contarRanas(m);
+  return {
+    anios: m.t / (365 * MIN_DIA),
+    vivas,
+    totalVivas: vivas.hembras + vivas.machos + vivas.crias,
+    nacidas: m.nombres.m + m.nombres.h,              // las que han salido del agua aquí
+    llegadas: m.nombres.f,                           // las que han venido de otros estanques
+    yaNoEstan: m.destinos.length,
+    destinos: [...destinos].sort((a, b) => b[1] - a[1]),    // de la causa más frecuente a la menos
+    sinRanasDesde: m.sinRanasDesde,
+    sinHembras: !m.ranas.some(r => r.estado !== 'muerta' && r.sexo === 'h'),
+    sinMachos: !m.ranas.some(r => r.estado !== 'muerta' && r.sexo === 'm'),
+  };
+}
+
 // ---- motor/mundo.js ----
 // El mundo: las cosas del lugar, las ranas, las puestas y el paso del tiempo.
 
@@ -1008,7 +1150,9 @@ function crearMundo(semilla, { refugio = true, clima = true, depredadores = true
     temperatura: 20,   // sin clima, siempre templado
     inviernoAnunciado: '',
     hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0, f: 0 },
+    sinRanasDesde: null,   // desde cuándo no queda ninguna rana viva (null: quedan)
   };
+  m.historia = nuevaHistoria(m);   // el censo diario
   conectar(m);
   // posiciones y radios en unidades del mapa (1 unidad = 10 cm): el estanque mide 19 m de ancho
   const estanque = poner(m, 'agua', 330, 300, 96);
@@ -1025,6 +1169,7 @@ function crearMundo(semilla, { refugio = true, clima = true, depredadores = true
   // el lugar empieza con sus insectos ya instalados
   for (const e of m.cosas) for (let k = cupoInsectos(e); k > 0; k--) nuevoInsecto(m, e);
   m.anotar('Adán y Eva viven en el estanque. Es primavera.');
+  apuntarCenso(m);
   return m;
 }
 
@@ -1132,6 +1277,13 @@ function cadaDia(m, f) {
       morir(m, r, 'vejez', r.nombre + ' murió de viej' + o + ', a los ' + Math.floor(edad(m, r)) + ' años.');
     }
   }
+
+  // el día en que el mundo cumple una generación: nacer, hacerse adulta y criar
+  const generacion = aniosDeUnaGeneracion(m.especie);
+  const pasado = m.t - generacion * 365 * MIN_DIA;
+  if (pasado >= 0 && pasado < MIN_DIA) m.anotar('El mundo cumple ' + generacion + ' años: ya ha pasado una generación entera.', 'hito');
+
+  apuntarCenso(m);
 }
 
 // Un paso del mundo = 1 minuto simulado.
@@ -1202,6 +1354,13 @@ function tic(m) {
 
   for (const c of m.depredadores) pasoCulebra(m, c, f);
   m.depredadores = m.depredadores.filter(c => !c.fuera);
+
+  // ¿queda alguna rana viva? Se anota el momento en que el lugar se queda vacío
+  const quedan = m.ranas.some(r => r.estado !== 'muerta');
+  if (!quedan && m.sinRanasDesde === null) {
+    m.sinRanasDesde = m.t;
+    m.anotar('El lugar se ha quedado sin ranas.' + (m.inmigracion ? ' Puede que llegue alguna de otro estanque.' : ''), 'vacio');
+  } else if (quedan) m.sinRanasDesde = null;
 }
 
 // Huella del estado: sirve para comprobar que dos ejecuciones son idénticas.
@@ -1233,7 +1392,8 @@ function exportarMundo(m) {
     especie: m.especie.id, especiesDepredadoras: m.especiesDepredadoras.map(e => e.id),
     clima: m.clima, inmigracion: m.inmigracion, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal,
     temperatura: m.temperatura, inviernoAnunciado: m.inviernoAnunciado,
-    sinAguaDesde: m.sinAguaDesde, sinComidaDesde: m.sinComidaDesde,
+    sinAguaDesde: m.sinAguaDesde, sinComidaDesde: m.sinComidaDesde, sinRanasDesde: m.sinRanasDesde,
+    historia: Object.fromEntries(Object.entries(m.historia).map(([k, v]) => [k, Array.isArray(v) ? v.slice() : v])),
     hechos: { ...m.hechos }, nombres: { ...m.nombres },
     cosas: m.cosas.map(e => ({ ...e })),
     // de cada animal se guarda todo menos lo que se recalcula solo y lo que solo usa la pantalla
@@ -1258,7 +1418,7 @@ function importarMundo(datos) {
     // un guardado de antes de la inmigración la recibe al abrirse: el lugar deja de ser una isla
     clima: datos.clima, inmigracion: datos.inmigracion ?? true, lluviaDesde: datos.lluviaDesde, lluviaHasta: datos.lluviaHasta, lluviaTotal: datos.lluviaTotal,
     temperatura: datos.temperatura, inviernoAnunciado: datos.inviernoAnunciado,
-    sinAguaDesde: datos.sinAguaDesde, sinComidaDesde: datos.sinComidaDesde,
+    sinAguaDesde: datos.sinAguaDesde, sinComidaDesde: datos.sinComidaDesde, sinRanasDesde: datos.sinRanasDesde ?? null,
     hechos: { ...datos.hechos }, nombres: { f: 0, ...datos.nombres },
     cosas,
     ranas: datos.ranas.map(r => ({ ...r, especie: ESPECIES[r.especie], peligro: null })),
@@ -1268,6 +1428,15 @@ function importarMundo(datos) {
     diario: datos.diario.slice(), destinos: datos.destinos.slice(), diasDeLluvia: datos.diasDeLluvia.slice(),
     momentos: [],
   };
+  // un guardado de antes del censo empieza a apuntar su historia desde hoy
+  const h = datos.historia;
+  if (h && SERIES_HISTORIA.every(serie => Array.isArray(h[serie]))) {
+    m.historia = { dia0: h.dia0 };
+    for (const serie of SERIES_HISTORIA) m.historia[serie] = h[serie].slice();
+  } else {
+    m.historia = nuevaHistoria(m);
+    apuntarCenso(m);
+  }
   return conectar(m);
 }
 
@@ -1280,95 +1449,15 @@ const EP = RANA_COMUN.p;   // los números de la especie que vive en este mundo
 // =====================================================================
 const $=id=>document.getElementById(id);
 const cv=$('world'),ctx=cv.getContext('2d');
-let col={},speed=1,acc=0,last=0,elegida=null,arrastre=null,escala=1,cuadro=0;
+let speed=1,acc=0,last=0,elegida=null,arrastre=null,escala=1,cuadro=0;
 // vel: la velocidad a la que corre el tiempo en este instante (baja sola en los momentos importantes)
 let vel=1,auto=true,ahora=0,lenta={hasta:0,texto:''},efectos=[];
-const IMPORTANTES=new Set(['puesta','eclosion','nacimiento','muerte','ida','letargo','agua','perdida','culebra','fallo','adulto','invierno','llegada']);
+const IMPORTANTES=new Set(['puesta','eclosion','nacimiento','muerte','ida','letargo','agua','perdida','culebra','fallo','adulto','invierno','llegada','hito','vacio']);
 const MARCA={puesta:'○',nacimiento:'●',muerte:'×',agua:'≈',letargo:'z',ida:'→',culebra:'∿',perdida:'·',adulto:'▲',invierno:'✱',llegada:'←'};
 const INICIO_MES=[0,31,59,90,120,151,181,212,243,273,304,334];
-const colDia={},NOCHE={paper:'#222a3d',ground:'#151b2c','water':'#1c3c58',ink:'#ebe8dc','ink-2':'#9aa3b5',hair:'#2f3850',soft:'#2a334a',glow:'#ffbe2e'};
-function colores(){const s=getComputedStyle(document.documentElement);for(const k in NOCHE)colDia[k]=s.getPropertyValue('--'+k).trim()}
-function rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
-function aHex(c){if(c[0]==='#')return c;const n=c.match(/\d+/g).map(Number);return '#'+n.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('')}
-function mezcla(a,b,t){const x=rgb(a),y=rgb(b);return 'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(',')+')'}
 function oscuridad(){const f=fecha(M.t),h=f.hora+((INICIO+M.t)%60)/60;return h<6||h>=22?1:h<8?(8-h)/2:h>=20?(h-20)/2:0}
 function ajustar(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d));if(cv.width!==w){cv.width=w;cv.height=Math.round(w*ALTO/ANCHO)}escala=cv.width/ANCHO}
 function hr(n){let h=Math.imul(n+11,2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;return((h^(h>>>13))>>>0)/4294967296}
-function dibRana(g,r){const seca=Math.min(1,r.perdida/EP.letal),muerta=r.estado==='muerta';
-  g.strokeStyle=muerta?col['ink-2']:col.ink;g.lineWidth=1.300;g.lineJoin='round';g.lineCap='round';
-  g.beginPath();g.moveTo(-5,-5);g.lineTo(-11,-9);g.lineTo(-6,-12);g.moveTo(-5,5);g.lineTo(-11,9);g.lineTo(-6,12);g.stroke();
-  g.fillStyle=col.ground;g.beginPath();g.ellipse(0,0,8.500,6.800,0,0,7);g.fill();
-  if(!muerta){g.save();g.globalAlpha=1-seca;g.fillStyle=col.water;g.beginPath();g.ellipse(0,0,8.500,6.800,0,0,7);g.fill();g.restore()}
-  g.beginPath();g.ellipse(0,0,8.500,6.800,0,0,7);g.stroke();
-  for(const s of [-1,1]){g.fillStyle=col.ground;g.beginPath();g.arc(5.800,s*3.800,2.700,0,7);g.fill();g.stroke();
-    if(muerta||r.estado==='aletargada'){g.beginPath();g.moveTo(4.600,s*3.800-1.200);g.lineTo(7,s*3.800+1.200);if(muerta){g.moveTo(7,s*3.800-1.200);g.lineTo(4.600,s*3.800+1.200)}g.stroke()}
-    else{g.fillStyle=col.ink;g.beginPath();g.arc(6.600,s*3.800,1,0,7);g.fill()}}}
-function etiqueta(g,x,y,texto,hot){g.font='11px "Martian Mono", ui-monospace, monospace';const w=g.measureText(texto).width+12;x=Math.max(4,Math.min(ANCHO-w-4,x-w/2));y=Math.max(4,Math.min(ALTO-24,y));
-  g.fillStyle=hot?col.glow:col.paper;g.strokeStyle=col.ink;g.lineWidth=1;g.setLineDash([]);g.fillRect(x,y,w,20);g.strokeRect(x+.5,y+.5,w-1,19);g.fillStyle=hot?'#1a1a18':col.ink;g.fillText(texto,x+6,y+14)}
-function dibCosa(g,e){g.lineWidth=1.500;g.strokeStyle=col.ink;g.setLineDash([]);
-  if(e.tipo==='agua'){g.fillStyle=col.water;g.beginPath();g.arc(e.x,e.y,e.r,0,7);g.fill();g.stroke();g.strokeStyle=col['ink-2'];g.lineWidth=1.200;
-    for(let k=0;k<4;k++){const x=e.x+(hr(e.semilla+k)-.5)*e.r*1.100,y=e.y+(hr(e.semilla+k+9)-.5)*e.r*1.100;g.beginPath();g.moveTo(x-12,y);g.quadraticCurveTo(x-6,y-5,x,y);g.quadraticCurveTo(x+6,y+5,x+12,y);g.stroke()}}
-  else if(e.tipo==='plantas'){g.strokeStyle=col.hair;g.setLineDash([3,6]);g.beginPath();g.arc(e.x,e.y,e.r,0,7);g.stroke();g.setLineDash([]);g.strokeStyle=col.ink;g.lineWidth=1.400;
-    for(let k=0;k<9;k++){const a=k*2.399,rr=e.r*0.82*Math.sqrt((k+0.5)/9),x=e.x+Math.cos(a)*rr,y=e.y+Math.sin(a)*rr+8,h=12+hr(e.semilla+k)*8;
-      g.beginPath();g.moveTo(x,y);g.lineTo(x,y-h);g.moveTo(x,y-h*0.45);g.quadraticCurveTo(x-8,y-h*0.5,x-8,y-h*0.95);g.quadraticCurveTo(x-1,y-h*0.85,x,y-h*0.45);g.moveTo(x,y-h*0.6);g.quadraticCurveTo(x+8,y-h*0.65,x+8,y-h*1.100);g.quadraticCurveTo(x+1,y-h,x,y-h*0.6);g.stroke()}}
-  else if(e.tipo==='lecho'){g.strokeStyle=col['ink-2'];g.setLineDash([5,5]);g.beginPath();g.arc(e.x,e.y,e.r,0,7);g.stroke();g.setLineDash([]);g.lineWidth=1;
-    for(let k=0;k<7;k++){const a=hr(e.semilla+k)*6.283,rr=e.r*0.7*hr(e.semilla+k+20),x=e.x+Math.cos(a)*rr,y=e.y+Math.sin(a)*rr;g.beginPath();g.moveTo(x-7,y-3);g.lineTo(x,y+2);g.lineTo(x+6,y-4);g.moveTo(x,y+2);g.lineTo(x+1,y+8);g.stroke()}}
-  else{g.fillStyle=col.soft;for(let k=0;k<4;k++){const a=k*1.700+hr(e.semilla)*6,rr=k?e.r*0.48:0,x=e.x+Math.cos(a)*rr,y=e.y+Math.sin(a)*rr,rx=e.r*(0.36+hr(e.semilla+k)*0.2),ry=rx*(0.65+hr(e.semilla+k+5)*0.25);
-      g.beginPath();g.ellipse(x,y,rx,ry,hr(e.semilla+k+2)*3,0,7);g.fill();g.stroke()}}
-  g.font='10px "Martian Mono", ui-monospace, monospace';g.fillStyle=col['ink-2'];const t=e.tipo==='rocas'?'ROCAS · REFUGIO':e.tipo==='plantas'?'PLANTAS · SOMBRA E INSECTOS':e.tipo==='lecho'?(e.fondo<1?'CHARCA SECA':'ESTANQUE SECO'):M.clima?(e.fondo<1?'CHARCA TEMPORAL · ':'ESTANQUE · ')+Math.round(e.nivel*100)+' %':'AGUA';g.fillText(t,e.x-g.measureText(t).width/2,e.y+e.r+15);
-  const hx=e.x+e.r*0.71,hy=e.y-e.r*0.71;g.fillStyle=col.paper;g.strokeStyle=col.ink;g.lineWidth=1.200;g.beginPath();g.arc(hx,hy,11,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(hx-4,hy-4);g.lineTo(hx+4,hy+4);g.moveTo(hx+4,hy-4);g.lineTo(hx-4,hy+4);g.stroke()}
-function dibujar(){
-  // con el tiempo deprisa no se dibuja el día y la noche: parpadearía
-  // (manda la velocidad que tú elegiste, no la cámara lenta: así un momento importante no cambia la luz de golpe)
-  const g=ctx,f=fecha(M.t),rapido=vel>=24,deprisa=speed>=24,osc=deprisa?0:oscuridad();for(const k in NOCHE)col[k]=mezcla(colDia[k],NOCHE[k],osc);
-  // con frío, el suelo y el agua toman un tono helado
-  const helado=M.clima?Math.max(0,Math.min(1,(12-M.temperatura)/6)):0;if(helado>0){col.ground=mezcla(aHex(col.ground),'#9fb8cc',helado*0.3);col.water=mezcla(aHex(col.water),'#b9cfdf',helado*0.5)}
-  g.setTransform(escala,0,0,escala,0,0);g.fillStyle=col.ground;g.fillRect(0,0,ANCHO,ALTO);
-  // de noche: estrellas
-  if(osc>0){g.fillStyle='#f3efdc';for(let k=0;k<70;k++){g.globalAlpha=osc*(0.35+0.65*hr(k+40))*(0.75+0.25*Math.sin(M.t*0.02+k));const s=hr(k+90)<0.2?1.800:1;g.fillRect(hr(k)*ANCHO,hr(k+200)*ALTO,s,s)}g.globalAlpha=1}
-  for(const e of M.cosas)dibCosa(g,e);
-  if(!M.cosas.some(e=>e.tipo==='agua')){g.font='15px "Instrument Sans", system-ui, sans-serif';g.fillStyle=col['ink-2'];g.fillText('No hay agua en este lugar.',20,30)}
-  // insectos: lo que comen las ranas (más tenues cuando el tiempo corre)
-  g.strokeStyle=col.ink;g.fillStyle=col.ink;g.lineWidth=0.9;g.globalAlpha=rapido?0.35:1;for(const i of M.insectos){const a=i.rumbo;g.beginPath();g.arc(i.x,i.y,1.800,0,7);g.fill();g.beginPath();g.moveTo(i.x,i.y);g.lineTo(i.x-Math.cos(a-0.9)*5,i.y-Math.sin(a-0.9)*5);g.moveTo(i.x,i.y);g.lineTo(i.x-Math.cos(a+0.9)*5,i.y-Math.sin(a+0.9)*5);g.stroke()}
-  g.globalAlpha=1;
-  // puestas: huevos o renacuajos dentro de su estanque
-  for(const p of M.puestas){const e=p.charca;g.strokeStyle=col.ink;g.fillStyle=col.ink;g.lineWidth=1;
-    if(p.fase==='huevos'){for(let k=0;k<16;k++){const a=k*2.399,rr=4+Math.sqrt(k)*5;g.beginPath();g.arc(e.x-e.r*0.4+Math.cos(a)*rr,e.y+e.r*0.35+Math.sin(a)*rr,2.200,0,7);g.stroke()}}
-    else{const E=p.especie.p,q=Math.max(0,Math.min(1,(f.diaAbs-p.dia-E.eclosion)/E.larva)),cuantos=Math.round(16-11*q),gordo=1.800+2.200*q;
-      // los renacuajos crecen, les salen patas al final, y cada vez quedan menos
-      for(let k=0;k<cuantos;k++){const a=k*0.52+M.t*0.0025*(k%2?1:-1)+hr(k)*6,rr=e.r*(0.25+hr(k+3)*0.55),x=e.x+Math.cos(a)*rr,y=e.y+Math.sin(a)*rr,cx=Math.cos(a+1.6),cy=Math.sin(a+1.6);
-        g.beginPath();g.arc(x,y,gordo,0,7);g.fill();g.beginPath();g.moveTo(x,y);g.lineTo(x-cx*(6+4*q),y-cy*(6+4*q));g.stroke();
-        if(q>0.66){g.beginPath();g.moveTo(x-cy*gordo,y+cx*gordo);g.lineTo(x-cy*(gordo+4)-cx*3,y+cx*(gordo+4)-cy*3);g.moveTo(x+cy*gordo,y-cx*gordo);g.lineTo(x+cy*(gordo+4)-cx*3,y-cx*(gordo+4)-cy*3);g.stroke()}}}}
-  // posición dibujada: con el tiempo deprisa se suaviza, para que se deslicen en vez de dar tirones
-  for(const r of M.ranas){if(r.dx==null){r.dx=r.x;r.dy=r.y}const s=rapido?0.16:1;r.dx+=(r.x-r.dx)*s;r.dy+=(r.y-r.dy)*s}
-  // hilos: una línea por cada cosa que tira de la rana, más gruesa cuanto más peso
-  if(!rapido)for(const r of M.ranas)if(r.estado==='activa')for(const h of r.tira){g.strokeStyle=col.glow;g.lineWidth=Math.max(0.6,Math.min(5,h[2]*1.600));g.setLineDash([2,6]);g.beginPath();g.moveTo(r.dx,r.dy);g.lineTo(h[0],h[1]);g.stroke();g.setLineDash([])}
-  for(const r of M.ranas){const k=(r.madura?1.450:0.5+0.95*Math.min(1,edad(M,r)/EP.madurez));g.save();g.translate(r.dx,r.dy);g.rotate(r.ang);g.scale(k,k);if(r.estado==='muerta')g.globalAlpha=Math.max(0.15,1-(M.t-r.muertaEn)/(4*MIN_DIA));dibRana(g,r);g.restore();
-    if(r.estado==='aletargada'||r.estado==='invernando'||M.t<r.escondidaHasta){g.strokeStyle=col.ink;g.setLineDash([3,4]);g.lineWidth=1;g.beginPath();g.arc(r.dx,r.dy,18,0,7);g.stroke();g.setLineDash([])}
-    if(r===elegida){g.strokeStyle=col.glow;g.lineWidth=2;g.beginPath();g.arc(r.dx,r.dy,24,0,7);g.stroke()}
-    if(M.ranas.length<=8||r===elegida)etiqueta(g,r.dx,r.dy+(r.madura?16:11),r.nombre+(r.estado==='aletargada'?' · zzz':r.estado==='invernando'?' · hiberna':r.estado==='muerta'?' · †':M.t<r.escondidaHasta?' · escondida':!r.madura?' · cría':''),false)}
-  // la culebra: un cuerpo que ondula y una cabeza
-  for(const c of M.depredadores){if(c.dx==null){c.dx=c.x;c.dy=c.y}const s=rapido?0.16:1;c.dx+=(c.x-c.dx)*s;c.dy+=(c.y-c.dy)*s;
-    const mov=Math.hypot(c.vx,c.vy);g.save();g.translate(c.dx,c.dy);g.rotate(c.ang);g.strokeStyle=col.ink;g.lineCap='round';g.lineJoin='round';g.lineWidth=4.500;g.beginPath();
-    for(let k=0;k<=24;k++){const x=-k*2.400,y=Math.sin(k*0.55+M.t*0.25*Math.min(1,mov*2))*4.500*(k/24+0.25);if(k)g.lineTo(x,y);else g.moveTo(x,y)}g.stroke();
-    g.fillStyle=col.ink;g.beginPath();g.ellipse(3,0,5.500,3.600,0,0,7);g.fill();g.fillStyle=col.ground;g.beginPath();g.arc(4.500,-1.600,0.9,0,7);g.arc(4.500,1.600,0.9,0,7);g.fill();g.restore();
-    if(c.objetivo&&!rapido){g.strokeStyle=col.ink;g.lineWidth=1.500;g.setLineDash([2,4]);g.beginPath();g.moveTo(c.dx,c.dy);g.lineTo(c.objetivo.dx??c.objetivo.x,c.objetivo.dy??c.objetivo.y);g.stroke();g.setLineDash([])}
-    etiqueta(g,c.dx,c.dy+12,'Culebra · '+c.hace,false)}
-  // lo que acaba de pasar se queda marcado un rato en tiempo real, vaya el mundo a la velocidad que vaya
-  efectos=efectos.filter(e=>e.hasta>ahora);
-  for(const e of efectos){const q=1-(e.hasta-ahora)/e.dura;g.strokeStyle=col.glow;g.setLineDash([]);
-    if(e.tipo==='bocado'){g.lineWidth=1.600;g.globalAlpha=1-q;for(let k=0;k<6;k++){const a=k*1.047,r1=14+q*10,r2=r1+6;g.beginPath();g.moveTo(e.x+Math.cos(a)*r1,e.y+Math.sin(a)*r1);g.lineTo(e.x+Math.cos(a)*r2,e.y+Math.sin(a)*r2);g.stroke()}g.globalAlpha=1}
-    else if(e.x!=null){g.lineWidth=2.500;g.globalAlpha=Math.min(1,(1-q)*2);g.beginPath();g.arc(e.x,e.y,34+Math.sin(ahora/180)*6,0,7);g.stroke();g.lineWidth=1;g.beginPath();g.arc(e.x,e.y,48+Math.sin(ahora/180)*6,0,7);g.stroke();g.globalAlpha=1}}
-  // lluvia: rayas finas que caen en diagonal
-  if(!deprisa&&llueve(M)){g.strokeStyle=col['ink-2'];g.lineWidth=1;g.globalAlpha=0.55;g.beginPath();for(let k=0;k<110;k++){const x=(hr(k)*ANCHO+M.t*3+cuadro*2)%ANCHO,y=(hr(k+300)*ALTO+cuadro*9+k*7)%ALTO;g.moveTo(x,y);g.lineTo(x-4,y+11)}g.stroke();g.globalAlpha=1}
-  // la regla del mapa: cuánto son 10 metros
-  {const largo=aUnidades(10),x=ANCHO-18-largo,y=ALTO-16;g.strokeStyle=col['ink-2'];g.fillStyle=col['ink-2'];g.lineWidth=1.200;g.setLineDash([]);g.beginPath();g.moveTo(x,y-4);g.lineTo(x,y);g.lineTo(x+largo,y);g.lineTo(x+largo,y-4);g.stroke();g.font='10px "Martian Mono", ui-monospace, monospace';g.fillText('10 m',x+largo/2-12,y-6)}
-  if(deprisa)return;
-  // el sol o la luna cruzan por arriba: así se ve pasar el día
-  const h=f.hora+((INICIO+M.t)%60)/60,dia=h>=7&&h<21,pr=dia?(h-7)/14:((h-21+24)%24)/10,ax=50+pr*(ANCHO-100),ay=58-Math.sin(pr*3.1416)*30;
-  if(dia){g.strokeStyle=col.glow;g.fillStyle=col.glow;g.lineWidth=1.600;g.globalAlpha=0.9;g.beginPath();g.arc(ax,ay,9,0,7);g.fill();for(let k=0;k<8;k++){const a=k*0.785;g.beginPath();g.moveTo(ax+Math.cos(a)*13,ay+Math.sin(a)*13);g.lineTo(ax+Math.cos(a)*18,ay+Math.sin(a)*18);g.stroke()}g.globalAlpha=1}
-  else{g.fillStyle='#f3efdc';g.beginPath();g.arc(ax,ay,12,0,7);g.fill();g.fillStyle=col.ground;g.beginPath();g.arc(ax+6,ay-3,11,0,7);g.fill()}
-}
 const GUIA=['Míralas un rato. El hambre las saca del agua a cazar insectos; la sed las devuelve. Fíjate en qué línea amarilla engorda.','Ahora quita el agua con su ×. Antes de hacerlo: ¿qué crees que harán?','Sin agua, mira qué hace cada una. Puedes devolvérsela con «+ agua»… o esperar.','Pon «1 s = 1 día» y deja pasar el año: la puesta, las crías creciendo, el verano secando charcas y el invierno.'];
 function lado(){
   const f=fecha(M.t),h=M.hechos,e=h.vuelveAgua||M.puestas.length||M.ranas.length>2?3:h.sinAgua?2:M.t>18*60?1:0;$('g-do').textContent=GUIA[e];
@@ -1427,7 +1516,7 @@ function frame(now){const dt=Math.min(100,now-last);last=now;ahora=now;
       else if(mayor){efectos.push({tipo:m.tipo,x:m.x,y:m.y,hasta:now+4500,dura:4500});if(auto&&speed>1){lenta={hasta:now+4500,texto:m.texto};vel=1;acc=0;M.momentos.length=0;k=n;break}}}
     M.momentos.length=0}}
   if(efectos.length>40)efectos=efectos.slice(-40);
-  if(cuadro++%30===0)colores();ajustar();dibujar();if(cuadro%6===0)lado();requestAnimationFrame(frame)}
+  cuadro++;ajustar();dibujar();if(cuadro%6===0)lado();if(cuadro%30===0)refrescarHistoria();requestAnimationFrame(frame)}
 // ---------- guardar y recuperar el mundo ----------
 // Si la página que aloja esto ofrece su propio almacén (window.almacenExterno), se usa ese.
 // Si no, se guarda en este navegador.
@@ -1445,7 +1534,7 @@ async function guardar(aMano){
   try{await almacen.escribir(json);ultimoGuardado=t;aviso('Guardado · '+texto+(almacen.tipo==='navegador'?' · solo en este navegador':''))}
   catch(e){try{await enNavegador.escribir(json);ultimoGuardado=t;aviso('Guardado · '+texto+' · solo en este navegador')}catch(e2){aviso('No se ha podido guardar')}}
   guardando=false}
-function estrenar(m,texto){M=m;elegida=null;efectos=[];lenta.hasta=0;ultimoGuardado=M.t;aviso(texto)}
+function estrenar(m,texto){M=m;dibujado='';elegida=null;efectos=[];lenta.hasta=0;ultimoGuardado=M.t;aviso(texto)}
 async function recuperar(){
   aviso('Buscando tu mundo guardado…');
   const tope=new Promise(r=>setTimeout(()=>r('tarde'),10000));
@@ -1464,7 +1553,857 @@ $('b-nuevo').addEventListener('click',()=>{const b=$('b-nuevo');
 setInterval(()=>guardar(false),60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)guardar(false)});
 
-colores();M=crearMundo(((Math.random()*9000)|0)+1000);montar();
+
+// El mapa: dibuja el lugar visto desde arriba, con aspecto natural.
+// Aquí no hay ninguna regla del modelo. Todo lo que se pinta sale del estado del mundo (M):
+// dónde está cada cosa, cuánta agua queda, qué hace cada rana.
+// Lo único inventado es el aspecto. Las manchas de una rana o el sitio de cada mata se sortean
+// con un número fijo (su id o su semilla), así no cambian de un fotograma al siguiente.
+
+const PINTURA = {
+  tierraSeca: '#cbb787', tierraVerde: '#a3ae72', escarcha: '#d5dedf',
+  hierba: ['#6f8f3f', '#87a34d', '#5d7d38'], paja: ['#bfa860', '#cdb873', '#a9945a'],
+  barroSeco: '#b59c72', barroHumedo: '#6d583c', grieta: '#7f6a48',
+  aguaOrilla: '#8ab8ad', aguaHonda: '#3a707c', hielo: '#c3d8df', hojaFlotante: '#5f8f4a',
+  roca: '#a8a49a', rocaLuz: '#d2cec2', rocaSombra: '#6c6962', liquen: '#b9b168',
+  junco: ['#3f6b33', '#5a8a3e', '#7da34b'], juncoSeco: '#b5a55e', flor: '#f4efd2',
+  rana: '#5c8a38', ranaOscura: '#34542a', ranaLinea: '#bcd870', ranaSeca: '#a39468', ranaMuerta: '#8f8b79', ojo: '#c9a23a',
+  culebra: '#938a5c', culebraDibujo: '#2f2a1b',
+  insecto: '#2a2620', huevo: '#1f2a1f', renacuajo: '#2c3324',
+  nochePaisaje: '#5d6ea8', nocheTodo: '#8494c8', hilo: '#ffcf3d',
+};
+const DOS_PI = Math.PI * 2;
+const entre01 = v => Math.max(0, Math.min(1, v));
+const aRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+// Mezcla dos colores: t = 0 da el primero, t = 1 el segundo.
+function mix(a, b, t) {
+  const x = aRgb(a), y = aRgb(b);
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * entre01(t)).toString(16).padStart(2, '0')).join('');
+}
+// El mismo color, pero transparente.
+function velo(hex, alfa) { const [r, g, b] = aRgb(hex); return 'rgba(' + r + ',' + g + ',' + b + ',' + alfa + ')'; }
+
+// Cuánto verdea el campo cada mes en el centro de España: verde en primavera y otoño, paja en verano.
+const VERDOR = [0.5, 0.55, 0.8, 1, 1, 0.6, 0.25, 0.15, 0.3, 0.55, 0.6, 0.5];
+function verdorDe(f) {
+  const p = ((f.diaAbs % 365) / 365) * 12 - 0.5, i = Math.floor(p), parte = p - i;
+  return VERDOR[(i + 12) % 12] * (1 - parte) + VERDOR[(i + 13) % 12] * parte;
+}
+
+// De dónde viene la luz ahora: cuánta noche hay y hacia dónde caen las sombras.
+function calcularLuz(f, deprisa) {
+  if (deprisa) return { noche: 0, sx: 3, sy: 4 };          // con el tiempo deprisa, luz fija de mediodía: si no, parpadearía
+  const hora = f.hora + ((INICIO + M.t) % 60) / 60;
+  const avance = entre01((hora - 7) / 14);                  // 0 al amanecer, 1 al anochecer
+  const largo = 3 + 8 * Math.abs(Math.cos(avance * Math.PI));   // sombras largas al amanecer y al atardecer
+  return { noche: oscuridad(), sx: -Math.cos(avance * Math.PI) * largo, sy: 4 };
+}
+
+// ---------- el suelo: se pinta una vez y se guarda, porque no cambia ----------
+const suelo = { ancho: 0, tierra: null, verde: null, paja: null };
+function prepararSuelo() {
+  if (suelo.ancho === cv.width) return;
+  suelo.ancho = cv.width;
+  const lienzo = () => {
+    const c = document.createElement('canvas');
+    c.width = cv.width; c.height = cv.height;
+    const g = c.getContext('2d');
+    g.setTransform(escala, 0, 0, escala, 0, 0);
+    return [c, g];
+  };
+  // manchas de tierra más clara y más oscura, y piedrecillas
+  const [tierra, gt] = lienzo();
+  for (let k = 0; k < 340; k++) {
+    const x = hr(k) * ANCHO, y = hr(k + 500) * ALTO, r = 14 + hr(k + 900) * 40;
+    const mancha = gt.createRadialGradient(x, y, 0, x, y, r);
+    const tono = hr(k + 1300) < 0.5 ? '#5a4520' : '#fff6d8';
+    mancha.addColorStop(0, velo(tono, 0.03 + hr(k + 1700) * 0.035));
+    mancha.addColorStop(1, velo(tono, 0));
+    gt.fillStyle = mancha; gt.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  for (let k = 0; k < 170; k++) {
+    const x = hr(k + 2100) * ANCHO, y = hr(k + 2500) * ALTO, r = 0.8 + hr(k + 2900) * 2;
+    gt.fillStyle = 'rgba(60,48,30,0.25)'; gt.beginPath(); gt.ellipse(x + 0.6, y + 0.8, r, r * 0.7, 0, 0, DOS_PI); gt.fill();
+    gt.fillStyle = mix('#8d8676', '#c9c2b0', hr(k + 3300)); gt.beginPath(); gt.ellipse(x, y, r, r * 0.7, hr(k) * 3, 0, DOS_PI); gt.fill();
+  }
+  // la hierba, dos veces en los mismos sitios: verde y agostada. Según la estación se ve más una u otra
+  const [verde, gv] = lienzo(), [paja, gp] = lienzo();
+  for (const [g, colores] of [[gv, PINTURA.hierba], [gp, PINTURA.paja]]) {
+    g.lineCap = 'round'; g.lineWidth = 0.9;
+    for (let k = 0; k < 1700; k++) {
+      const x = hr(k + 4000) * ANCHO, y = hr(k + 6000) * ALTO, alto = 3 + hr(k + 8000) * 4;
+      g.strokeStyle = colores[k % 3];
+      g.beginPath();
+      for (const lado of [-1, 0, 1]) { g.moveTo(x, y); g.lineTo(x + lado * (1.5 + hr(k + lado + 9000) * 1.5), y - alto * (lado ? 0.8 : 1)); }
+      g.stroke();
+    }
+  }
+  suelo.tierra = tierra; suelo.verde = verde; suelo.paja = paja;
+}
+
+function pintarSuelo(g, verdor, helado, lloviendo) {
+  let base = mix(PINTURA.tierraSeca, PINTURA.tierraVerde, verdor * 0.85);
+  if (lloviendo) base = mix(base, '#6f6248', 0.18);        // la tierra mojada se oscurece
+  g.fillStyle = base; g.fillRect(0, 0, ANCHO, ALTO);
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);                         // las capas guardadas ya están a tamaño de pantalla
+  g.drawImage(suelo.tierra, 0, 0);
+  g.globalAlpha = verdor * (1 - helado * 0.5); g.drawImage(suelo.verde, 0, 0);
+  g.globalAlpha = (1 - verdor) * 0.9; g.drawImage(suelo.paja, 0, 0);
+  g.restore();
+  if (helado > 0) { g.fillStyle = velo(PINTURA.escarcha, helado * 0.38); g.fillRect(0, 0, ANCHO, ALTO); }   // escarcha
+}
+
+// ---------- las cosas del lugar ----------
+// La orilla no es un círculo perfecto: ondula un poco.
+function contorno(g, e, radio) {
+  g.beginPath();
+  for (let k = 0; k <= 48; k++) {
+    const a = (k / 48) * DOS_PI;
+    const rr = radio * (1 + 0.03 * Math.sin(3 * a + e.semilla) + 0.018 * Math.sin(7 * a + e.semilla * 1.7));
+    const x = e.x + Math.cos(a) * rr, y = e.y + Math.sin(a) * rr;
+    if (k) g.lineTo(x, y); else g.moveTo(x, y);
+  }
+  g.closePath();
+}
+
+// Una mata de juncos o de hierba alta: hojas que salen de un mismo pie.
+function mata(g, x, y, largo, semilla, colores, animar) {
+  g.lineCap = 'round'; g.lineWidth = 1.7;
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * DOS_PI + hr(semilla + k) * 0.8, l = largo * (0.6 + hr(semilla + k + 31) * 0.6);
+    const vaiven = animar ? Math.sin(ahora / 800 + semilla + k) * 1.2 : 0;
+    g.strokeStyle = colores[k % 3];
+    g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + Math.cos(a) * l * 0.5, y + Math.sin(a) * l * 0.4 - l * 0.35, x + Math.cos(a) * l + vaiven, y + Math.sin(a) * l * 0.75 - l * 0.3);
+    g.stroke();
+  }
+}
+
+function pintarAgua(g, e, escena) {
+  const lleno = e.r0 || e.r;
+  // 1. cuando baja el nivel, queda al aire un anillo de barro seco
+  if (lleno > e.r + 1.5) { contorno(g, e, lleno + 3); g.fillStyle = PINTURA.barroSeco; g.fill(); }
+  // 2. la orilla: barro húmedo
+  contorno(g, e, e.r + 3.5); g.fillStyle = PINTURA.barroHumedo; g.fill();
+  // 3. el agua: clara y somera en la orilla, oscura y honda en el centro
+  const honda = mix(PINTURA.aguaHonda, PINTURA.hielo, escena.helado * 0.6), orilla = mix(PINTURA.aguaOrilla, PINTURA.hielo, escena.helado * 0.7);
+  const agua = g.createRadialGradient(e.x, e.y, e.r * 0.1, e.x, e.y, e.r);
+  agua.addColorStop(0, honda); agua.addColorStop(0.7, mix(honda, orilla, 0.4)); agua.addColorStop(1, orilla);
+  contorno(g, e, e.r); g.fillStyle = agua; g.fill();
+  g.save(); g.clip();
+  // 4. reflejos del cielo, que se mecen
+  g.strokeStyle = 'rgba(255,255,255,0.2)'; g.lineWidth = 1.3; g.lineCap = 'round';
+  for (let k = 0; k < 5; k++) {
+    const x = e.x + (hr(e.semilla + k) - 0.5) * e.r * 1.2 + (escena.animar ? Math.sin(ahora / 1700 + k * 1.9) * 4 : 0), y = e.y + (hr(e.semilla + k + 9) - 0.5) * e.r * 1.2;
+    g.beginPath(); g.moveTo(x - 11, y); g.quadraticCurveTo(x - 5, y - 3.5, x, y); g.quadraticCurveTo(x + 5, y + 3.5, x + 11, y); g.stroke();
+  }
+  // 5. gotas de lluvia: ondas que se abren
+  if (escena.lloviendo) {
+    g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 0.8;
+    for (let k = 0; k < Math.round(e.r / 5); k++) {
+      const fase = (ahora / 700 + hr(e.semilla + k + 60) * 7) % 1, vuelta = Math.floor(ahora / 700 + hr(e.semilla + k + 60) * 7);
+      const a = hr(e.semilla + k + vuelta * 13) * DOS_PI, d = Math.sqrt(hr(e.semilla + k + vuelta * 29)) * e.r;
+      g.globalAlpha = 1 - fase; g.beginPath(); g.arc(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 1 + fase * 6, 0, DOS_PI); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  // 6. hojas flotantes cerca de la orilla
+  for (let k = 0; k < Math.round(e.r / 13); k++) {
+    const a = hr(e.semilla + k + 40) * DOS_PI, d = e.r * (0.6 + hr(e.semilla + k + 50) * 0.3), x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d;
+    g.fillStyle = mix(PINTURA.hojaFlotante, '#8aa35a', hr(e.semilla + k + 70));
+    g.beginPath(); g.moveTo(x, y); g.arc(x, y, 3.4, a + 0.5, a + DOS_PI - 0.2); g.closePath(); g.fill();
+  }
+  g.restore();
+  // 7. juncos en la orilla
+  for (let k = 0; k < Math.round(e.r / 9); k++) {
+    const a = hr(e.semilla + k + 80) * DOS_PI;
+    mata(g, e.x + Math.cos(a) * (e.r + 1), e.y + Math.sin(a) * (e.r + 1), 9, e.semilla + k * 7, escena.juncos, escena.animar);
+  }
+}
+
+// Una charca seca: barro cuarteado.
+function pintarLecho(g, e) {
+  const lleno = e.r0 || e.r;
+  const barro = g.createRadialGradient(e.x, e.y, 0, e.x, e.y, lleno);
+  barro.addColorStop(0, mix(PINTURA.barroSeco, PINTURA.barroHumedo, 0.35)); barro.addColorStop(1, PINTURA.barroSeco);
+  contorno(g, e, lleno + 3); g.fillStyle = barro; g.fill();
+  g.save(); g.clip();
+  g.strokeStyle = velo(PINTURA.grieta, 0.8); g.lineWidth = 0.9; g.lineJoin = 'round';
+  for (let k = 0; k < 16; k++) {                             // cada grieta: tres tramos que cambian de rumbo
+    let a = hr(e.semilla + k) * DOS_PI, x = e.x + Math.cos(a) * lleno * hr(e.semilla + k + 20) * 0.9, y = e.y + Math.sin(a) * lleno * hr(e.semilla + k + 20) * 0.9;
+    g.beginPath(); g.moveTo(x, y);
+    for (let t = 0; t < 3; t++) { a += (hr(e.semilla + k * 5 + t) - 0.5) * 2.2; x += Math.cos(a) * lleno * 0.16; y += Math.sin(a) * lleno * 0.16; g.lineTo(x, y); }
+    g.stroke();
+  }
+  g.restore();
+}
+
+// Dónde va cada piedra del grupo: una en el centro y tres alrededor.
+function piedras(e) {
+  const lista = [];
+  for (let k = 0; k < 4; k++) {
+    const a = k * 1.7 + hr(e.semilla) * 6, d = k ? e.r * 0.48 : 0, rx = e.r * (0.36 + hr(e.semilla + k) * 0.2);
+    lista.push({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, rx, ry: rx * (0.65 + hr(e.semilla + k + 5) * 0.25), giro: hr(e.semilla + k + 2) * 3, k });
+  }
+  return lista;
+}
+function pintarRocas(g, e, escena) {
+  const lista = piedras(e), luz = escena.luz;
+  g.fillStyle = 'rgba(35,28,14,' + (0.3 * (1 - luz.noche)) + ')';         // primero todas las sombras
+  for (const p of lista) { g.beginPath(); g.ellipse(p.x + luz.sx * 1.3, p.y + luz.sy * 1.3, p.rx, p.ry, p.giro, 0, DOS_PI); g.fill(); }
+  for (const p of lista) {
+    // la luz viene del lado contrario a la sombra
+    const piedra = g.createLinearGradient(p.x - luz.sx * 2.5, p.y - p.ry, p.x + luz.sx * 2.5, p.y + p.ry);
+    piedra.addColorStop(0, PINTURA.rocaLuz); piedra.addColorStop(0.55, PINTURA.roca); piedra.addColorStop(1, PINTURA.rocaSombra);
+    g.beginPath(); g.ellipse(p.x, p.y, p.rx, p.ry, p.giro, 0, DOS_PI); g.fillStyle = piedra; g.fill();
+    g.save(); g.clip();
+    for (let m = 0; m < 16; m++) {                           // el granito tiene motas
+      const a = hr(e.semilla + p.k * 50 + m) * DOS_PI, d = Math.sqrt(hr(e.semilla + p.k * 50 + m + 17)) * p.rx;
+      g.fillStyle = m % 3 ? 'rgba(50,48,44,0.3)' : 'rgba(255,255,255,0.35)';
+      g.fillRect(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 1.3, 1.3);
+    }
+    g.fillStyle = velo(PINTURA.liquen, 0.5);                 // y manchas de liquen
+    for (let m = 0; m < 2; m++) { g.beginPath(); g.arc(p.x + (hr(e.semilla + p.k + m + 90) - 0.5) * p.rx, p.y + (hr(e.semilla + p.k + m + 95) - 0.5) * p.ry, 2 + hr(e.semilla + m) * 3, 0, DOS_PI); g.fill(); }
+    g.restore();
+    g.strokeStyle = 'rgba(40,36,30,0.35)'; g.lineWidth = 0.8; g.beginPath(); g.ellipse(p.x, p.y, p.rx, p.ry, p.giro, 0, DOS_PI); g.stroke();
+  }
+}
+
+function pintarPlantas(g, e, escena) {
+  // tierra más húmeda y oscura bajo las matas
+  const humedad = g.createRadialGradient(e.x, e.y, e.r * 0.2, e.x, e.y, e.r);
+  humedad.addColorStop(0, 'rgba(60,70,35,0.32)'); humedad.addColorStop(1, 'rgba(60,70,35,0)');
+  g.fillStyle = humedad; g.beginPath(); g.arc(e.x, e.y, e.r, 0, DOS_PI); g.fill();
+  // hierba baja y tupida, a manchas
+  for (let k = 0; k < 34; k++) {
+    const a = k * 2.399 + 1, d = e.r * 0.8 * Math.sqrt((k + 0.5) / 34);
+    g.fillStyle = velo(escena.juncos[k % 3], 0.34);
+    g.beginPath(); g.ellipse(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 7 + hr(e.semilla + k + 200) * 6, 4.5 + hr(e.semilla + k + 240) * 4, hr(e.semilla + k) * 3, 0, DOS_PI); g.fill();
+  }
+  for (let k = 0; k < 26; k++) {
+    const a = k * 2.399, d = e.r * 0.85 * Math.sqrt((k + 0.5) / 26), x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d;
+    g.fillStyle = 'rgba(35,30,12,' + (0.22 * (1 - escena.luz.noche)) + ')';
+    g.beginPath(); g.ellipse(x + escena.luz.sx * 0.5, y + escena.luz.sy * 0.5, 7, 4.5, 0, 0, DOS_PI); g.fill();
+    mata(g, x, y, 12 + hr(e.semilla + k) * 7, e.semilla + k * 11, escena.juncos, escena.animar);
+    if (escena.verdor > 0.75 && k % 4 === 0) { g.fillStyle = PINTURA.flor; g.beginPath(); g.arc(x + 4, y - 9, 1.3, 0, DOS_PI); g.fill(); }   // en primavera, alguna flor
+  }
+}
+
+// ---------- los animales ----------
+// Una rana vista desde arriba, mirando hacia la derecha. Quien la llama ya la ha colocado, girado y escalado.
+function pintarRana(g, r) {
+  const E = r.especie.p, muerta = r.estado === 'muerta', dormida = r.estado === 'aletargada' || r.estado === 'invernando';
+  const seca = entre01(r.perdida / E.letal);
+  // estirada: 0 agachada y quieta, 1 en pleno salto
+  const estirada = muerta ? 0.8 : r.estado === 'activa' ? entre01(Math.hypot(r.vx, r.vy) / (E.velocidad * 1.3)) : 0;
+  const piel = muerta ? PINTURA.ranaMuerta : mix(PINTURA.rana, PINTURA.ranaSeca, seca);   // la piel seca pierde el verde
+  const pata = mix(piel, '#3b4a22', 0.25), oscura = mix(PINTURA.ranaOscura, PINTURA.ranaMuerta, muerta ? 0.6 : seca * 0.5);
+  const entreDos = (a, b) => a + (b - a) * estirada;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+
+  for (const s of [-1, 1]) {
+    // pata de atrás: muslo, pierna y pie. Plegada en Z cuando está quieta, estirada cuando salta
+    const rodilla = [entreDos(-2.5, -11.5), s * entreDos(9.3, 5.6)], tobillo = [entreDos(-8.8, -17.5), s * entreDos(8.3, 4.2)], pie = [entreDos(-4.2, -23), s * entreDos(12.2, 4.8)];
+    g.strokeStyle = pata;
+    g.lineWidth = 3.4; g.beginPath(); g.moveTo(-5, s * 4.3); g.lineTo(rodilla[0], rodilla[1]); g.stroke();
+    g.lineWidth = 2.5; g.beginPath(); g.moveTo(rodilla[0], rodilla[1]); g.lineTo(tobillo[0], tobillo[1]); g.stroke();
+    g.lineWidth = 0.9;
+    const rumbo = Math.atan2(pie[1] - tobillo[1], pie[0] - tobillo[0]), largo = Math.hypot(pie[0] - tobillo[0], pie[1] - tobillo[1]);
+    for (const abre of [-0.38, 0, 0.38]) { g.beginPath(); g.moveTo(tobillo[0], tobillo[1]); g.lineTo(tobillo[0] + Math.cos(rumbo + abre) * largo, tobillo[1] + Math.sin(rumbo + abre) * largo); g.stroke(); }
+    // pata de delante: brazo, antebrazo y dedos
+    g.lineWidth = 1.9; g.beginPath(); g.moveTo(3.4, s * 4.4); g.lineTo(5.2, s * 8); g.lineTo(8, s * 8.6); g.stroke();
+    g.lineWidth = 0.7; g.beginPath(); g.moveTo(8, s * 8.6); g.lineTo(10, s * 7.6); g.moveTo(8, s * 8.6); g.lineTo(10.2, s * 9.2); g.moveTo(8, s * 8.6); g.lineTo(9.2, s * 10.4); g.stroke();
+  }
+
+  // el cuerpo: ancho atrás, estrecho hacia el hocico
+  const cuerpo = () => { g.beginPath(); g.moveTo(10.5, 0); g.bezierCurveTo(10, 4.4, 3, 7.5, -2, 7.1); g.bezierCurveTo(-6.8, 6.7, -9.2, 3.2, -9.2, 0); g.bezierCurveTo(-9.2, -3.2, -6.8, -6.7, -2, -7.1); g.bezierCurveTo(3, -7.5, 10, -4.4, 10.5, 0); g.closePath(); };
+  const lomo = g.createRadialGradient(0.5, -1, 1, 0, 0, 10.5);
+  lomo.addColorStop(0, mix(piel, '#ffffff', 0.16)); lomo.addColorStop(0.6, piel); lomo.addColorStop(1, mix(piel, '#1f2b12', 0.35));
+  cuerpo(); g.fillStyle = lomo; g.fill();
+  g.save(); g.clip();
+  g.fillStyle = velo(oscura, 0.6);                           // manchas oscuras, distintas en cada rana
+  for (let k = 0; k < 9; k++) { g.beginPath(); g.ellipse(-7.5 + hr(r.id * 13 + k) * 13, (hr(r.id * 17 + k + 5) - 0.5) * 11, 0.9 + hr(r.id + k + 9) * 1.1, 0.7 + hr(r.id + k + 3) * 0.8, hr(r.id + k) * 3, 0, DOS_PI); g.fill(); }
+  g.restore();
+  g.strokeStyle = velo(mix(PINTURA.ranaLinea, PINTURA.ranaMuerta, muerta ? 0.7 : seca * 0.6), 0.75);   // la línea clara del lomo, típica de esta especie
+  g.lineWidth = 0.8; g.beginPath(); g.moveTo(9.5, 0); g.lineTo(-8.6, 0); g.stroke();
+  cuerpo(); g.strokeStyle = 'rgba(25,35,15,0.5)'; g.lineWidth = 0.6; g.stroke();
+  if (!muerta && seca < 0.35) {                              // hidratada, la piel brilla
+    g.strokeStyle = 'rgba(255,255,255,' + (0.4 * (1 - seca / 0.35)) + ')'; g.lineWidth = 0.9;
+    g.beginPath(); g.moveTo(-5, -3.6); g.quadraticCurveTo(0, -5.2, 5, -3.2); g.stroke();
+  }
+  for (const s of [-1, 1]) pintarOjo(g, s, mix(piel, '#1f2b12', 0.3), muerta, dormida);
+}
+// Un ojo de rana: un bulto con el iris dorado. Cerrado si duerme, apagado si ha muerto.
+function pintarOjo(g, s, parpado, muerta, dormida) {
+  g.fillStyle = 'rgba(60,45,25,0.35)'; g.beginPath(); g.arc(3.2, s * 5, 1.1, 0, DOS_PI); g.fill();      // el tímpano
+  g.fillStyle = parpado; g.beginPath(); g.arc(6.3, s * 3.5, 2.2, 0, DOS_PI); g.fill();
+  g.strokeStyle = 'rgba(20,30,12,0.6)'; g.lineWidth = 0.5; g.stroke();
+  if (muerta || dormida) { g.strokeStyle = 'rgba(20,25,12,0.8)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(5, s * 3.5); g.lineTo(7.6, s * 3.5); g.stroke(); return; }
+  g.fillStyle = PINTURA.ojo; g.beginPath(); g.arc(6.5, s * 3.6, 1.35, 0, DOS_PI); g.fill();
+  g.fillStyle = '#14140f'; g.beginPath(); g.ellipse(6.6, s * 3.6, 0.95, 0.55, 0, 0, DOS_PI); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(7.1, s * 3.6 - 0.5, 0.35, 0, DOS_PI); g.fill();
+}
+
+// Cuánto se dibuja de grande una rana: las crías van creciendo, y las hembras adultas son algo mayores.
+const tamanoDeRana = r => (r.madura ? 1.4 : 0.5 + 0.9 * Math.min(1, edad(M, r) / r.especie.p.madurez)) * (r.sexo === 'h' && r.madura ? 1.08 : 1);
+// Enterrada en el fango o hibernando bajo el agua: solo asoman los ojos.
+const estaSumergida = r => r.estado !== 'muerta' && (M.t < r.escondidaHasta || (r.estado === 'invernando' && r.enAgua));
+
+function pintarRanaEnSuSitio(g, r, escena) {
+  const k = tamanoDeRana(r), luz = escena.luz, sumergida = estaSumergida(r);
+  if (r.enAgua && r.estado === 'activa' && escena.animar) {  // en el agua, ondas a su alrededor
+    g.strokeStyle = 'rgba(255,255,255,0.3)'; g.lineWidth = 0.8;
+    for (const desfase of [0, 0.5]) { const fase = (ahora / 1600 + desfase + r.id * 0.37) % 1; g.globalAlpha = 1 - fase; g.beginPath(); g.arc(r.dx, r.dy, k * (9 + fase * 9), 0, DOS_PI); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  if (!r.enAgua && !sumergida) {                             // en tierra, su sombra
+    g.fillStyle = 'rgba(30,24,10,' + (0.28 * (1 - luz.noche)) + ')';
+    g.beginPath(); g.ellipse(r.dx + luz.sx * 0.45, r.dy + luz.sy * 0.45, 9.5 * k, 7 * k, r.ang, 0, DOS_PI); g.fill();
+  }
+  g.save(); g.translate(r.dx, r.dy); g.rotate(r.ang); g.scale(k, k);
+  if (r.estado === 'muerta') g.globalAlpha = Math.max(0.15, 1 - (M.t - r.muertaEn) / (4 * MIN_DIA));   // el cuerpo se va deshaciendo
+  if (sumergida) {
+    g.globalAlpha = 0.28; pintarRana(g, r);
+    g.globalAlpha = 1; for (const s of [-1, 1]) pintarOjo(g, s, mix(PINTURA.rana, '#1f2b12', 0.3), false, r.estado === 'invernando');
+  } else pintarRana(g, r);
+  g.restore();
+}
+
+// La culebra viperina: parda, con un dibujo oscuro en zigzag por el lomo.
+function pintarCulebra(g, c, escena) {
+  const mov = Math.hypot(c.vx, c.vy), tramos = 26, luz = escena.luz;
+  const punto = k => [-k * 2.6, Math.sin(k * 0.55 + M.t * 0.25 * Math.min(1, mov * 2)) * 4.5 * (k / tramos + 0.25)];
+  const grosor = k => 2 + 4.2 * Math.pow(1 - k / tramos, 0.6);         // gruesa por delante, fina en la cola
+  // el cuerpo se pinta por tramos, de la cola a la cabeza, cada uno con su grosor
+  const cuerpo = (color, extra) => {
+    g.strokeStyle = color;
+    for (let k = tramos; k > 0; k--) { const a = punto(k), b = punto(k - 1); g.lineWidth = grosor(k) + extra; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  };
+  g.save(); g.translate(c.dx, c.dy); g.rotate(c.ang); g.lineCap = 'round'; g.lineJoin = 'round';
+  // la sombra cae siempre hacia el mismo lado del mapa, mire hacia donde mire la culebra
+  g.save(); g.rotate(-c.ang); g.translate(luz.sx * 0.4, luz.sy * 0.4); g.rotate(c.ang);
+  cuerpo('rgba(30,24,10,' + (0.28 * (1 - luz.noche)) + ')', 0.5);
+  g.restore();
+  cuerpo(mix(PINTURA.culebra, '#1d1a10', 0.55), 1.3);        // un borde oscuro
+  cuerpo(PINTURA.culebra, 0);
+  // el zigzag del lomo
+  g.strokeStyle = PINTURA.culebraDibujo; g.lineWidth = 1.2; g.beginPath();
+  for (let k = 2; k < tramos - 1; k++) { const p = punto(k), lado = grosor(k) * 0.3 * (k % 2 ? 1 : -1); if (k === 2) g.moveTo(p[0], p[1] + lado); else g.lineTo(p[0], p[1] + lado); }
+  g.stroke();
+  // la cabeza, con su marca en forma de V
+  g.fillStyle = mix(PINTURA.culebra, '#1d1a10', 0.55); g.beginPath(); g.ellipse(3, 0, 6.6, 4.3, 0, 0, DOS_PI); g.fill();
+  g.fillStyle = mix(PINTURA.culebra, '#2b2718', 0.2); g.beginPath(); g.ellipse(3, 0, 5.8, 3.6, 0, 0, DOS_PI); g.fill();
+  g.strokeStyle = PINTURA.culebraDibujo; g.lineWidth = 1; g.beginPath(); g.moveTo(-1.5, -2.7); g.lineTo(1.6, 0); g.lineTo(-1.5, 2.7); g.stroke();
+  g.fillStyle = '#12110c'; for (const s of [-1, 1]) { g.beginPath(); g.arc(5.3, s * 2, 0.9, 0, DOS_PI); g.fill(); }
+  g.restore();
+}
+
+function pintarInsectos(g, escena) {
+  g.globalAlpha = escena.rapido ? 0.4 : 1;
+  for (const i of M.insectos) {
+    const aleteo = escena.animar ? Math.sin(ahora / 40 + i.id) * 0.35 : 0;
+    g.fillStyle = 'rgba(30,24,10,' + (0.2 * (1 - escena.luz.noche)) + ')'; g.beginPath(); g.ellipse(i.x + escena.luz.sx * 0.6, i.y + escena.luz.sy * 0.9, 1.6, 1, 0, 0, DOS_PI); g.fill();
+    g.save(); g.translate(i.x, i.y); g.rotate(i.rumbo);
+    g.fillStyle = 'rgba(255,255,255,0.6)';
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-0.6, s * 2, 2.6, 1.1, s * (0.9 + aleteo), 0, DOS_PI); g.fill(); }
+    g.fillStyle = PINTURA.insecto; g.beginPath(); g.ellipse(0, 0, 1.9, 1, 0, 0, DOS_PI); g.fill();
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}
+
+// Las puestas: primero una masa de huevos; después renacuajos que crecen y cada vez son menos.
+function pintarPuestas(g, f, escena) {
+  for (const p of M.puestas) {
+    const e = p.charca;
+    if (p.fase === 'huevos') {
+      const x0 = e.x - e.r * 0.4, y0 = e.y + e.r * 0.35;
+      for (let k = 0; k < 18; k++) { const a = k * 2.399, d = 3 + Math.sqrt(k) * 4.2, x = x0 + Math.cos(a) * d, y = y0 + Math.sin(a) * d;
+        g.fillStyle = 'rgba(235,245,235,0.4)'; g.beginPath(); g.arc(x, y, 2.9, 0, DOS_PI); g.fill();
+        g.fillStyle = PINTURA.huevo; g.beginPath(); g.arc(x, y, 1, 0, DOS_PI); g.fill(); }
+      continue;
+    }
+    const E = p.especie.p, crecido = entre01((f.diaAbs - p.dia - E.eclosion) / E.larva), cuantos = Math.round(16 - 11 * crecido), gordo = 1.6 + 2 * crecido;
+    g.fillStyle = PINTURA.renacuajo; g.strokeStyle = PINTURA.renacuajo; g.lineCap = 'round';
+    for (let k = 0; k < cuantos; k++) {
+      const a = k * 0.52 + M.t * 0.0025 * (k % 2 ? 1 : -1) + hr(k) * 6, d = e.r * (0.25 + hr(k + 3) * 0.55), x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d;
+      const cx = Math.cos(a + 1.6), cy = Math.sin(a + 1.6), coleo = escena.animar ? Math.sin(ahora / 120 + k) * 2 : 0, cola = 6 + 4 * crecido;
+      g.lineWidth = gordo * 0.8; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - cx * cola * 0.5 - cy * coleo, y - cy * cola * 0.5 + cx * coleo, x - cx * cola, y - cy * cola); g.stroke();
+      g.beginPath(); g.ellipse(x, y, gordo * 1.25, gordo, a + 1.6, 0, DOS_PI); g.fill();
+      if (crecido > 0.66) { g.lineWidth = 0.8; g.beginPath(); g.moveTo(x - cy * gordo, y + cx * gordo); g.lineTo(x - cy * (gordo + 4) - cx * 3, y + cx * (gordo + 4) - cy * 3); g.moveTo(x + cy * gordo, y - cx * gordo); g.lineTo(x + cy * (gordo + 4) - cx * 3, y - cx * (gordo + 4) - cy * 3); g.stroke(); }   // al final les salen patas
+    }
+  }
+}
+
+// ---------- lo que no es paisaje: rótulos, botones y avisos ----------
+const LETRA = '"Instrument Sans", system-ui, sans-serif';
+// Texto con un borde oscuro alrededor, para que se lea sobre cualquier fondo.
+function texto(g, t, x, y, tamano, peso) {
+  g.font = (peso || 500) + ' ' + tamano + 'px ' + LETRA;
+  g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(22,24,18,0.6)'; g.strokeText(t, x, y);
+  g.fillStyle = '#fbf9ee'; g.fillText(t, x, y);
+}
+// El nombre de un animal, en una pastilla oscura.
+// Si pisa a otra que ya está puesta, baja un renglón.
+let etiquetasPuestas = [];
+function etiqueta(g, x, y, t) {
+  g.font = '600 11px ' + LETRA;
+  const w = g.measureText(t).width + 12;
+  x = Math.max(4, Math.min(ANCHO - w - 4, x - w / 2)); y = Math.max(4, Math.min(ALTO - 22, y));
+  for (let intento = 0; intento < 6 && etiquetasPuestas.some(o => x < o.x + o.w && o.x < x + w && Math.abs(o.y - y) < 18); intento++) y += 18;
+  etiquetasPuestas.push({ x, y, w });
+  g.fillStyle = 'rgba(22,24,18,0.72)'; g.beginPath(); g.roundRect(x, y, w, 17, 8.5); g.fill();
+  g.fillStyle = '#fbf9ee'; g.fillText(t, x + 6, y + 12.5);
+}
+function rotuloDeCosa(g, e) {
+  const t = e.tipo === 'rocas' ? 'Rocas · refugio' : e.tipo === 'plantas' ? 'Plantas · sombra e insectos'
+    : e.tipo === 'lecho' ? (e.fondo < 1 ? 'Charca seca' : 'Estanque seco')
+    : M.clima ? (e.fondo < 1 ? 'Charca temporal · ' : 'Estanque · ') + Math.round(e.nivel * 100) + ' %' : 'Agua';
+  g.font = '500 11px ' + LETRA;
+  const ancho = g.measureText(t).width, tx = e.x - ancho / 2, ty = e.y + Math.max(e.r, e.tipo === 'lecho' ? (e.r0 || e.r) : 0) + 17;
+  texto(g, t, tx, ty, 11);
+  etiquetasPuestas.push({ x: tx - 3, y: ty - 13, w: ancho + 6 });      // para que el nombre de un animal no lo tape
+  // el botón de quitar, arriba a la derecha
+  const x = e.x + e.r * 0.71, y = e.y - e.r * 0.71;
+  g.fillStyle = 'rgba(22,24,18,0.6)'; g.beginPath(); g.arc(x, y, 10, 0, DOS_PI); g.fill();
+  g.strokeStyle = '#fbf9ee'; g.lineWidth = 1.5; g.lineCap = 'round'; g.setLineDash([]);
+  g.beginPath(); g.moveTo(x - 3.5, y - 3.5); g.lineTo(x + 3.5, y + 3.5); g.moveTo(x + 3.5, y - 3.5); g.lineTo(x - 3.5, y + 3.5); g.stroke();
+}
+// Una línea amarilla que se ve sobre claro y sobre oscuro: lleva debajo otra más ancha y oscura.
+function trazoAmarillo(g, ancho, trazar) {
+  g.lineCap = 'butt';
+  g.strokeStyle = 'rgba(40,30,0,0.3)'; g.lineWidth = ancho + 1.4; trazar(); g.stroke();
+  g.strokeStyle = PINTURA.hilo; g.lineWidth = ancho; trazar(); g.stroke();
+}
+
+// Oscurece y tiñe todo lo que ya está pintado: cada color se multiplica por el que se le pasa.
+function oscurecer(g, color) {
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = color; g.fillRect(0, 0, ANCHO, ALTO);
+  g.globalCompositeOperation = 'source-over';
+}
+
+// ---------- todo junto, en orden: del fondo hacia delante ----------
+const temaOscuro = matchMedia('(prefers-color-scheme: dark)');
+function dibujar() {
+  const g = ctx, f = fecha(M.t);
+  const rapido = vel >= 24;        // ahora mismo el tiempo corre: se dibuja menos detalle
+  const deprisa = speed >= 24;     // la velocidad que tú elegiste (manda ella, no la cámara lenta: así la luz no cambia de golpe)
+  const verdor = M.clima ? verdorDe(f) : 0.8;
+  const escena = {
+    luz: calcularLuz(f, deprisa), rapido, animar: !rapido, verdor,
+    helado: M.clima ? entre01((12 - M.temperatura) / 6) : 0,
+    lloviendo: !deprisa && llueve(M),
+    juncos: PINTURA.junco.map(c => mix(c, PINTURA.juncoSeco, (1 - verdor) * 0.75)),
+  };
+  prepararSuelo();
+  g.setTransform(escala, 0, 0, escala, 0, 0);
+  g.setLineDash([]); g.globalAlpha = 1;
+
+  // 1. el paisaje
+  pintarSuelo(g, verdor, escena.helado, escena.lloviendo);
+  for (const e of M.cosas) if (e.tipo === 'agua') pintarAgua(g, e, escena); else if (e.tipo === 'lecho') pintarLecho(g, e);
+  for (const e of M.cosas) if (e.tipo === 'plantas') pintarPlantas(g, e, escena);
+  for (const e of M.cosas) if (e.tipo === 'rocas') pintarRocas(g, e, escena);
+
+  // de noche, el paisaje se oscurece y azulea antes de pintar los animales: así ellos destacan, como a la luz de la luna
+  if (escena.luz.noche > 0) oscurecer(g, mix('#ffffff', PINTURA.nochePaisaje, escena.luz.noche));
+
+  // 2. los animales
+  pintarPuestas(g, f, escena);
+  pintarInsectos(g, escena);
+  // posición dibujada: con el tiempo deprisa se suaviza, para que se deslicen en vez de dar tirones
+  for (const a of [...M.ranas, ...M.depredadores]) { if (a.dx == null) { a.dx = a.x; a.dy = a.y; } const s = rapido ? 0.16 : 1; a.dx += (a.x - a.dx) * s; a.dy += (a.y - a.dy) * s; }
+  for (const r of M.ranas) pintarRanaEnSuSitio(g, r, escena);
+  for (const c of M.depredadores) pintarCulebra(g, c, escena);
+
+  // 3. el tiempo que hace y la hora
+  if (escena.lloviendo) {
+    g.strokeStyle = 'rgba(235,240,245,0.35)'; g.lineWidth = 1; g.beginPath();
+    for (let k = 0; k < 110; k++) { const x = (hr(k) * ANCHO + M.t * 3 + cuadro * 2) % ANCHO, y = (hr(k + 300) * ALTO + cuadro * 9 + k * 7) % ALTO; g.moveTo(x, y); g.lineTo(x - 3, y + 9); }
+    g.stroke();
+  }
+  if (escena.luz.noche > 0) oscurecer(g, mix('#ffffff', PINTURA.nocheTodo, escena.luz.noche));   // y otro poco, ya con los animales
+  if (temaOscuro.matches) oscurecer(g, '#dcdcd8');           // con la página en oscuro, un poco menos de brillo
+
+  // 4. lo que te ayuda a leerlo
+  // hilos: una línea por cada cosa que tira de la rana, más gruesa cuanto más peso
+  if (!rapido) for (const r of M.ranas) if (r.estado === 'activa') for (const h of r.tira) {
+    g.setLineDash([2, 6]); trazoAmarillo(g, Math.max(0.6, Math.min(5, h[2] * 1.6)), () => { g.beginPath(); g.moveTo(r.dx, r.dy); g.lineTo(h[0], h[1]); });
+  }
+  g.setLineDash([]);
+  for (const r of M.ranas) {
+    if (r.estado === 'aletargada' || r.estado === 'invernando' || M.t < r.escondidaHasta) { g.strokeStyle = 'rgba(251,249,238,0.85)'; g.setLineDash([3, 4]); g.lineWidth = 1; g.beginPath(); g.arc(r.dx, r.dy, 18, 0, DOS_PI); g.stroke(); g.setLineDash([]); }
+    if (r === elegida) trazoAmarillo(g, 2, () => { g.beginPath(); g.arc(r.dx, r.dy, 24, 0, DOS_PI); });
+  }
+  // lo que acaba de pasar se queda marcado un rato en tiempo real, vaya el mundo a la velocidad que vaya
+  efectos = efectos.filter(e => e.hasta > ahora);
+  for (const e of efectos) {
+    const q = 1 - (e.hasta - ahora) / e.dura;
+    if (e.tipo === 'bocado') { g.globalAlpha = 1 - q; trazoAmarillo(g, 1.6, () => { g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * 1.047, r1 = 14 + q * 10; g.moveTo(e.x + Math.cos(a) * r1, e.y + Math.sin(a) * r1); g.lineTo(e.x + Math.cos(a) * (r1 + 6), e.y + Math.sin(a) * (r1 + 6)); } }); }
+    else if (e.x != null) { g.globalAlpha = Math.min(1, (1 - q) * 2); const late = Math.sin(ahora / 180) * 6; trazoAmarillo(g, 2.5, () => { g.beginPath(); g.arc(e.x, e.y, 34 + late, 0, DOS_PI); }); trazoAmarillo(g, 1, () => { g.beginPath(); g.arc(e.x, e.y, 48 + late, 0, DOS_PI); }); }
+    g.globalAlpha = 1;
+  }
+  etiquetasPuestas = [];
+  for (const e of M.cosas) rotuloDeCosa(g, e);
+  if (!M.cosas.some(e => e.tipo === 'agua')) texto(g, 'No hay agua en este lugar.', 20, 30, 15);
+  for (const r of M.ranas) if (M.ranas.length <= 8 || r === elegida) {
+    const estado = r.estado === 'aletargada' ? ' · zzz' : r.estado === 'invernando' ? ' · hiberna' : r.estado === 'muerta' ? ' · †' : M.t < r.escondidaHasta ? ' · escondida' : !r.madura ? ' · cría' : '';
+    etiqueta(g, r.dx, r.dy + 6 + 11 * tamanoDeRana(r), r.nombre + estado);
+  }
+  for (const c of M.depredadores) {
+    if (c.objetivo && !rapido) { g.strokeStyle = 'rgba(251,249,238,0.8)'; g.lineWidth = 1.3; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(c.dx, c.dy); g.lineTo(c.objetivo.dx ?? c.objetivo.x, c.objetivo.dy ?? c.objetivo.y); g.stroke(); g.setLineDash([]); }
+    etiqueta(g, c.dx, c.dy + 12, 'Culebra · ' + c.hace);
+  }
+  // la regla del mapa: cuánto son 10 metros
+  {
+    const largo = aUnidades(10), x = ANCHO - 18 - largo, y = ALTO - 14;
+    for (const [color, ancho] of [['rgba(22,24,18,0.6)', 3.4], ['#fbf9ee', 1.4]]) { g.strokeStyle = color; g.lineWidth = ancho; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x, y); g.lineTo(x + largo, y); g.lineTo(x + largo, y - 4); g.stroke(); }
+    texto(g, '10 m', x + largo / 2 - 11, y - 6, 10.5);
+  }
+  if (deprisa) return;
+  // el sol o la luna cruzan por arriba: así se ve pasar el día
+  const hora = f.hora + ((INICIO + M.t) % 60) / 60, esDia = hora >= 7 && hora < 21;
+  const paso = esDia ? (hora - 7) / 14 : ((hora - 21 + 24) % 24) / 10, ax = 50 + paso * (ANCHO - 100), ay = 58 - Math.sin(paso * Math.PI) * 30;
+  if (esDia) {
+    const sol = g.createRadialGradient(ax, ay, 0, ax, ay, 26);
+    sol.addColorStop(0, 'rgba(255,244,200,0.95)'); sol.addColorStop(0.32, 'rgba(255,214,92,0.9)'); sol.addColorStop(0.42, 'rgba(255,214,92,0.3)'); sol.addColorStop(1, 'rgba(255,214,92,0)');
+    g.fillStyle = sol; g.beginPath(); g.arc(ax, ay, 26, 0, DOS_PI); g.fill();
+  } else {
+    const halo = g.createRadialGradient(ax, ay, 8, ax, ay, 30);
+    halo.addColorStop(0, 'rgba(230,236,255,0.28)'); halo.addColorStop(1, 'rgba(230,236,255,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(ax, ay, 30, 0, DOS_PI); g.fill();
+    g.fillStyle = '#f1efe2'; g.beginPath(); g.arc(ax, ay, 11, 0.6, 0.6 + Math.PI * 1.25); g.arc(ax + 5, ay - 3, 9, 0.6 + Math.PI * 1.1, 0.75, true); g.closePath(); g.fill();
+  }
+}
+
+// La historia del mundo: las gráficas del censo diario que lleva el motor (src/motor/historia.js).
+// Aquí no hay ninguna regla del modelo: solo se dibuja lo que el motor ha ido apuntando.
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Las tres series de la gráfica de ranas, de abajo arriba. Cada serie tiene siempre el mismo color.
+const SERIES_RANAS = [
+  { clave: 'hembras', una: 'hembra adulta', varias: 'hembras adultas', color: 'var(--s1)' },
+  { clave: 'machos', una: 'macho adulto', varias: 'machos adultos', color: 'var(--s2)' },
+  { clave: 'crias', una: 'cría', varias: 'crías', color: 'var(--s3)' },
+];
+const GRAFICAS = [
+  { id: 'g-ranas', alto: 190, apilada: SERIES_RANAS },
+  { id: 'g-agua', alto: 110, serie: 'agua' },
+  { id: 'g-insectos', alto: 110, serie: 'insectos', conFechas: true },
+];
+const MARGEN = { izq: 40, der: 12, arriba: 8, abajo: 6, fechas: 20 };
+const DIAS_MINIMOS = 90;      // un mundo recién nacido se dibuja sobre tres meses, para que la línea no ocupe todo el ancho
+const DESTINOS = {
+  'murió: vejez': 'Murieron de viejas',
+  'murió: cazada por una culebra': 'Cazadas por una culebra',
+  'murió: hambre': 'Murieron de hambre',
+  'murió: deshidratación': 'Murieron de sed',
+  'se fue: sin agua': 'Se fueron: no había agua',
+  'se fue: sin comida': 'Se fueron: no había comida',
+  'se fue: no cabía': 'Se fueron: no cabían',
+};
+
+let vista = 'lugar';          // qué se está mirando: 'lugar' o 'historia'
+let diaSenalado = null;       // posición del día que señala el cursor, o null
+let dibujado = '';            // qué historia está pintada ahora, para no repintar si no ha cambiado
+let escalaX = null;           // cómo pasar de día a píxel en la última vez que se pintó
+
+function nodo(nombre, atributos, padre) {
+  const n = document.createElementNS(SVG_NS, nombre);
+  for (const k in atributos) n.setAttribute(k, atributos[k]);
+  if (padre) padre.appendChild(n);
+  return n;
+}
+function html(nombre, clase, texto, padre) {
+  const n = document.createElement(nombre);
+  if (clase) n.className = clase;
+  if (texto !== undefined) n.textContent = texto;
+  if (padre) padre.appendChild(n);
+  return n;
+}
+
+// "3 meses", "1 año", "7 años y 5 meses"
+function textoEdad(anios) {
+  const meses = Math.floor(anios * 12 + 1e-9), a = Math.floor(meses / 12), m = meses % 12;
+  const tA = a + (a === 1 ? ' año' : ' años'), tM = m + (m === 1 ? ' mes' : ' meses');
+  return a === 0 ? (meses === 0 ? 'menos de un mes' : tM) : m === 0 ? tA : tA + ' y ' + tM;
+}
+// La fecha de un día del censo (a mediodía, para caer dentro del día).
+const fechaDelDia = dia => fecha(dia * MIN_DIA - INICIO + 720);
+const textoDia = dia => { const f = fechaDelDia(dia); return f.dia + ' de ' + MESES[f.mes] + ' · año ' + f.anio; };
+const contar = (n, una, varias) => n + ' ' + (n === 1 ? una : varias);
+
+// Marcas limpias para el eje vertical: 0, 2, 4… o 0, 100, 200…
+function marcasLimpias(maximo) {
+  let paso = 1;
+  for (const p of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]) { paso = p; if (maximo / p <= 4) break; }
+  const marcas = [];
+  for (let v = 0; v <= maximo + paso * 0.999; v += paso) marcas.push(v);
+  return marcas;
+}
+
+// ---------- cambiar de vista ----------
+function ver(cual) {
+  vista = cual;
+  $('vista-lugar').hidden = cual !== 'lugar';
+  $('vista-historia').hidden = cual !== 'historia';
+  $('v-lugar').setAttribute('aria-pressed', String(cual === 'lugar'));
+  $('v-historia').setAttribute('aria-pressed', String(cual === 'historia'));
+  dibujado = '';
+  refrescarHistoria();
+}
+$('v-lugar').addEventListener('click', () => ver('lugar'));
+$('v-historia').addEventListener('click', () => ver('historia'));
+
+// ---------- lo que se pinta ----------
+// La llama la pantalla un par de veces por segundo.
+function refrescarHistoria() {
+  const r = resumenDelMundo(M);
+  $('v-aviso').textContent = r.sinRanasDesde !== null && vista === 'lugar' ? 'No queda ninguna rana: mira la historia de este mundo' : '';
+  if (vista !== 'historia') return;
+  pintarEstado(r);
+  pintarCifras(r);
+  pintarDestinos(r);
+  const h = M.historia, ancho = $('h-graficas').clientWidth;
+  const firma = [M.semilla, h.dia0, h.hembras.length, ancho].join(':');
+  if (firma !== dibujado && ancho > 0) {
+    dibujado = firma;
+    pintarGraficas(h, ancho);
+    pintarLeyenda(r);
+    if ($('h-datos').open) pintarTabla(h);
+  }
+}
+
+function pintarEstado(r) {
+  const generacion = aniosDeUnaGeneracion(M.especie), frases = [];
+  if (r.sinRanasDesde !== null) {
+    frases.push('No queda ninguna rana desde el ' + textoDia(diaDe(r.sinRanasDesde)) + '.' + (M.inmigracion ? ' Puede llegar alguna de otro estanque.' : ''));
+  } else if (r.sinHembras || r.sinMachos) {
+    frases.push('Quedan ranas, pero ' + (r.sinHembras ? 'ninguna hembra' : 'ningún macho') + ': no habrá más crías' + (M.inmigracion ? ' si no llega ' + (r.sinHembras ? 'una' : 'uno') + ' de otro estanque.' : '.'));
+  }
+  frases.push(r.anios < generacion
+    ? 'Este mundo tiene ' + textoEdad(r.anios) + '. Es pronto para sacar conclusiones: una rana tarda ' + M.especie.p.madurez + ' años en ser adulta, así que hasta los ' + generacion + ' años no se ve si las nacidas aquí llegan a criar.'
+    : 'Este mundo tiene ' + textoEdad(r.anios) + ': ya ha pasado al menos una generación.');
+  if (M.historia.dia0 > diaDe(0)) frases.push('El censo empieza el ' + textoDia(M.historia.dia0) + ': lo de antes no quedó apuntado.');
+  frases.push('Es la historia de un solo mundo. Otro con las mismas reglas tendría otra distinta.');
+  $('h-estado').textContent = frases.join(' ');
+}
+
+function pintarCifras(r) {
+  const cifras = [
+    ['Edad del mundo', textoEdad(r.anios), ''],
+    ['Ranas vivas', String(r.totalVivas), r.totalVivas ? SERIES_RANAS.map(s => contar(r.vivas[s.clave], s.una, s.varias)).join(' · ') : ''],
+    ['Nacidas aquí', String(r.nacidas), 'salieron del agua en este lugar'],
+    ['Llegadas de fuera', String(r.llegadas), 'vinieron de otros estanques'],
+    ['Ya no están', String(r.yaNoEstan), 'murieron o se fueron'],
+  ];
+  const caja = $('h-cifras');
+  caja.replaceChildren();
+  for (const [nombre, valor, detalle] of cifras) {
+    const c = html('div', 'cifra', undefined, caja);
+    html('span', 'lab', nombre, c);
+    html('b', '', valor, c);
+    if (detalle) html('small', '', detalle, c);
+  }
+}
+
+function pintarLeyenda(r) {
+  const caja = $('h-leyenda');
+  caja.replaceChildren();
+  for (const s of SERIES_RANAS) {
+    const item = html('span', 'clave', undefined, caja);
+    html('i', '', undefined, item).style.background = s.color;
+    html('span', '', s.varias, item);
+  }
+}
+
+// Qué fue de las que ya no están: una barra por causa, de la más frecuente a la menos.
+function pintarDestinos(r) {
+  const caja = $('h-destinos');
+  caja.replaceChildren();
+  if (!r.destinos.length) { html('p', 'hint', 'Todavía no falta ninguna.', caja); return; }
+  const mayor = r.destinos[0][1];
+  for (const [que, cuantas] of r.destinos) {
+    const fila = html('div', 'destino', undefined, caja);
+    fila.title = Math.round(cuantas / r.yaNoEstan * 100) + ' % de las que ya no están';
+    html('span', '', DESTINOS[que] || que, fila);
+    const pista = html('div', '', undefined, fila);
+    html('i', '', undefined, pista).style.width = (cuantas / mayor * 100) + '%';
+    html('b', '', String(cuantas), pista);
+  }
+}
+
+// ---------- las gráficas ----------
+function pintarGraficas(h, ancho) {
+  const n = h.hembras.length, dias = Math.max(n, DIAS_MINIMOS);
+  const plot = ancho - MARGEN.izq - MARGEN.der;
+  const x = i => MARGEN.izq + (i / dias) * plot;            // el día i ocupa desde x(i) hasta x(i + 1)
+  escalaX = { n, dias, plot };
+  // con más días que píxeles, se pinta un día por píxel
+  const muestras = n <= plot ? Array.from({ length: n }, (_, i) => i) : Array.from({ length: Math.floor(plot) }, (_, c) => Math.floor(c * n / plot));
+  const frio = diasDeFrio();
+
+  for (const g of GRAFICAS) {
+    const alto = g.alto + (g.conFechas ? MARGEN.fechas : 0), base = g.alto - MARGEN.abajo;
+    const svg = $(g.id);
+    svg.replaceChildren();
+    svg.setAttribute('viewBox', '0 0 ' + ancho + ' ' + alto);
+    svg.setAttribute('height', alto);
+
+    // el máximo de la gráfica y su eje
+    let maximo = 0;
+    for (const i of muestras) maximo = Math.max(maximo, g.apilada ? g.apilada.reduce((s, serie) => s + h[serie.clave][i], 0) : h[g.serie][i]);
+    const marcas = marcasLimpias(Math.max(maximo, g.apilada ? 4 : 1));
+    const tope = marcas[marcas.length - 1];
+    const y = v => base - (v / tope) * (base - MARGEN.arriba);
+
+    // el frío, detrás de todo: franjas grises
+    if (M.clima) {
+      let desde = null;
+      for (let i = 0; i <= dias; i++) {
+        const hace = i < dias && frio[(h.dia0 + i) % 365];
+        if (hace && desde === null) desde = i;
+        if (!hace && desde !== null) { nodo('rect', { x: x(desde), y: MARGEN.arriba, width: x(i) - x(desde), height: base - MARGEN.arriba, class: 'frio' }, svg); desde = null; }
+      }
+    }
+    // líneas horizontales y sus números
+    for (const v of marcas) {
+      nodo('line', { x1: MARGEN.izq, x2: ancho - MARGEN.der, y1: y(v), y2: y(v), class: v === 0 ? 'base' : 'rejilla' }, svg);
+      nodo('text', { x: MARGEN.izq - 6, y: y(v) + 3.5, class: 'eje', 'text-anchor': 'end' }, svg).textContent = v.toLocaleString('es-ES');
+    }
+    // cada 1 de enero, una línea vertical; debajo de la última gráfica, las fechas
+    let ultimaEtiqueta = -1e9;
+    const etiqueta = (i, texto, fuerte) => {
+      if (!g.conFechas || x(i) - ultimaEtiqueta < (fuerte ? 44 : 34) || x(i) > ancho - MARGEN.der - 24) return;
+      nodo('text', { x: x(i) + 3, y: g.alto + 12, class: 'eje' + (fuerte ? ' fuerte' : '') }, svg).textContent = texto;
+      ultimaEtiqueta = x(i);
+    };
+    etiqueta(0, 'año ' + fechaDelDia(h.dia0).anio, true);
+    for (let i = 1; i < dias; i++) {
+      const f = fechaDelDia(h.dia0 + i);
+      if (f.dia !== 1) continue;
+      if (f.mes === 0) { nodo('line', { x1: x(i), x2: x(i), y1: MARGEN.arriba, y2: base, class: 'rejilla' }, svg); etiqueta(i, 'año ' + f.anio, true); }
+      else if (dias <= 800) etiqueta(i, MESES[f.mes].slice(0, 3), false);
+    }
+
+    if (g.apilada) pintarApilada(svg, g.apilada, h, muestras, n, x, y);
+    else pintarLinea(svg, h[g.serie], muestras, n, x, y, base);
+
+    nodo('line', { y1: MARGEN.arriba, y2: base, class: 'cruz', visibility: 'hidden' }, svg);
+  }
+  if (diaSenalado !== null) senalar(Math.min(diaSenalado, n - 1));
+}
+
+// ¿Qué días del año hace demasiado frío para estar activa? (los mismos todos los años)
+function diasDeFrio() {
+  const frio = [];
+  for (let d = 0; d < 365; d++) frio.push(temperaturaDe(fechaDelDia(d)) < M.especie.p.tempActividad);
+  return frio;
+}
+
+// Ranas: bandas apiladas en escalones (son cuentas: 1, 2, 3…), separadas por una rendija del color del fondo.
+function pintarApilada(svg, series, h, muestras, n, x, y) {
+  if (!muestras.length) return;
+  const debajo = muestras.map(() => 0);
+  const fin = k => x(k + 1 < muestras.length ? muestras[k + 1] : n);        // dónde acaba el escalón k
+  for (const serie of series) {
+    const encima = muestras.map((i, k) => debajo[k] + h[serie.clave][i]);
+    let d = 'M' + x(muestras[0]) + ',' + y(encima[0]);
+    for (let k = 0; k < muestras.length; k++) d += 'L' + x(muestras[k]) + ',' + y(encima[k]) + 'L' + fin(k) + ',' + y(encima[k]);
+    for (let k = muestras.length - 1; k >= 0; k--) d += 'L' + fin(k) + ',' + y(debajo[k]) + 'L' + x(muestras[k]) + ',' + y(debajo[k]);
+    nodo('path', { d: d + 'Z', class: 'banda', fill: serie.color }, svg);
+    for (let k = 0; k < muestras.length; k++) debajo[k] = encima[k];
+  }
+}
+
+// Agua e insectos: una línea fina con un velo debajo.
+function pintarLinea(svg, valores, muestras, n, x, y, base) {
+  if (!muestras.length) return;
+  const centro = i => (x(i) + x(i + 1)) / 2;
+  let d = '';
+  for (const i of muestras) d += (d ? 'L' : 'M') + centro(i) + ',' + y(valores[i]);
+  const primero = centro(muestras[0]), ultimo = centro(muestras[muestras.length - 1]);
+  nodo('path', { d: d + 'L' + ultimo + ',' + base + 'L' + primero + ',' + base + 'Z', class: 'velo' }, svg);
+  nodo('path', { d, class: 'linea' }, svg);
+  if (muestras.length === 1) nodo('circle', { cx: primero, cy: y(valores[muestras[0]]), r: 4, class: 'punto' }, svg);
+}
+
+// ---------- señalar un día: una línea vertical y sus números ----------
+function senalar(i, px, py) {
+  const h = M.historia, e = escalaX;
+  if (!e || !e.n) return;
+  diaSenalado = Math.max(0, Math.min(e.n - 1, i));
+  const xDia = MARGEN.izq + ((diaSenalado + 0.5) / e.dias) * e.plot;
+  for (const g of GRAFICAS) {
+    const cruz = $(g.id).querySelector('.cruz');
+    if (cruz) { cruz.setAttribute('x1', xDia); cruz.setAttribute('x2', xDia); cruz.setAttribute('visibility', 'visible'); }
+  }
+  const tip = $('h-tip');
+  tip.replaceChildren();
+  html('b', 'cuando', textoDia(h.dia0 + diaSenalado), tip);
+  for (const s of SERIES_RANAS) {
+    const fila = html('span', 'dato', undefined, tip);
+    html('i', '', undefined, fila).style.background = s.color;
+    html('b', '', String(h[s.clave][diaSenalado]), fila);
+    html('span', '', h[s.clave][diaSenalado] === 1 ? s.una : s.varias, fila);
+  }
+  for (const [serie, nombre] of [['agua', 'm² de agua'], ['insectos', 'insectos']]) {
+    const fila = html('span', 'dato', undefined, tip);
+    html('i', 'tinta', undefined, fila);
+    html('b', '', h[serie][diaSenalado].toLocaleString('es-ES'), fila);
+    html('span', '', nombre, fila);
+  }
+  tip.hidden = false;
+  const caja = $('h-graficas');
+  const izquierda = px === undefined ? xDia : px;
+  tip.style.left = Math.max(4, Math.min(caja.clientWidth - tip.offsetWidth - 4, izquierda + 14)) + 'px';
+  tip.style.top = Math.max(4, Math.min(caja.clientHeight - tip.offsetHeight - 4, py === undefined ? 30 : py + 14)) + 'px';
+}
+function dejarDeSenalar() {
+  diaSenalado = null;
+  $('h-tip').hidden = true;
+  for (const g of GRAFICAS) { const cruz = $(g.id).querySelector('.cruz'); if (cruz) cruz.setAttribute('visibility', 'hidden'); }
+}
+$('h-graficas').addEventListener('pointermove', ev => {
+  if (!escalaX) return;
+  const r = $('h-graficas').getBoundingClientRect(), px = ev.clientX - r.left;
+  if (px < MARGEN.izq || px > r.width - MARGEN.der) { dejarDeSenalar(); return; }
+  senalar(Math.floor((px - MARGEN.izq) / escalaX.plot * escalaX.dias), px, ev.clientY - r.top);
+});
+$('h-graficas').addEventListener('pointerleave', dejarDeSenalar);
+// con el teclado: las flechas mueven el día señalado
+$('h-graficas').addEventListener('keydown', ev => {
+  if (!escalaX || !escalaX.n) return;
+  const paso = Math.max(1, Math.round(escalaX.n / 120)) * (ev.shiftKey ? 10 : 1);
+  if (ev.key === 'ArrowLeft') senalar((diaSenalado ?? escalaX.n - 1) - paso);
+  else if (ev.key === 'ArrowRight') senalar((diaSenalado ?? escalaX.n - 1) + paso);
+  else if (ev.key === 'Escape') dejarDeSenalar();
+  else return;
+  ev.preventDefault();
+});
+$('h-graficas').addEventListener('blur', dejarDeSenalar);
+
+// ---------- los mismos datos, en una tabla: el primer día de cada mes ----------
+function pintarTabla(h) {
+  const tabla = $('h-tabla'), n = h.hembras.length;
+  tabla.replaceChildren();
+  const cabecera = html('tr', '', undefined, tabla);
+  for (const t of ['Día', 'Hembras adultas', 'Machos adultos', 'Crías', 'Agua (m²)', 'Insectos']) html('th', '', t, cabecera);
+  for (let i = 0; i < n; i++) {
+    if (i !== 0 && i !== n - 1 && fechaDelDia(h.dia0 + i).dia !== 1) continue;
+    const fila = html('tr', '', undefined, tabla);
+    html('td', '', textoDia(h.dia0 + i), fila);
+    for (const serie of SERIES_HISTORIA) html('td', 'num', h[serie][i].toLocaleString('es-ES'), fila);
+  }
+}
+$('h-datos').addEventListener('toggle', () => { if ($('h-datos').open) pintarTabla(M.historia); });
+
+// El arranque: va al final, cuando todo lo demás ya está definido.
+// Crea un mundo, monta las tablas, busca si había uno guardado y pone el reloj en marcha.
+M=crearMundo(((Math.random()*9000)|0)+1000);montar();
 setSpeed(0);recuperar();
 window.__M=()=>M;window.__tic=n=>{for(let k=0;k<n;k++)tic(M)};
 last=performance.now();requestAnimationFrame(frame);

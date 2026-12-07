@@ -112,6 +112,49 @@ td:first-child{font-weight:500;min-width:170px}
 .codebox{overflow-x:auto;border:1px solid var(--hair);background:var(--soft)}
 pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pre}
 .fuentes{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;max-width:80ch}
+
+/* La historia del mundo: las gráficas. Los tres colores son solo de las series de ranas. */
+.vistas{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.main[hidden],.historia[hidden]{display:none}
+.historia{display:grid;gap:18px;min-width:0;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .historia{--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+:root[data-theme="dark"] .historia{--s1:#338ced;--s2:#e76624;--s3:#00a888}
+.historia h2{margin:0;font:600 12.5px/1.3 var(--font-data)}
+.estado{margin:0;max-width:86ch;font-size:16px}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cifra{border:1px solid var(--ink);padding:10px 12px;display:grid;gap:4px;align-content:start}
+.cifra b{font:600 26px/1.1 var(--font-text)}
+.cifra small{font-size:13px;line-height:1.3;color:var(--ink-2)}
+.graficas{position:relative;display:grid;gap:4px;min-width:0}
+.graficas:focus-visible{outline:2px solid var(--glow);outline-offset:4px}
+.graficas svg{display:block;width:100%;overflow:visible}
+.titulo{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:10px}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px}
+.clave{display:inline-flex;gap:6px;align-items:center}
+.clave i{width:12px;height:12px;border-radius:2px}
+.eje{font:400 10px/1 var(--font-data);fill:var(--ink-2);font-variant-numeric:tabular-nums}
+.eje.fuerte{fill:var(--ink)}
+.rejilla{stroke:var(--hair);stroke-width:1}
+.base{stroke:var(--ink-2);stroke-width:1}
+.frio{fill:var(--soft)}
+.banda{fill-opacity:.62;stroke:var(--paper);stroke-width:1.5;stroke-linejoin:round}
+.linea{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.velo{fill:var(--ink);fill-opacity:.1}
+.punto{fill:var(--ink);stroke:var(--paper);stroke-width:2}
+.cruz{stroke:var(--ink);stroke-width:1}
+.tip{position:absolute;z-index:2;pointer-events:none;background:var(--paper);border:1px solid var(--ink);padding:8px 10px;display:grid;gap:3px;font-size:13.5px;line-height:1.3;white-space:nowrap}
+.tip[hidden]{display:none}
+.tip .cuando{font:600 11px/1.3 var(--font-data);margin-bottom:2px}
+.tip .dato{display:flex;gap:6px;align-items:center;color:var(--ink-2)}
+.tip .dato b{color:var(--ink);font-weight:600;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.tip .dato i{width:10px;height:3px;border-radius:2px}
+.tip .dato i.tinta{background:var(--ink)}
+.destinos{display:grid;gap:8px;max-width:640px}
+.destino{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px}
+.destino div{display:flex;gap:8px;align-items:center}
+.destino i{display:block;height:12px;min-width:2px;background:var(--ink);border-radius:0 4px 4px 0}
+.destino b{font:600 12px/1 var(--font-data);font-variant-numeric:tabular-nums}
+td.num{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -162,7 +205,38 @@ pre{margin:0;padding:10px 12px;font:400 11px/1.6 var(--font-data);white-space:pr
     <label class="check" for="c-auto"><input type="checkbox" id="c-auto" checked> ir despacio en los momentos importantes</label>
   </section>
 
-  <section class="main">
+  <nav class="vistas" aria-label="Qué mirar">
+    <div class="group">
+      <button id="v-lugar" aria-pressed="true">el lugar</button>
+      <button id="v-historia" aria-pressed="false">la historia de este mundo</button>
+    </div>
+    <span class="lab" id="v-aviso" role="status"></span>
+  </nav>
+
+  <section class="historia" id="vista-historia" hidden>
+    <p class="estado" id="h-estado"></p>
+    <div class="cifras" id="h-cifras"></div>
+    <div class="graficas" id="h-graficas" tabindex="0" aria-label="Gráficas del censo diario: ranas vivas, superficie de agua e insectos. Con las flechas se recorre día a día; los mismos datos están en la tabla de más abajo.">
+      <div class="titulo"><h2>Ranas vivas</h2><div class="leyenda" id="h-leyenda"></div></div>
+      <svg id="g-ranas" role="img" aria-label="Ranas vivas cada día: hembras adultas, machos adultos y crías"></svg>
+      <div class="titulo"><h2>Superficie de agua, en m²</h2></div>
+      <svg id="g-agua" role="img" aria-label="Superficie de agua del lugar cada día, en metros cuadrados"></svg>
+      <div class="titulo"><h2>Insectos: la comida que hay</h2></div>
+      <svg id="g-insectos" role="img" aria-label="Insectos que hay en el lugar cada día"></svg>
+      <div class="tip" id="h-tip" hidden></div>
+    </div>
+    <p class="hint">Cada punto es un día: el motor cuenta a medianoche cuántas ranas hay, cuánta agua y cuántos insectos. Las franjas grises son el frío: por debajo de 10 °C las ranas hibernan y no hay insectos. Pasa el cursor por encima para leer un día.</p>
+    <div class="destinos">
+      <h2>Qué fue de las ranas que ya no están</h2>
+      <div class="destinos" id="h-destinos"></div>
+    </div>
+    <details id="h-datos">
+      <summary>Ver los mismos datos en una tabla</summary>
+      <div class="fold"><div class="tablebox"><table id="h-tabla"></table></div></div>
+    </details>
+  </section>
+
+  <section class="main" id="vista-lugar">
     <div>
       <div class="momento" id="momento" role="status" hidden><b>Momento</b><span id="momento-txt"></span></div>
       <div class="worldbox"><canvas id="world" aria-label="El lugar: agua, rocas y plantas que puedes arrastrar, y las ranas moviéndose solas"></canvas></div>
