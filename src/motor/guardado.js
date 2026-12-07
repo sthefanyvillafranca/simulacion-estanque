@@ -15,7 +15,7 @@ export function exportarMundo(m) {
     formato: FORMATO_GUARDADO, version: VERSION_MODELO,
     semilla: m.semilla, azar: m.azar.estado(), t: m.t, sig: m.sig,
     especie: m.especie.id, especiesDepredadoras: m.especiesDepredadoras.map(e => e.id),
-    clima: m.clima, inmigracion: m.inmigracion, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal,
+    clima: m.clima, inmigracion: m.inmigracion, lluviaDesde: m.lluviaDesde, lluviaHasta: m.lluviaHasta, lluviaTotal: m.lluviaTotal, lluviaPorCaer: m.lluviaPorCaer, lluviaPorMinuto: m.lluviaPorMinuto,
     temperatura: m.temperatura, inviernoAnunciado: m.inviernoAnunciado,
     sinAguaDesde: m.sinAguaDesde, sinComidaDesde: m.sinComidaDesde, sinRanasDesde: m.sinRanasDesde,
     historia: Object.fromEntries(Object.entries(m.historia).map(([k, v]) => [k, Array.isArray(v) ? v.slice() : v])),
@@ -42,6 +42,7 @@ export function importarMundo(datos) {
     especie: ESPECIES[datos.especie], especiesDepredadoras: datos.especiesDepredadoras.map(id => ESPECIES[id]),
     // un guardado de antes de la inmigración la recibe al abrirse: el lugar deja de ser una isla
     clima: datos.clima, inmigracion: datos.inmigracion ?? true, lluviaDesde: datos.lluviaDesde, lluviaHasta: datos.lluviaHasta, lluviaTotal: datos.lluviaTotal,
+    lluviaPorCaer: datos.lluviaPorCaer ?? 0, lluviaPorMinuto: datos.lluviaPorMinuto ?? 0,   // un guardado antiguo ya tenía su lluvia sumada
     temperatura: datos.temperatura, inviernoAnunciado: datos.inviernoAnunciado,
     sinAguaDesde: datos.sinAguaDesde, sinComidaDesde: datos.sinComidaDesde, sinRanasDesde: datos.sinRanasDesde ?? null,
     hechos: { ...datos.hechos }, nombres: { f: 0, ...datos.nombres },

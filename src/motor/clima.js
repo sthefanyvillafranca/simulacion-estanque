@@ -9,53 +9,105 @@ export const LLUVIA_MM = [33, 35, 25, 45, 51, 21, 12, 10, 22, 60, 58, 51];
 // De enero a mayo está comprobado en AEMET; de junio a diciembre, pendiente de comprobar.
 export const TEMPERATURA = [6.3, 7.9, 11.2, 12.9, 16.7, 22.2, 25.6, 25.1, 20.9, 15.1, 9.9, 6.9];
 
-// Temperatura de un día: se interpola entre la mitad de un mes y la del siguiente.
-export function temperaturaDe(f) {
-  const mitad = diasDelMes(f.mes) / 2;
-  let antes, despues, parte;
-  if (f.dia - 1 < mitad) {
-    antes = (f.mes + 11) % 12; despues = f.mes;
-    parte = (f.dia - 1 + diasDelMes(antes) / 2) / (diasDelMes(antes) / 2 + mitad);
+// Cuántos días de lluvia se guardan para dibujar las rayitas del año. No es un número del modelo: solo ocupa memoria.
+const DIAS_DE_LLUVIA_QUE_SE_RECUERDAN = 400;
+
+// Temperatura de un día. Los datos son la media de cada mes, que se toma como la del día central.
+// Para cualquier otro día se traza una línea recta entre el centro de un mes y el del siguiente.
+export function temperaturaDe(hoy) {
+  const mitadDelMes = diasDelMes(hoy.mes) / 2;
+  const diasPasadosDelMes = hoy.dia - 1;
+  let mesDeAntes, mesDeDespues, parteRecorrida;      // parteRecorrida: 0 en el centro de un mes, 1 en el del siguiente
+  if (diasPasadosDelMes < mitadDelMes) {
+    // primera mitad del mes: entre el centro del mes anterior y el de este
+    mesDeAntes = (hoy.mes + 11) % 12;
+    mesDeDespues = hoy.mes;
+    parteRecorrida = (diasPasadosDelMes + diasDelMes(mesDeAntes) / 2) / (diasDelMes(mesDeAntes) / 2 + mitadDelMes);
   } else {
-    antes = f.mes; despues = (f.mes + 1) % 12;
-    parte = (f.dia - 1 - mitad) / (mitad + diasDelMes(despues) / 2);
+    // segunda mitad: entre el centro de este mes y el del siguiente
+    mesDeAntes = hoy.mes;
+    mesDeDespues = (hoy.mes + 1) % 12;
+    parteRecorrida = (diasPasadosDelMes - mitadDelMes) / (mitadDelMes + diasDelMes(mesDeDespues) / 2);
   }
-  return TEMPERATURA[antes] + (TEMPERATURA[despues] - TEMPERATURA[antes]) * parte;
+  return TEMPERATURA[mesDeAntes] + (TEMPERATURA[mesDeDespues] - TEMPERATURA[mesDeAntes]) * parteRecorrida;
 }
 
-export const llueve = m => m.t >= m.lluviaDesde && m.t < m.lluviaHasta;
+// ¿Está lloviendo en este minuto?
+export const llueve = mundo => mundo.t >= mundo.lluviaDesde && mundo.t < mundo.lluviaHasta;
 
-// Radio visible de un estanque según lo lleno que está.
-export const radioSegunNivel = e => e.r0 * (0.35 + 0.65 * Math.sqrt(Math.max(0, e.nivel)));
+// Radio con el que se ve una charca según lo llena que está (nivel: 0 vacía, 1 llena).
+// Casi vacía se ve con `radioCasiVacio` de su radio; el resto lo gana según se llena.
+export const radioSegunNivel = charca => charca.r0 * (L.radioCasiVacio + (1 - L.radioCasiVacio) * Math.sqrt(Math.max(0, charca.nivel)));
 
-// Una vez al día: el estanque pierde agua por evaporación y se decide si hoy llueve.
-export function climaDelDia(m, f) {
-  // probabilidad de lluvia: días lluviosos esperados en el mes ÷ días del mes
-  const diasLluviosos = LLUVIA_MM[f.mes] / L.mmPorDiaDeLluvia;
-  let mm = 0;
-  if (m.azar() < diasLluviosos / diasDelMes(f.mes)) {
-    mm = -Math.log(1 - m.azar()) * L.mmPorDiaDeLluvia;      // unos días llueve poco y otros mucho
-    const empieza = Math.floor(m.azar() * 20 * 60);          // a qué minuto del día empieza
-    const dura = Math.floor((0.5 + m.azar()) * L.lluviaHoras * 60);
-    m.lluviaDesde = m.t + empieza;
-    m.lluviaHasta = m.lluviaDesde + dura;
-    m.lluviaTotal += mm;
-    m.diasDeLluvia.push(f.diaAbs);
-    if (m.diasDeLluvia.length > 400) m.diasDeLluvia.shift();
-  }
+const tieneNivel = cosa => cosa.tipo === 'agua' || cosa.tipo === 'lecho';
 
-  for (const e of m.cosas) {
-    if (e.tipo !== 'agua' && e.tipo !== 'lecho') continue;
-    // una charca poco profunda (fondo pequeño) se llena y se vacía mucho más deprisa
-    e.nivel = Math.min(1, e.nivel + (mm * L.llenaPorMm - L.secaPorDia * calor(f)) / e.fondo);
-    if (e.tipo === 'agua' && e.nivel <= L.nivelSeco) {
-      e.tipo = 'lecho'; e.nivel = 0;
-      m.insectos = m.insectos.filter(i => i.casa !== e);
-      m.anotar((e.fondo < 1 ? 'Una charca temporal se secó.' : 'El estanque se secó: lleva demasiado tiempo sin llover lo suficiente.'), e.fondo < 1 ? 'charca' : 'agua', e.x, e.y);
-    } else if (e.tipo === 'lecho') {
-      e.nivel = Math.max(0, e.nivel);
-      if (e.nivel > L.nivelVuelve) { e.tipo = 'agua'; m.anotar(e.fondo < 1 ? 'La lluvia llenó una charca temporal.' : 'La lluvia volvió a llenar el estanque.', e.fondo < 1 ? 'charca' : 'agua', e.x, e.y); }
+// Una vez al día, a medianoche: se decide si hoy llueve, y cada charca pierde lo que se evapora.
+// El agua de la lluvia no entra aquí: va entrando minuto a minuto mientras llueve (caerLluvia).
+export function climaDelDia(mundo, hoy) {
+  sortearLluviaDeHoy(mundo, hoy);
+  for (const cosa of mundo.cosas) if (tieneNivel(cosa)) evaporar(mundo, cosa, hoy);
+}
+
+// ¿Llueve hoy? Si llueve, deja apuntado cuánta agua va a caer, a qué hora empieza y cuánto dura.
+function sortearLluviaDeHoy(mundo, hoy) {
+  // días lluviosos esperados este mes = lluvia media del mes ÷ lluvia media de un día lluvioso
+  const diasLluviososDelMes = LLUVIA_MM[hoy.mes] / L.mmPorDiaDeLluvia;
+  const probabilidadDeLluvia = diasLluviososDelMes / diasDelMes(hoy.mes);
+  const llueveHoy = mundo.azar() < probabilidadDeLluvia;
+  if (!llueveHoy) return;
+
+  const milimetros = -Math.log(1 - mundo.azar()) * L.mmPorDiaDeLluvia;      // unos días llueve poco y otros mucho
+  const minutoEnQueEmpieza = Math.floor(mundo.azar() * L.lluviaEmpiezaAntesDe * 60);
+  const minutosQueDura = Math.floor((L.lluviaDuracionMinima + mundo.azar()) * L.lluviaHoras * 60);
+  // si la lluvia de ayer seguía cayendo pasada la medianoche, lo que le quedaba cae ahora de golpe: no se pierde agua
+  if (mundo.lluviaPorCaer > 0) repartirEntreLasCharcas(mundo, mundo.lluviaPorCaer);
+  mundo.lluviaDesde = mundo.t + minutoEnQueEmpieza;
+  mundo.lluviaHasta = mundo.lluviaDesde + minutosQueDura;
+  mundo.lluviaPorCaer = milimetros;
+  mundo.lluviaPorMinuto = milimetros / minutosQueDura;
+  mundo.lluviaTotal += milimetros;
+  mundo.diasDeLluvia.push(hoy.diaAbs);
+  if (mundo.diasDeLluvia.length > DIAS_DE_LLUVIA_QUE_SE_RECUERDAN) mundo.diasDeLluvia.shift();
+}
+
+// Cada minuto: si está lloviendo, cae la parte de este minuto y las charcas suben.
+export function caerLluvia(mundo) {
+  if (!(mundo.lluviaPorCaer > 0)) return;                  // hoy no llueve, o ya ha caído todo
+  const haTerminado = mundo.t >= mundo.lluviaHasta;
+  if (!haTerminado && !llueve(mundo)) return;              // todavía no ha empezado
+  // al terminar cae lo poco que quede, para que el total sea exactamente el sorteado
+  const milimetros = haTerminado ? mundo.lluviaPorCaer : Math.min(mundo.lluviaPorMinuto, mundo.lluviaPorCaer);
+  mundo.lluviaPorCaer -= milimetros;
+  repartirEntreLasCharcas(mundo, milimetros);
+}
+
+// Estos milímetros de lluvia suben el nivel de cada charca. Un lecho seco vuelve a ser agua si se llena lo bastante.
+function repartirEntreLasCharcas(mundo, milimetros) {
+  for (const charca of mundo.cosas) {
+    if (!tieneNivel(charca)) continue;
+    // se divide entre el fondo: una charca de poco fondo se llena mucho más deprisa
+    const sube = (milimetros * L.llenaPorMm) / charca.fondo;
+    charca.nivel = Math.min(1, charca.nivel + sube);
+    if (charca.tipo === 'lecho' && charca.nivel > L.nivelVuelve) {
+      const esTemporal = charca.fondo < 1;
+      charca.tipo = 'agua';
+      mundo.anotar(esTemporal ? 'La lluvia llenó una charca temporal.' : 'La lluvia volvió a llenar el estanque.', esTemporal ? 'charca' : 'agua', charca.x, charca.y);
     }
-    e.r = radioSegunNivel(e);
+    charca.r = radioSegunNivel(charca);
   }
+}
+
+// Lo que pierde hoy una charca por evaporación. Si baja demasiado se seca y queda el lecho.
+function evaporar(mundo, charca, hoy) {
+  // se divide entre el fondo: una charca de poco fondo se vacía mucho más deprisa
+  const baja = (L.secaPorDia * calor(hoy)) / charca.fondo;
+  charca.nivel = Math.max(0, charca.nivel - baja);
+  if (charca.tipo === 'agua' && charca.nivel <= L.nivelSeco) {
+    const esTemporal = charca.fondo < 1;
+    charca.tipo = 'lecho';
+    charca.nivel = 0;
+    mundo.insectos = mundo.insectos.filter(insecto => insecto.casa !== charca);      // sus insectos se van
+    mundo.anotar(esTemporal ? 'Una charca temporal se secó.' : 'El estanque se secó: lleva demasiado tiempo sin llover lo suficiente.', esTemporal ? 'charca' : 'agua', charca.x, charca.y);
+  }
+  charca.r = radioSegunNivel(charca);
 }

@@ -8,7 +8,7 @@ import { llegadaDeForasteros } from './inmigracion.js';
 import { nuevaHistoria, apuntarCenso, aniosDeUnaGeneracion } from './historia.js';
 import { crearAzar } from './azar.js';
 import { MIN_DIA, INICIO, fecha, textoFecha } from './calendario.js';
-import { climaDelDia, radioSegunNivel, temperaturaDe } from './clima.js';
+import { climaDelDia, caerLluvia, radioSegunNivel, temperaturaDe } from './clima.js';
 import { ANCHO, ALTO, balanceDeAgua, gastarEnergia, decidir, buscar, velocidadMaxima, nuevaRana, nuevoSitio, edad } from './rana.js';
 
 const NOMBRES = {
@@ -46,6 +46,7 @@ export function crearMundo(semilla, { refugio = true, clima = true, depredadores
     clima,             // con clima: llueve, hay estaciones y el estanque sube y baja
     inmigracion,       // si llegan ranas de otros estanques
     lluviaDesde: -1, lluviaHasta: -1, lluviaTotal: 0,
+    lluviaPorCaer: 0, lluviaPorMinuto: 0,   // el agua de la lluvia de hoy que aún no ha caído, y a qué ritmo cae
     temperatura: 20,   // sin clima, siempre templado
     inviernoAnunciado: '',
     hechos: {}, sinAguaDesde: 0, sinComidaDesde: 0, nombres: { m: 0, h: 0, f: 0 },
@@ -112,154 +113,287 @@ function moverInsectos(m) {
   if (m.insectos.length) m.sinComidaDesde = m.t;
 }
 
-// Lo que solo se comprueba una vez al día: puestas, eclosiones, metamorfosis, maduración.
-function cadaDia(m, f) {
-  if (m.clima) {
-    climaDelDia(m, f);
-    m.temperatura = temperaturaDe(f);
-    if (m.temperatura < L.tempInsectos) m.insectos = [];      // con frío no hay insectos
-  }
-  llegadaDeDepredadores(m, f);
-  llegadaDeForasteros(m, f);
-  const vivas = m.ranas.filter(r => r.estado !== 'muerta');
-
-  // puesta: en época, con una hembra y un macho adultos, hidratados y en el mismo estanque
-  for (const h of vivas) {
-    const E = h.especie.p;
-    if (f.mes >= E.puestaDesde && f.mes <= E.puestaHasta) {
-      if (h.sexo !== 'h' || !h.madura || h.estado !== 'activa' || h.ultimaPuesta === f.anio || h.perdida > E.perdidaMaxPuesta) continue;
-      if (h.energia < E.energiaPuesta) continue;      // sin reservas no hay huevos
-      const charca = m.cosas.find(e => e.tipo === 'agua' && Math.hypot(e.x - h.x, e.y - h.y) < e.r * 1.2);
-      if (!charca) continue;
-      const macho = vivas.find(x => x.especie === h.especie && x.sexo === 'm' && x.madura && x.estado === 'activa' && x.perdida < E.perdidaMaxPuesta && Math.hypot(charca.x - x.x, charca.y - x.y) < charca.r * 1.2);
-      if (macho && m.azar() < E.probPuesta) {
-        h.ultimaPuesta = f.anio;
-        h.energia -= E.costePuesta;
-        m.puestas.push({ charca, especie: h.especie, dia: f.diaAbs, fase: 'huevos', madre: h.nombre, padre: macho.nombre });
-        m.anotar(h.nombre + ' y ' + macho.nombre + ' hicieron una puesta: unos ' + E.huevos.toLocaleString('es-ES') + ' huevos en el agua.', 'puesta', charca.x, charca.y);
-      }
-    }
-  }
-
-  for (const p of m.puestas) {
-    const E = p.especie.p;
-    const dias = f.diaAbs - p.dia;
-    if (!m.cosas.includes(p.charca) || p.charca.tipo !== 'agua') { p.fin = true; m.anotar('La puesta de ' + p.madre + ' se perdió: se quedó sin agua.', 'perdida', p.charca.x, p.charca.y); continue; }
-    if (p.fase === 'huevos' && dias >= E.eclosion) { p.fase = 'renacuajos'; m.anotar('Los huevos de ' + p.madre + ' eclosionaron. Ahora son renacuajos.', 'eclosion', p.charca.x, p.charca.y); }
-    if (p.fase === 'renacuajos' && dias >= E.eclosion + E.larva) {
-      p.fin = true;
-      const cupo = Math.round(p.charca.r / E.radioPorAdulto), sitio = cupo * 2 - vivas.length;
-      const n = Math.max(1, Math.min(E.criasMin + Math.floor(m.azar() * (E.criasMax - E.criasMin + 1)), sitio));
-      const nombres = [];
-      for (let k = 0; k < n; k++) {
-        const sexo = m.azar() < 0.5 ? 'm' : 'h';
-        const nombre = NOMBRES[sexo][m.nombres[sexo]++] || 'Rana ' + m.sig;
-        const a = m.azar() * 6.283;
-        nuevaRana(m, p.especie, nombre, sexo, p.charca.x + Math.cos(a) * p.charca.r * 0.8, p.charca.y + Math.sin(a) * p.charca.r * 0.8, 0);
-        nombres.push(nombre);
-      }
-      m.anotar('De miles de renacuajos, ' + (n === 1 ? 'solo una ranita salió del agua: ' : n + ' ranitas salieron del agua: ') + nombres.join(', ') + '.', 'nacimiento', p.charca.x, p.charca.y);
-    }
-  }
-  m.puestas = m.puestas.filter(p => !p.fin);
-
-  for (const r of vivas) {
-    const o = r.sexo === 'h' ? 'a' : 'o', E = r.especie.p;
-    if (!r.madura && edad(m, r) >= E.madurez) {
-      r.madura = true;
-      const adultas = vivas.filter(x => x.madura).length;
-      const cupo = m.cosas.filter(e => e.tipo === 'agua').reduce((s, e) => s + Math.round(e.r / E.radioPorAdulto), 0);
-      if (adultas > cupo && cupo > 0) { r.emigra = true; m.anotar(r.nombre + ' ya es adult' + o + ' y no cabe aquí: se va a buscar su propia charca.', 'adulto', r.x, r.y); }
-      else m.anotar(r.nombre + ' ya es adult' + o + '.', 'adulto', r.x, r.y);
-    }
-    if (edad(m, r) > E.vejez && m.azar() < 0.01) {
-      morir(m, r, 'vejez', r.nombre + ' murió de viej' + o + ', a los ' + Math.floor(edad(m, r)) + ' años.');
-    }
-  }
-
-  // el día en que el mundo cumple una generación: nacer, hacerse adulta y criar
-  const generacion = aniosDeUnaGeneracion(m.especie);
-  const pasado = m.t - generacion * 365 * MIN_DIA;
-  if (pasado >= 0 && pasado < MIN_DIA) m.anotar('El mundo cumple ' + generacion + ' años: ya ha pasado una generación entera.', 'hito');
-
-  apuntarCenso(m);
+// ---------- una vez al día, a medianoche ----------
+// El orden importa: el azar se consulta en este orden, y cambiarlo cambiaría el mundo.
+function cadaDia(mundo, hoy) {
+  if (mundo.clima) elTiempoDeHoy(mundo, hoy);
+  llegadaDeDepredadores(mundo, hoy);
+  llegadaDeForasteros(mundo, hoy);
+  // las que están vivas ahora. Las que nazcan hoy no entran en esta lista: no crían ni cumplen años hoy
+  const vivas = mundo.ranas.filter(rana => rana.estado !== 'muerta');
+  hacerPuestas(mundo, hoy, vivas);
+  avanzarPuestas(mundo, hoy, vivas);
+  cumplirAnios(mundo, vivas);
+  anotarSiCumpleUnaGeneracion(mundo);
+  apuntarCenso(mundo);
 }
 
-// Un paso del mundo = 1 minuto simulado.
-export function tic(m) {
-  m.t++;
-  const f = fecha(m.t);
-  if ((INICIO + m.t) % MIN_DIA === 0) cadaDia(m, f);
-  if (m.cosas.some(e => e.tipo === 'agua')) m.sinAguaDesde = m.t;
-  moverInsectos(m);
+// La lluvia, el nivel de las charcas y la temperatura de hoy.
+function elTiempoDeHoy(mundo, hoy) {
+  climaDelDia(mundo, hoy);
+  mundo.temperatura = temperaturaDe(hoy);
+  const haceFrioParaLosInsectos = mundo.temperatura < L.tempInsectos;
+  if (haceFrioParaLosInsectos) mundo.insectos = [];
+}
 
-  for (const r of m.ranas) {
-    if (r.estado === 'muerta') { if (m.t - r.muertaEn > 4 * MIN_DIA) r.fuera = true; continue; }
+// «Junto a una charca»: a menos de `orillaParaCriar` radios de su centro.
+const estaJuntoA = (animal, charca) => Math.hypot(charca.x - animal.x, charca.y - animal.y) < charca.r * animal.especie.p.orillaParaCriar;
 
-    balanceDeAgua(m, r, f);
-    if (r.perdida >= r.especie.p.letal) {
-      morir(m, r, 'deshidratación', r.nombre + ' murió: perdió demasiada agua y no encontró dónde recuperarla.');
+// ¿Puede esta rana hacer una puesta hoy? Tiene que ser época, y ella una hembra adulta,
+// activa, que no haya criado este año, hidratada y con reservas.
+function puedeCriarHoy(rana, hoy) {
+  const ficha = rana.especie.p;
+  const esEpoca = hoy.mes >= ficha.puestaDesde && hoy.mes <= ficha.puestaHasta;
+  const esHembraAdulta = rana.sexo === 'h' && rana.madura;
+  const yaCrioEsteAnio = rana.ultimaPuesta === hoy.anio;
+  const hidratada = rana.perdida <= ficha.perdidaMaxPuesta;
+  const conReservas = rana.energia >= ficha.energiaPuesta;
+  return esEpoca && esHembraAdulta && rana.estado === 'activa' && !yaCrioEsteAnio && hidratada && conReservas;
+}
+
+// ¿Sirve este macho de pareja? Adulto, activo, hidratado, de su especie y junto a la misma charca.
+function esParejaPosible(macho, hembra, charca) {
+  const ficha = hembra.especie.p;
+  return macho.especie === hembra.especie && macho.sexo === 'm' && macho.madura && macho.estado === 'activa'
+    && macho.perdida < ficha.perdidaMaxPuesta && estaJuntoA(macho, charca);
+}
+
+// Las puestas de hoy: cada hembra que puede, con un macho junto a su charca y algo de suerte.
+function hacerPuestas(mundo, hoy, vivas) {
+  for (const hembra of vivas) {
+    if (!puedeCriarHoy(hembra, hoy)) continue;
+    const charca = mundo.cosas.find(cosa => cosa.tipo === 'agua' && estaJuntoA(hembra, cosa));
+    if (!charca) continue;
+    const macho = vivas.find(rana => esParejaPosible(rana, hembra, charca));
+    if (!macho) continue;
+    const ficha = hembra.especie.p;
+    const hayPuesta = mundo.azar() < ficha.probPuesta;
+    if (!hayPuesta) continue;
+
+    hembra.ultimaPuesta = hoy.anio;
+    hembra.energia -= ficha.costePuesta;
+    mundo.puestas.push({ charca, especie: hembra.especie, dia: hoy.diaAbs, fase: 'huevos', madre: hembra.nombre, padre: macho.nombre });
+    mundo.anotar(hembra.nombre + ' y ' + macho.nombre + ' hicieron una puesta: unos ' + ficha.huevos.toLocaleString('es-ES') + ' huevos en el agua.', 'puesta', charca.x, charca.y);
+  }
+}
+
+// Cada puesta avanza con los días: se pierde si se queda sin agua, eclosiona, y al final salen las crías.
+function avanzarPuestas(mundo, hoy, vivas) {
+  for (const puesta of mundo.puestas) {
+    const ficha = puesta.especie.p;
+    const diasDesdeLaPuesta = hoy.diaAbs - puesta.dia;
+    const sigueHabiendoAgua = mundo.cosas.includes(puesta.charca) && puesta.charca.tipo === 'agua';
+    if (!sigueHabiendoAgua) {
+      puesta.fin = true;
+      mundo.anotar('La puesta de ' + puesta.madre + ' se perdió: se quedó sin agua.', 'perdida', puesta.charca.x, puesta.charca.y);
       continue;
     }
-
-    gastarEnergia(m, r);
-    if (r.energia <= 0) {
-      morir(m, r, 'hambre', r.nombre + ' murió de hambre: no encontró suficiente que comer.');
-      continue;
+    if (puesta.fase === 'huevos' && diasDesdeLaPuesta >= ficha.eclosion) {
+      puesta.fase = 'renacuajos';
+      mundo.anotar('Los huevos de ' + puesta.madre + ' eclosionaron. Ahora son renacuajos.', 'eclosion', puesta.charca.x, puesta.charca.y);
     }
-
-    r.ax = 0; r.ay = 0;
-    if (r.emigra) { r.hace = 'irse a buscar su propia charca'; r.tira = []; buscar(r, r.x < ANCHO / 2 ? -60 : ANCHO + 60, r.y, 1.5); }
-    else decidir(m, r, f);
-    if (r.estado !== 'activa') continue;
-
-    if (m.azar() < 0.0015) nuevoSitio(m, r);
-
-    // los bordes la devuelven al lugar, salvo que haya decidido irse
-    const seVa = r.emigra || r.pesos.irse > Math.max(r.pesos.agua, r.pesos.refugio, r.pesos.comer, r.pesos.pasear);
-    if (!seVa) {
-      if (r.x < 24) r.ax += 0.2;
-      if (r.x > ANCHO - 24) r.ax -= 0.2;
-      if (r.y < 24) r.ay += 0.2;
-      if (r.y > ALTO - 24) r.ay -= 0.2;
-    }
-
-    // las ranas se mueven a saltos: un rato quietas, un rato deprisa
-    const E = r.especie.p;
-    let tope = velocidadMaxima(r);
-    // (una rana que huye no descansa: salta sin parar)
-    if (r.pesos.huir === 0 && (m.t + r.fase) % E.saltoCiclo > E.saltoActivo) { r.vx *= 0.78; r.vy *= 0.78; r.ax = 0; r.ay = 0; }
-    else { tope *= E.saltoImpulso; r.ax *= 3; r.ay *= 3; }
-
-    r.vx += r.ax; r.vy += r.ay;
-    const v = Math.hypot(r.vx, r.vy);
-    if (v > tope) { r.vx *= tope / v; r.vy *= tope / v; }
-    r.x += r.vx; r.y += r.vy;
-    if (v > 0.08) {
-      let d = Math.atan2(r.vy, r.vx) - r.ang;
-      while (d > Math.PI) d -= 2 * Math.PI;
-      while (d < -Math.PI) d += 2 * Math.PI;
-      r.ang += d * 0.25;
-    }
-
-    if (r.x < -30 || r.x > ANCHO + 30) {
-      r.fuera = true;
-      const sinAgua = !m.cosas.some(e => e.tipo === 'agua');
-      registrarDestino(m, r, r.emigra ? 'se fue: no cabía' : sinAgua ? 'se fue: sin agua' : 'se fue: sin comida');
-      if (!r.emigra) m.anotar(r.nombre + (sinAgua ? ' se fue de noche a buscar otra charca.' : ' se fue de noche: aquí no había qué comer.'), 'ida', r.x, r.y);
+    if (puesta.fase === 'renacuajos' && diasDesdeLaPuesta >= ficha.eclosion + ficha.larva) {
+      puesta.fin = true;
+      salirDelAgua(mundo, puesta, vivas);
     }
   }
-  m.ranas = m.ranas.filter(r => !r.fuera);
+  mundo.puestas = mundo.puestas.filter(puesta => !puesta.fin);
+}
 
-  for (const c of m.depredadores) pasoCulebra(m, c, f);
-  m.depredadores = m.depredadores.filter(c => !c.fuera);
+// De miles de renacuajos salen del agua unas pocas ranitas: se sortea cuántas, y el sexo de cada una.
+function salirDelAgua(mundo, puesta, vivas) {
+  const ficha = puesta.especie.p, charca = puesta.charca;
+  const adultosQueCaben = Math.round(charca.r / ficha.radioPorAdulto);
+  const sitioLibre = adultosQueCaben * 2 - vivas.length;
+  const sorteadas = ficha.criasMin + Math.floor(mundo.azar() * (ficha.criasMax - ficha.criasMin + 1));
+  const cuantas = Math.max(1, Math.min(sorteadas, sitioLibre));      // al menos una, y no más de las que caben
+  const nombres = [];
+  for (let cria = 0; cria < cuantas; cria++) {
+    const sexo = mundo.azar() < 0.5 ? 'm' : 'h';
+    const nombre = NOMBRES[sexo][mundo.nombres[sexo]++] || 'Rana ' + mundo.sig;
+    const angulo = mundo.azar() * 6.283;                               // sale por un punto cualquiera de la orilla
+    nuevaRana(mundo, puesta.especie, nombre, sexo, charca.x + Math.cos(angulo) * charca.r * 0.8, charca.y + Math.sin(angulo) * charca.r * 0.8, 0);
+    nombres.push(nombre);
+  }
+  const cuantasSalieron = cuantas === 1 ? 'solo una ranita salió del agua: ' : cuantas + ' ranitas salieron del agua: ';
+  mundo.anotar('De miles de renacuajos, ' + cuantasSalieron + nombres.join(', ') + '.', 'nacimiento', charca.x, charca.y);
+}
 
-  // ¿queda alguna rana viva? Se anota el momento en que el lugar se queda vacío
-  const quedan = m.ranas.some(r => r.estado !== 'muerta');
-  if (!quedan && m.sinRanasDesde === null) {
-    m.sinRanasDesde = m.t;
-    m.anotar('El lugar se ha quedado sin ranas.' + (m.inmigracion ? ' Puede que llegue alguna de otro estanque.' : ''), 'vacio');
-  } else if (quedan) m.sinRanasDesde = null;
+// Cada rana viva: ¿se hace adulta hoy? ¿muere de vieja?
+function cumplirAnios(mundo, vivas) {
+  for (const rana of vivas) {
+    const ficha = rana.especie.p, terminacion = rana.sexo === 'h' ? 'a' : 'o';
+    const aniosCumplidos = edad(mundo, rana);
+    if (!rana.madura && aniosCumplidos >= ficha.madurez) {
+      rana.madura = true;
+      const adultas = vivas.filter(otra => otra.madura).length;
+      const adultosQueCaben = mundo.cosas.filter(cosa => cosa.tipo === 'agua').reduce((suma, charca) => suma + Math.round(charca.r / ficha.radioPorAdulto), 0);
+      const noCabe = adultas > adultosQueCaben && adultosQueCaben > 0;
+      if (noCabe) {
+        rana.emigra = true;
+        mundo.anotar(rana.nombre + ' ya es adult' + terminacion + ' y no cabe aquí: se va a buscar su propia charca.', 'adulto', rana.x, rana.y);
+      } else {
+        mundo.anotar(rana.nombre + ' ya es adult' + terminacion + '.', 'adulto', rana.x, rana.y);
+      }
+    }
+    const esVieja = aniosCumplidos > ficha.vejez;
+    if (esVieja && mundo.azar() < ficha.probMorirDeVieja) {
+      morir(mundo, rana, 'vejez', rana.nombre + ' murió de viej' + terminacion + ', a los ' + Math.floor(aniosCumplidos) + ' años.');
+    }
+  }
+}
+
+// El día en que el mundo cumple una generación: nacer, hacerse adulta y criar.
+function anotarSiCumpleUnaGeneracion(mundo) {
+  const aniosDeGeneracion = aniosDeUnaGeneracion(mundo.especie);
+  const minutosDesdeQueLosCumplio = mundo.t - aniosDeGeneracion * 365 * MIN_DIA;
+  const losCumpleHoy = minutosDesdeQueLosCumplio >= 0 && minutosDesdeQueLosCumplio < MIN_DIA;
+  if (losCumpleHoy) mundo.anotar('El mundo cumple ' + aniosDeGeneracion + ' años: ya ha pasado una generación entera.', 'hito');
+}
+
+// ---------- cada minuto ----------
+// Un paso del mundo = 1 minuto simulado.
+export function tic(mundo) {
+  mundo.t++;
+  const fechaYHora = fecha(mundo.t);
+  const esMedianoche = (INICIO + mundo.t) % MIN_DIA === 0;
+  if (esMedianoche) cadaDia(mundo, fechaYHora);
+  caerLluvia(mundo);                                // si está lloviendo, las charcas van subiendo
+  const hayAgua = mundo.cosas.some(cosa => cosa.tipo === 'agua');
+  if (hayAgua) mundo.sinAguaDesde = mundo.t;
+  moverInsectos(mundo);
+
+  for (const rana of mundo.ranas) minutoDeUnaRana(mundo, rana, fechaYHora);
+  mundo.ranas = mundo.ranas.filter(rana => !rana.fuera);
+
+  for (const culebra of mundo.depredadores) pasoCulebra(mundo, culebra, fechaYHora);
+  mundo.depredadores = mundo.depredadores.filter(culebra => !culebra.fuera);
+
+  anotarSiSeQuedaVacio(mundo);
+}
+
+// Una rana, un minuto: agua → energía → decide → se mueve.
+function minutoDeUnaRana(mundo, rana, fechaYHora) {
+  if (rana.estado === 'muerta') {
+    const minutosMuerta = mundo.t - rana.muertaEn;
+    if (minutosMuerta > L.diasQueSeVeUnCuerpo * MIN_DIA) rana.fuera = true;
+    return;
+  }
+  const ficha = rana.especie.p;
+
+  // 1. agua: pierde o recupera. Si llega al límite, muere
+  balanceDeAgua(mundo, rana, fechaYHora);
+  if (rana.perdida >= ficha.letal) {
+    morir(mundo, rana, 'deshidratación', rana.nombre + ' murió: perdió demasiada agua y no encontró dónde recuperarla.');
+    return;
+  }
+
+  // 2. energía: gasta un poco. Si se le acaba, muere
+  gastarEnergia(mundo, rana);
+  if (rana.energia <= 0) {
+    morir(mundo, rana, 'hambre', rana.nombre + ' murió de hambre: no encontró suficiente que comer.');
+    return;
+  }
+
+  // 3. decide: sus pesos se convierten en fuerzas, que se suman en rana.ax y rana.ay
+  rana.ax = 0;
+  rana.ay = 0;
+  if (rana.emigra) caminarHaciaFuera(rana);
+  else decidir(mundo, rana, fechaYHora);
+  if (rana.estado !== 'activa') return;              // aletargada, hibernando: no se mueve
+  if (mundo.azar() < ficha.probCambiarDeSitio) nuevoSitio(mundo, rana);
+
+  // 4. se mueve
+  empujarDesdeLosBordes(rana);
+  const velocidadTope = saltarODescansar(mundo, rana);
+  avanzarUnMinuto(rana, velocidadTope);
+
+  // 5. ¿ha salido del mapa?
+  anotarSiSeHaIdo(mundo, rana);
+}
+
+// La recién adulta que no cabe: camina hacia el borde más cercano, izquierdo o derecho.
+function caminarHaciaFuera(rana) {
+  rana.hace = 'irse a buscar su propia charca';
+  rana.tira = [];
+  const destinoX = rana.x < ANCHO / 2 ? -L.destinoAlIrse : ANCHO + L.destinoAlIrse;
+  buscar(rana, destinoX, rana.y, rana.especie.p.pesoIrseSinSitio);
+}
+
+// Los bordes del mapa la devuelven al lugar, salvo que haya decidido irse.
+function empujarDesdeLosBordes(rana) {
+  const pesos = rana.pesos;
+  const quiereIrse = rana.emigra || pesos.irse > Math.max(pesos.agua, pesos.refugio, pesos.comer, pesos.pasear);
+  if (quiereIrse) return;
+  if (rana.x < L.margenDelBorde) rana.ax += L.empujeDelBorde;
+  if (rana.x > ANCHO - L.margenDelBorde) rana.ax -= L.empujeDelBorde;
+  if (rana.y < L.margenDelBorde) rana.ay += L.empujeDelBorde;
+  if (rana.y > ALTO - L.margenDelBorde) rana.ay -= L.empujeDelBorde;
+}
+
+// Las ranas se mueven a saltos: un rato quietas, un rato deprisa.
+// Devuelve la velocidad máxima que puede llevar en este minuto.
+function saltarODescansar(mundo, rana) {
+  const ficha = rana.especie.p;
+  const minutoDelCiclo = (mundo.t + rana.fase) % ficha.saltoCiclo;
+  const huye = rana.pesos.huir !== 0;                 // una rana que huye no descansa: salta sin parar
+  const descansa = !huye && minutoDelCiclo > ficha.saltoActivo;
+  if (descansa) {
+    rana.vx *= ficha.frenoAlDescansar;
+    rana.vy *= ficha.frenoAlDescansar;
+    rana.ax = 0;
+    rana.ay = 0;
+    return velocidadMaxima(rana);
+  }
+  rana.ax *= ficha.saltoFuerza;
+  rana.ay *= ficha.saltoFuerza;
+  return velocidadMaxima(rana) * ficha.saltoImpulso;
+}
+
+// La aceleración cambia la velocidad, y la velocidad cambia la posición.
+function avanzarUnMinuto(rana, velocidadTope) {
+  rana.vx += rana.ax;
+  rana.vy += rana.ay;
+  const velocidad = Math.hypot(rana.vx, rana.vy);
+  if (velocidad > velocidadTope) {
+    rana.vx *= velocidadTope / velocidad;
+    rana.vy *= velocidadTope / velocidad;
+  }
+  rana.x += rana.vx;
+  rana.y += rana.vy;
+  // gira poco a poco hacia donde se mueve
+  const ficha = rana.especie.p;
+  if (velocidad > ficha.velocidadParaGirar) {
+    let giro = Math.atan2(rana.vy, rana.vx) - rana.ang;
+    while (giro > Math.PI) giro -= 2 * Math.PI;
+    while (giro < -Math.PI) giro += 2 * Math.PI;
+    rana.ang += giro * ficha.giroPorMinuto;
+  }
+}
+
+// Si ha cruzado el borde izquierdo o el derecho, ya no está: queda apuntado por qué se fue.
+function anotarSiSeHaIdo(mundo, rana) {
+  const estaFuera = rana.x < -L.fueraDelMapa || rana.x > ANCHO + L.fueraDelMapa;
+  if (!estaFuera) return;
+  rana.fuera = true;
+  const sinAgua = !mundo.cosas.some(cosa => cosa.tipo === 'agua');
+  const motivo = rana.emigra ? 'se fue: no cabía' : sinAgua ? 'se fue: sin agua' : 'se fue: sin comida';
+  registrarDestino(mundo, rana, motivo);
+  if (!rana.emigra) {
+    mundo.anotar(rana.nombre + (sinAgua ? ' se fue de noche a buscar otra charca.' : ' se fue de noche: aquí no había qué comer.'), 'ida', rana.x, rana.y);
+  }
+}
+
+// ¿Queda alguna rana viva? Se anota el momento en que el lugar se queda vacío.
+function anotarSiSeQuedaVacio(mundo) {
+  const quedanRanas = mundo.ranas.some(rana => rana.estado !== 'muerta');
+  if (quedanRanas) {
+    mundo.sinRanasDesde = null;
+    return;
+  }
+  if (mundo.sinRanasDesde !== null) return;           // ya estaba anotado
+  mundo.sinRanasDesde = mundo.t;
+  mundo.anotar('El lugar se ha quedado sin ranas.' + (mundo.inmigracion ? ' Puede que llegue alguna de otro estanque.' : ''), 'vacio');
 }
 
 // Huella del estado: sirve para comprobar que dos ejecuciones son idénticas.

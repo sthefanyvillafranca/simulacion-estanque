@@ -306,7 +306,7 @@ function pintarRanaEnSuSitio(g, r, escena) {
     g.beginPath(); g.ellipse(r.dx + luz.sx * 0.45, r.dy + luz.sy * 0.45, 9.5 * k, 7 * k, r.ang, 0, DOS_PI); g.fill();
   }
   g.save(); g.translate(r.dx, r.dy); g.rotate(r.ang); g.scale(k, k);
-  if (r.estado === 'muerta') g.globalAlpha = Math.max(0.15, 1 - (M.t - r.muertaEn) / (4 * MIN_DIA));   // el cuerpo se va deshaciendo
+  if (r.estado === 'muerta') g.globalAlpha = Math.max(0.15, 1 - (M.t - r.muertaEn) / (L.diasQueSeVeUnCuerpo * MIN_DIA));   // el cuerpo se va deshaciendo
   if (sumergida) {
     g.globalAlpha = 0.28; pintarRana(g, r);
     g.globalAlpha = 1; for (const s of [-1, 1]) pintarOjo(g, s, mix(PINTURA.rana, '#1f2b12', 0.3), false, r.estado === 'invernando');

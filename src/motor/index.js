@@ -2,14 +2,14 @@
 // por eso se puede usar igual con pantalla que sin ella.
 export { crearAzar } from './azar.js';
 export { PARAMS_LUGAR, L, VERSION_MODELO, METROS_POR_UNIDAD, aMetros, aUnidades, alMotor } from './lugar.js';
-export { definirEspecie } from './especie.js';
+export { definirEspecie, variarEspecie } from './especie.js';
 export { RANA_COMUN } from '../especies/rana-comun.js';
 export { CULEBRA_VIPERINA } from '../especies/culebra-viperina.js';
 export { llegadaDeDepredadores, pasoCulebra } from './depredador.js';
 export { llegadaDeForasteros } from './inmigracion.js';
 export { SERIES_HISTORIA, diaDe, nuevaHistoria, contarRanas, superficieDeAgua, apuntarCenso, aniosDeUnaGeneracion, resumenDelMundo } from './historia.js';
 export { MIN_DIA, MESES, INICIO, fecha, esDeDia, calor, diasDelMes, textoFecha } from './calendario.js';
-export { LLUVIA_MM, TEMPERATURA, temperaturaDe, llueve, climaDelDia, radioSegunNivel } from './clima.js';
+export { LLUVIA_MM, TEMPERATURA, temperaturaDe, llueve, climaDelDia, caerLluvia, radioSegunNivel } from './clima.js';
 export { ANCHO, ALTO, balanceDeAgua, gastarEnergia, calcularPesos, peligroCerca, aSalvo, decidir, rendimiento, buscar, deambular, masCercana, nuevaRana, edad } from './rana.js';
 export { crearMundo, conectar, poner, quitar, tic, huella } from './mundo.js';
 export { ESPECIES } from '../especies/todas.js';

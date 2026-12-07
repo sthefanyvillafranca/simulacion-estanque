@@ -14,16 +14,16 @@ const CLAVES = {
     // conducta: cuánto pesa cada cosa
     'pesoAguaBase', 'pesoAguaSed', 'pesoRefugioDia', 'pesoRefugioNoche', 'refugioSiHayAgua', 'pesoComer',
     'irsePorDiaSinAgua', 'irsePorDiaSinComida', 'hambreParaIrse', 'pesoIrseTope', 'pesoPasear', 'pesoPasearLluvia',
-    'sedParaEntrar', 'arraigoMin', 'arraigoMax',
+    'sedParaEntrar', 'arraigoMin', 'arraigoMax', 'pesoIrseSinSitio', 'probCambiarDeSitio',
     // invierno
     'tempActividad', 'inviernoEnergia',
     // miedo
     'distanciaHuida', 'pesoHuir', 'minutosEscondida',
     // movimiento
-    'velocidad', 'agilidad', 'saltoCiclo', 'saltoActivo', 'saltoImpulso',
+    'velocidad', 'agilidad', 'saltoCiclo', 'saltoActivo', 'saltoImpulso', 'saltoFuerza', 'frenoAlDescansar', 'velocidadParaGirar', 'giroPorMinuto',
     // ciclo de vida
     'puestaDesde', 'puestaHasta', 'probPuesta', 'perdidaMaxPuesta', 'huevos', 'eclosion', 'larva',
-    'madurez', 'vejez', 'criasMin', 'criasMax', 'radioPorAdulto',
+    'madurez', 'vejez', 'probMorirDeVieja', 'orillaParaCriar', 'criasMin', 'criasMax', 'radioPorAdulto',
     // llegar de otro estanque
     'probHembraForastera', 'edadForasteraMin', 'edadForasteraMax', 'perdidaAlLlegar', 'energiaAlLlegar',
   ],
@@ -43,4 +43,17 @@ export function definirEspecie(ficha) {
   const faltan = claves.filter(clave => typeof p[clave] !== 'number');
   if (faltan.length) throw new Error('A la especie «' + ficha.id + '» le faltan estos números: ' + faltan.join(', '));
   return Object.freeze({ ...ficha, p: Object.freeze(p) });
+}
+
+// Una copia de una ficha con algunos números cambiados. La ficha original no se toca.
+// Sirve para preguntar «¿y si este número fuera otro?» sin editar la ficha de la especie.
+// Ejemplo: variarEspecie(RANA_COMUN, { evapora: 0.0005 })
+export function variarEspecie(ficha, cambios) {
+  const desconocidos = Object.keys(cambios).filter(nombre => !(nombre in ficha.p));
+  if (desconocidos.length) throw new Error('La especie «' + ficha.id + '» no tiene estos números: ' + desconocidos.join(', '));
+  const grupos = ficha.grupos.map(grupo => ({
+    ...grupo,
+    parametros: grupo.parametros.map(fila => (fila[0] in cambios ? [fila[0], cambios[fila[0]], ...fila.slice(2)] : fila)),
+  }));
+  return definirEspecie({ ...ficha, grupos });
 }

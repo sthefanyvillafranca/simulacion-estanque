@@ -23,19 +23,27 @@ export const PARAMS_LUGAR = [
   ['metrosPorUnidad', METROS_POR_UNIDAD, 'Metros que mide una unidad del mapa', 'supuesto', 'el lugar mide 96 × 56 m; así las charcas quedan a 27 y 53 m del estanque, dentro de lo que se mueve esta rana en época de cría (49 ± 41 m de media, estudio)'],
   ['mmPorDiaDeLluvia', 5.8, 'Lluvia media de un día lluvioso, en mm', 'estudio', 'enero en Madrid: 33 mm en 5,7 días; aplicarlo a todos los meses es un supuesto'],
   ['lluviaHoras', 4, 'Horas que dura la lluvia un día lluvioso, de media', 'supuesto', ''],
+  ['lluviaEmpiezaAntesDe', 20, 'La lluvia empieza a una hora cualquiera del día, antes de esta', 'supuesto', ''],
+  ['lluviaDuracionMinima', 0.5, 'Un día lluvioso dura como poco esta fracción de `lluviaHoras`', 'supuesto', 'dura entre 0,5 y 1,5 veces esa media'],
   ['llenaPorMm', 0.012, 'Cuánto llena el estanque cada mm de lluvia (1 = lleno)', 'supuesto', ''],
   ['secaPorDia', 0.009, 'Cuánto baja el estanque cada día por evaporación', 'supuesto', 'se multiplica por el calor de la época'],
   ['nivelSeco', 0.03, 'Nivel por debajo del cual el estanque se seca', 'supuesto', ''],
   ['nivelVuelve', 0.15, 'Nivel con el que un lecho seco vuelve a ser estanque', 'supuesto', ''],
+  ['radioCasiVacio', 0.35, 'Radio con que se ve una charca casi vacía, respecto a cuando está llena', 'supuesto', 'el resto lo gana según la raíz cuadrada del nivel'],
   ['fondoTemporal', 0.35, 'Profundidad de una charca temporal respecto al estanque (1 = igual)', 'supuesto', 'cuanto menos fondo, antes se llena y antes se seca'],
   ['tempInsectos', 10, 'Temperatura por debajo de la cual no hay insectos, en °C', 'supuesto', ''],
   ['insectosPorPlanta', 1, 'Insectos que caben en una mata, por cada metro de radio', 'supuesto', '', 'por m'],
   ['insectosPorAgua', 0.2, 'Insectos que caben sobre un estanque, por cada metro de radio', 'supuesto', '', 'por m'],
   ['llegaInsecto', 180, 'Minutos que tarda en llegar un insecto nuevo a una mata', 'supuesto', ''],
+  ['margenDelBorde', 2.4, 'Distancia al borde del mapa a la que algo empuja a la rana hacia dentro', 'supuesto', 'el borde es un artificio del mapa, no algo del campo', 'm'],
+  ['empujeDelBorde', 0.02, 'Fuerza de ese empujón', 'supuesto', '', 'm/min²'],
+  ['fueraDelMapa', 3, 'Distancia más allá del borde a la que una rana se da por ida', 'supuesto', '', 'm'],
+  ['destinoAlIrse', 6, 'Distancia más allá del borde hacia la que camina la que se va', 'supuesto', '', 'm'],
+  ['diasQueSeVeUnCuerpo', 4, 'Días que una rana muerta sigue en el mapa', 'supuesto', 'no cambia ningún resultado: solo lo que se ve'],
   ['forasterosPorAnio', 0.63, 'Ranas que llegan de otros estanques en un año, de media', 'estudio', 'derivado: la rana común apareció en 7 de 15 charcas nuevas en su primer año (Andalucía); si las llegadas son al azar, 1 − e^−0,63 ≈ 7/15. Que este lugar tenga vecinos como esas charcas es un supuesto'],
 ];
 
 // Los mismos números, accesibles por nombre y ya en unidades del mapa: L.secaPorDia, L.llegaInsecto…
 export const L = Object.fromEntries(PARAMS_LUGAR.map(p => [p[0], alMotor(p[1], p[5])]));
 
-export const VERSION_MODELO = '0.7.2';
+export const VERSION_MODELO = '0.8.0';
