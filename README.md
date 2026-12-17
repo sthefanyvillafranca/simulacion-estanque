@@ -15,6 +15,10 @@ Una pareja de ranas vive en un estanque. Nadie las dirige: cada una decide en ca
 - La historia de cada mundo en gráficas: cuántas ranas hay cada día, cuánta agua y cuánta comida.
 - El mundo se guarda solo en tu navegador.
 
+## Experimentos
+
+- [¿Y si la sequía llega en verano?](https://sthefanyvillafranca.github.io/simulacion-estanque/sequia-verano.html): la misma sequía con el aire de abril y con el de julio, en 4.800 mundos simulados.
+
 ## Cómo ejecutarla
 
 Abre `index.html` en un navegador. No necesita servidor ni instalar nada.

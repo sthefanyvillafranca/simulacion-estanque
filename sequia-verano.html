@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Y si la sequía llega en verano? · Simulación de un estanque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Los mismos colores y letras que la simulación: tinta sobre papel, y el amarillo para lo que importa. */
+:root{
+  --paper:#efeee9; --ground:#f6f3e6; --ink:#1a1a18; --ink-2:#6b6a64; --hair:#c9c8c1; --soft:#e3e2dc; --glow:#e39b00;
+  --font-data:"Martian Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --font-text:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#1b1b19;--ground:#232320;--ink:#e8e6de;--ink-2:#9a988f;--hair:#3d3c38;--soft:#2c2c29;--glow:#ffb81f;color-scheme:dark}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-text);font-size:17px;line-height:1.6}
+main{max-width:820px;margin:0 auto;padding:32px 20px 64px}
+.lab{font:400 11px/1.3 var(--font-data);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0 0 6px}
+h1{font-family:var(--font-data);font-weight:600;font-size:clamp(22px,4vw,30px);letter-spacing:-.02em;line-height:1.15;margin:0 0 12px}
+h2{font-family:var(--font-data);font-weight:600;font-size:18px;letter-spacing:-.01em;margin:40px 0 10px}
+.lead{font-size:19px;margin:0 0 8px;max-width:60ch}
+p{margin:0 0 14px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--glow);text-underline-offset:3px}
+.guide{border-left:4px solid var(--glow);padding:4px 0 4px 16px;margin:24px 0}
+.guide p:last-child{margin:0}
+figure{margin:24px 0;border:1px solid var(--hair);background:#fff;line-height:0}
+figure img{width:100%;height:auto;display:block}
+figcaption{line-height:1.4;font-size:13.5px;color:#666;padding:10px 12px;background:#fff;border-top:1px solid #e6e6e6}
+table{border-collapse:collapse;width:100%;font:400 13.5px/1.4 var(--font-data);font-variant-numeric:tabular-nums;margin:8px 0 18px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--hair);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--ink-2);font-weight:400}
+td.julio{font-weight:600}
+.tabla{overflow-x:auto}
+pre{font:400 13px/1.55 var(--font-data);background:var(--ground);border:1px solid var(--hair);padding:14px 16px;overflow-x:auto;margin:8px 0 18px}
+ul{padding-left:1.2em;max-width:66ch}
+li{margin:0 0 8px}
+.nota{color:var(--ink-2);font-size:15px}
+.volver{font:400 12.5px/1 var(--font-data);display:inline-block;border:1px solid var(--ink);padding:12px 13px;text-decoration:none;margin-top:8px}
+.volver:hover{background:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <p class="lab">Experimento · modelo 0.9.0</p>
+  <h1>¿Y si la sequía llega en verano?</h1>
+  <p class="lead">Se le quita el agua a la pareja de ranas durante unos días y se mira qué fue de ellas. Primero con el aire suave de un 1 de abril; después, con el del 15 de julio, el día más seco del año en Madrid.</p>
+
+  <div class="guide">
+    <p>En abril, sin agua, las ranas no mueren: se van a buscar otra charca. En julio se quedan aletargadas bajo las rocas y aguantan más… pero, cuando el agua vuelve, muchas mueren de camino a ella.</p>
+  </div>
+
+  <h2>Cómo se hizo</h2>
+  <p>Cada mundo empieza igual: el estanque, la pareja y, en la mitad de los casos, rocas y plantas donde refugiarse. Pasan dos días normales, se quita el agua durante unos días (de 1 a 90), se devuelve en el mismo sitio y se esperan siete días más. Sin lluvia, sin culebra y sin ranas que lleguen de fuera: lo único que cambia es el agua, y por nuestra mano.</p>
+  <p>Cada condición se repite en 100 mundos, con las mismas semillas en abril y en julio. Lo único distinto entre los dos experimentos es lo seco que está el aire: el de un 15 de julio es 3,0 veces más seco que el de un 1 de abril de día, y 3,5 veces de noche. En total, 4.800 mundos.</p>
+
+  <figure>
+    <img src="resultados/sequia-verano.png" alt="Gráfica: arriba, el porcentaje de mundos en que la pareja sigue intacta según los días sin agua, con aire de abril y de julio, con refugio y sin él. Abajo, qué fue de cada rana en cada caso: sigue viva, se fue o murió.">
+    <figcaption>Arriba: mundos en los que las dos ranas siguen vivas siete días después de devolver el agua. Abajo: qué fue de cada rana. Datos simulados.</figcaption>
+  </figure>
+
+  <h2>Lo que sale</h2>
+  <div class="tabla">
+  <table>
+    <thead><tr><th>Días sin agua</th><th>Con refugio · abril</th><th>Con refugio · julio</th><th>Sin refugio · abril</th><th>Sin refugio · julio</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>95 %</td><td class="julio">81 %</td><td>45 %</td><td class="julio">3 %</td></tr>
+      <tr><td>7</td><td>6 %</td><td class="julio">65 %</td><td>0 %</td><td class="julio">0 %</td></tr>
+      <tr><td>14</td><td>6 %</td><td class="julio">30 %</td><td>0 %</td><td class="julio">0 %</td></tr>
+      <tr><td>21</td><td>6 %</td><td class="julio">2 %</td><td>0 %</td><td class="julio">0 %</td></tr>
+      <tr><td>30 o más</td><td>6 %</td><td class="julio">0 %</td><td>0 %</td><td class="julio">0 %</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="nota">Mundos en los que la pareja sigue intacta.</p>
+
+  <ul>
+    <li><b>Con refugio, el verano ayuda a quedarse… durante un tiempo.</b> Con este aire la rana tiene sed enseguida, se aletarga bajo las rocas antes de que le lleguen las ganas de irse, y espera. Tras 7 días sin agua la pareja sigue intacta en el 65 % de los mundos; en abril, en el 6 %. Pero la espera tiene un límite: desde los 30 días no queda ninguna pareja intacta.</li>
+    <li><b>Sin refugio, en verano mueren.</b> Con un solo día sin agua, la pareja sigue intacta en el 3 % de los mundos (en abril, en el 45 %). Una de cada cuatro ranas se va la primera noche; las demás mueren deshidratadas la tarde siguiente, antes de que llegue la noche en que podrían irse.</li>
+    <li><b>Lo que les pasa cambia por completo.</b> En abril no muere ninguna: se van. En julio, con 14 días de sequía y refugio, el 55 % sigue allí, el 44 % muere y el 1 % se va.</li>
+  </ul>
+
+  <h2>Mueren al despertar</h2>
+  <p>Las ranas con refugio no mueren aletargadas. En las sequías de 5 a 21 días mueren 366, y 363 de ellas mueren <i>después</i> de que vuelva el agua, en las 13 horas siguientes.</p>
+  <p>Así fue en uno de esos mundos, siguiendo a Adán tras cinco días sin agua:</p>
+  <pre>08 h  vuelve el agua y Adán despierta
+      ha perdido un 24 % de su agua · está a 25 m del estanque
+      sale de las rocas con tanta sed que apenas puede moverse
+      cruza a pleno sol de julio, perdiendo agua a cada minuto
+19 h  muere
+      ha perdido un 40 % · está a 1 m de la orilla</pre>
+  <p>Tardó once horas en recorrer veinticinco metros, y murió a un metro del agua.</p>
+  <p>Esto no sale de una medida, sino de una regla del modelo: la rana despierta en cuanto vuelve a haber agua, sea la hora que sea, y el agua vuelve a las 8 de la mañana. Una rana de verdad quizá esperaría a la noche. Es la regla que más pesa en este resultado, y hay que revisarla antes de sacar conclusiones de él.</p>
+
+  <h2>Qué significa y qué no</h2>
+  <p>Estos números describen el modelo, no a las ranas reales. Lo que pierde una rana por la piel sale de una medida publicada, en otra especie del mismo género; la forma de decidir entre beber, refugiarse, aletargarse o irse son reglas del modelo, con números que en buena parte son supuestos. Las fuentes están en la simulación, en «Fuentes».</p>
+
+  <a class="volver" href="./">← Volver a la simulación</a>
+</main>
+</body>
+</html>
